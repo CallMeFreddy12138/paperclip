@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { PatchInstanceGeneralSettings, BackupRetentionPolicy } from "@paperclipai/shared";
 import {
@@ -35,8 +36,8 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
   useEffect(() => {
     if (embedded) return;
     setBreadcrumbs([
-      { label: "Settings", href: "/company/settings" },
-      { label: "General" },
+      { label: t("nav.settings", { defaultValue: "Settings" }), href: "/company/settings" },
+      { label: t("companySettings.general", { defaultValue: "General" }) },
     ]);
   }, [embedded, setBreadcrumbs]);
 
@@ -74,7 +75,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
   });
 
   if (isWaitingForSettings) {
-    return <div className="text-sm text-muted-foreground">Loading general settings...</div>;
+    return <div className="text-sm text-muted-foreground">{t("instanceSettings.loading", { defaultValue: "Loading general settings..." })}</div>;
   }
 
   if (generalView.kind === "error") {
@@ -116,10 +117,10 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
         <div className="space-y-2">
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="h-5 w-5 text-muted-foreground" />
-            <h1 className="text-lg font-semibold">General</h1>
+            <h1 className="text-lg font-semibold">{t("companySettings.general", { defaultValue: "General" })}</h1>
           </div>
           <p className="text-sm text-muted-foreground">
-            Configure instance-wide preferences
+            {t("instanceSettings.configurePrefs", { defaultValue: "Configure instance-wide preferences" })}
             {visibleTopics.length > 0 ? <> including {topicSummary}</> : null}.
           </p>
         </div>
@@ -135,7 +136,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <section>
         <div className="space-y-3">
           <div className="flex items-center gap-2">
-            <h2 className="text-sm font-semibold">Deployment and auth</h2>
+            <h2 className="text-sm font-semibold">{t("instanceSettings.deploymentAndAuth", { defaultValue: "Deployment and auth" })}</h2>
             <ModeBadge
               deploymentMode={healthQuery.data?.deploymentMode}
               deploymentExposure={healthQuery.data?.deploymentExposure}
@@ -143,23 +144,23 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
           </div>
           <div className="text-sm text-muted-foreground">
             {healthQuery.data?.deploymentMode === "local_trusted"
-              ? "Local trusted mode is optimized for a local operator. Browser requests run as the local user and no sign-in is required."
+              ? t("instanceSettings.localTrusted", { defaultValue: "Local trusted mode is optimized for a local operator. Browser requests run as the local user and no sign-in is required." })
               : healthQuery.data?.deploymentExposure === "public"
-                ? "Authenticated public mode requires sign-in for user access and is intended for public URLs."
-                : "Authenticated private mode requires sign-in and is intended for LAN, VPN, or other private-network deployments."}
+                ? t("instanceSettings.publicMode", { defaultValue: "Authenticated public mode requires sign-in for user access and is intended for public URLs." })
+                : t("instanceSettings.privateMode", { defaultValue: "Authenticated private mode requires sign-in and is intended for LAN, VPN, or other private-network deployments." })}
           </div>
           <div className="grid gap-3 md:grid-cols-3">
             <StatusBox
-              label="Auth readiness"
-              value={healthQuery.data?.authReady ? "Ready" : "Not ready"}
+              label={t("instanceSettings.authReadiness", { defaultValue: "Auth readiness" })}
+              value={healthQuery.data?.authReady ? t("instanceSettings.ready", { defaultValue: "Ready" }) : t("instanceSettings.notReady", { defaultValue: "Not ready" })}
             />
             <StatusBox
-              label="Bootstrap status"
-              value={healthQuery.data?.bootstrapStatus === "bootstrap_pending" ? "Setup required" : "Ready"}
+              label={t("instanceSettings.bootstrapStatus", { defaultValue: "Bootstrap status" })}
+              value={healthQuery.data?.bootstrapStatus === "bootstrap_pending" ? t("instanceSettings.setupRequired", { defaultValue: "Setup required" }) : t("instanceSettings.ready", { defaultValue: "Ready" })}
             />
             <StatusBox
-              label="Bootstrap invite"
-              value={healthQuery.data?.bootstrapInviteActive ? "Active" : "None"}
+              label={t("instanceSettings.bootstrapInvite", { defaultValue: "Bootstrap invite" })}
+              value={healthQuery.data?.bootstrapInviteActive ? t("instanceSettings.active", { defaultValue: "Active" }) : t("instanceSettings.none", { defaultValue: "None" })}
             />
           </div>
         </div>
@@ -174,18 +175,16 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <section>
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1.5">
-            <h2 className="text-sm font-semibold">Censor username in logs</h2>
+            <h2 className="text-sm font-semibold">{t("instanceSettings.censorUsername", { defaultValue: "Censor username in logs" })}</h2>
             <p className="max-w-2xl text-sm text-muted-foreground">
-              Hide the username segment in home-directory paths and similar operator-visible log output. Standalone
-              username mentions outside of paths are not yet masked in the live transcript view. This is off by
-              default.
+              {t("instanceSettings.censorDesc", { defaultValue: "Hide the username segment in home-directory paths and similar operator-visible log output. Standalone username mentions outside of paths are not yet masked in the live transcript view. This is off by default." })}
             </p>
           </div>
           <ToggleSwitch
             checked={censorUsernameInLogs}
             onCheckedChange={() => updateGeneralMutation.mutate({ censorUsernameInLogs: !censorUsernameInLogs })}
             disabled={updateGeneralMutation.isPending || signOutMutation.isPending}
-            aria-label="Toggle username log censoring"
+            aria-label={t("instanceSettings.toggleCensor", { defaultValue: "Toggle username log censoring" })}
           />
         </div>
       </section>
@@ -195,16 +194,14 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <section>
         <div className="space-y-5">
           <div className="space-y-1.5">
-            <h2 className="text-sm font-semibold">Backup retention</h2>
+            <h2 className="text-sm font-semibold">{t("instanceSettings.backupRetention", { defaultValue: "Backup retention" })}</h2>
             <p className="max-w-2xl text-sm text-muted-foreground">
-              Configure how long automatic database backups are retained. Backups run roughly
-              every hour and are compressed with gzip. Within the daily window all backups are
-              kept; beyond that, one backup per week and one per month are preserved.
+              {t("instanceSettings.backupDesc", { defaultValue: "Configure how long automatic database backups are retained. Backups run roughly every hour and are compressed with gzip. Within the daily window all backups are kept; beyond that, one backup per week and one per month are preserved." })}
             </p>
           </div>
 
           <div className="space-y-1.5">
-            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Daily</h3>
+            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{t("instanceSettings.daily", { defaultValue: "Daily" })}</h3>
             <div className="flex flex-wrap gap-2">
               {DAILY_RETENTION_PRESETS.map((days) => {
                 const active = backupRetention.dailyDays === days;
@@ -225,7 +222,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
                       })
                     }
                   >
-                    <div className="text-sm font-medium">{days} days</div>
+                    <div className="text-sm font-medium">{t("instanceSettings.days", { count: days, defaultValue: `${days} days` })}</div>
                   </button>
                 );
               })}
@@ -233,11 +230,11 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
           </div>
 
           <div className="space-y-1.5">
-            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Weekly</h3>
+            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{t("instanceSettings.weekly", { defaultValue: "Weekly" })}</h3>
             <div className="flex flex-wrap gap-2">
               {WEEKLY_RETENTION_PRESETS.map((weeks) => {
                 const active = backupRetention.weeklyWeeks === weeks;
-                const label = weeks === 1 ? "1 week" : `${weeks} weeks`;
+                const label = weeks === 1 ? t("instanceSettings.week", { defaultValue: "1 week" }) : t("instanceSettings.weeks", { count: weeks, defaultValue: `${weeks} weeks` });
                 return (
                   <button
                     key={weeks}
@@ -263,11 +260,11 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
           </div>
 
           <div className="space-y-1.5">
-            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Monthly</h3>
+            <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wide">{t("instanceSettings.monthly", { defaultValue: "Monthly" })}</h3>
             <div className="flex flex-wrap gap-2">
               {MONTHLY_RETENTION_PRESETS.map((months) => {
                 const active = backupRetention.monthlyMonths === months;
-                const label = months === 1 ? "1 month" : `${months} months`;
+                const label = months === 1 ? t("instanceSettings.month", { defaultValue: "1 month" }) : t("instanceSettings.months", { count: months, defaultValue: `${months} months` });
                 return (
                   <button
                     key={months}
@@ -299,10 +296,9 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <section>
         <div className="space-y-4">
           <div className="space-y-1.5">
-            <h2 className="text-sm font-semibold">AI feedback sharing</h2>
+            <h2 className="text-sm font-semibold">{t("instanceSettings.aiFeedback", { defaultValue: "AI feedback sharing" })}</h2>
             <p className="max-w-2xl text-sm text-muted-foreground">
-              Control whether thumbs up and thumbs down votes can send the voted AI output to
-              Paperclip Labs. Votes are always saved locally.
+              {t("instanceSettings.aiFeedbackDesc", { defaultValue: "Control whether thumbs up and thumbs down votes can send the voted AI output to Paperclip Labs. Votes are always saved locally." })}
             </p>
             {FEEDBACK_TERMS_URL ? (
               <a
@@ -311,27 +307,26 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
                 rel="noreferrer"
                 className="inline-flex text-sm text-muted-foreground underline underline-offset-4 hover:text-foreground"
               >
-                Read our terms of service
+                {t("instanceSettings.readTerms", { defaultValue: "Read our terms of service" })}
               </a>
             ) : null}
           </div>
           {feedbackDataSharingPreference === "prompt" ? (
             <div className="rounded-lg bg-accent/20 px-3 py-2 text-sm text-muted-foreground">
-              No default is saved yet. The next thumbs up or thumbs down choice will ask once and
-              then save the answer here.
+              {t("instanceSettings.noDefaultSaved", { defaultValue: "No default is saved yet. The next thumbs up or thumbs down choice will ask once and then save the answer here." })}
             </div>
           ) : null}
           <div className="flex flex-wrap gap-2">
             {[
               {
                 value: "allowed",
-                label: "Always allow",
-                description: "Share voted AI outputs automatically.",
+                label: t("instanceSettings.alwaysAllow", { defaultValue: "Always allow" }),
+                description: t("instanceSettings.alwaysAllowDesc", { defaultValue: "Share voted AI outputs automatically." }),
               },
               {
                 value: "not_allowed",
-                label: "Don't allow",
-                description: "Keep voted AI outputs local only.",
+                label: t("instanceSettings.dontAllow", { defaultValue: "Don't allow" }),
+                description: t("instanceSettings.dontAllowDesc", { defaultValue: "Keep voted AI outputs local only." }),
               },
             ].map((option) => {
               const active = feedbackDataSharingPreference === option.value;
@@ -378,9 +373,9 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
       <section>
         <div className="flex items-start justify-between gap-4">
           <div className="space-y-1.5">
-            <h2 className="text-sm font-semibold">Sign out</h2>
+            <h2 className="text-sm font-semibold">{t("instanceSettings.signOut", { defaultValue: "Sign out" })}</h2>
             <p className="max-w-2xl text-sm text-muted-foreground">
-              Sign out of this Paperclip instance. You will be redirected to the login page.
+              {t("instanceSettings.signOutDesc", { defaultValue: "Sign out of this Paperclip instance. You will be redirected to the login page." })}
             </p>
           </div>
           <Button
@@ -393,7 +388,7 @@ export function InstanceGeneralSettings({ embedded = false }: { embedded?: boole
             }}
           >
             <LogOut className="size-4" />
-            {signOutMutation.isPending ? "Signing out..." : "Sign out"}
+            {signOutMutation.isPending ? t("companyMenu.signingOut", { defaultValue: "Signing out..." }) : t("instanceSettings.signOut", { defaultValue: "Sign out" })}
           </Button>
         </div>
       </section>
@@ -438,23 +433,21 @@ function GrokBotSetting() {
       />
     );
   }
-  if (!query.data) return <p className="text-sm text-muted-foreground">Loading Grok Bot settings...</p>;
+  if (!query.data) return <p className="text-sm text-muted-foreground">{t("instanceSettings.grokBotLoading", { defaultValue: "Loading Grok Bot settings..." })}</p>;
   const { enableGrokBot, managedKeys } = query.data;
   const managed = managedKeys?.enableGrokBot?.managed === true;
   return (
     <section className="flex items-start justify-between gap-4">
       <div className="space-y-1.5">
-        <h2 className="text-sm font-semibold">Grok Bot</h2>
+        <h2 className="text-sm font-semibold">{t("instanceSettings.grokBot", { defaultValue: "Grok Bot" })}</h2>
         <p className="max-w-2xl text-sm text-muted-foreground">
-          Allow organizations on this instance to connect an existing Grok Bot. Requires authenticated public HTTPS.
-          Grok does not report usage or costs. Turning this off stops new assignments and blocks calls from connected
-          Bots.
+          {t("instanceSettings.grokDesc", { defaultValue: "Allow organizations on this instance to connect an existing Grok Bot. Requires authenticated public HTTPS. Grok does not report usage or costs. Turning this off stops new assignments and blocks calls from connected Bots." })}
         </p>
-        {managed && <p className="text-sm text-muted-foreground">Managed by your hosting operator.</p>}
+        {managed && <p className="text-sm text-muted-foreground">{t("instanceSettings.managedByOperator", { defaultValue: "Managed by your hosting operator." })}</p>}
         {update.error && <p role="alert" className="text-sm text-destructive">{describeError(update.error).body}</p>}
       </div>
       <ToggleSwitch
-        aria-label="Allow Grok Bot agents"
+        aria-label={t("instanceSettings.allowGrokBot", { defaultValue: "Allow Grok Bot agents" })}
         checked={enableGrokBot}
         disabled={managed || update.isPending}
         onCheckedChange={(checked) => update.mutate(checked)}
