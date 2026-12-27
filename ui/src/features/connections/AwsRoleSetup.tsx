@@ -19,6 +19,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { copyTextToClipboard } from "@/lib/clipboard";
+import { t } from "@/i18n";
 
 /** The call this step makes. Stories and tests pass in-memory fakes. */
 export interface AwsRoleSetupClient {
@@ -30,11 +31,11 @@ export const awsRoleSetupApiClient: AwsRoleSetupClient = {
 };
 
 const UNAVAILABLE_REASON: Record<Extract<AwsConnectionSetup, { available: false }>["reason"], string> = {
-  no_public_url: "This Paperclip instance has no public address, so AWS cannot reach it.",
-  not_https: "This Paperclip instance is not served over HTTPS, which AWS requires.",
-  has_port: "This Paperclip instance's address includes a port, which AWS does not allow.",
-  loopback: "This Paperclip instance runs on this computer only, so AWS cannot reach it.",
-  address_changed: "This Paperclip instance’s address changed after this connection was saved, so AWS would be set up for the old address.",
+  no_public_url: t("awsRole.noPublicUrl", { defaultValue: "This Paperclip instance has no public address, so AWS cannot reach it." }),
+  not_https: t("awsRole.notHttps", { defaultValue: "This Paperclip instance is not served over HTTPS, which AWS requires." }),
+  has_port: t("awsRole.hasPort", { defaultValue: "This Paperclip instance's address includes a port, which AWS does not allow." }),
+  loopback: t("awsRole.loopback", { defaultValue: "This Paperclip instance runs on this computer only, so AWS cannot reach it." }),
+  address_changed: t("awsRole.addressChanged", { defaultValue: "This Paperclip instance's address changed after this connection was saved, so AWS would be set up for the old address." }),
 };
 
 /**
@@ -78,10 +79,10 @@ export interface AwsRoleSetupProps {
 
 /** The steps the agent is asked to report; it may adjust them. */
 export const AWS_AGENT_SETUP_STEPS: AgentSetupStep[] = [
-  { key: "check-account", title: "Check the AWS account" },
-  { key: "check-provider", title: "Check the identity provider" },
-  { key: "deploy-stack", title: "Create the role with CloudFormation" },
-  { key: "report-role", title: "Report the role ARN" },
+  { key: "check-account", title: t("awsRole.checkAccount", { defaultValue: "Check the AWS account" }) },
+  { key: "check-provider", title: t("awsRole.checkProvider", { defaultValue: "Check the identity provider" }) },
+  { key: "deploy-stack", title: t("awsRole.deployStack", { defaultValue: "Create the role with CloudFormation" }) },
+  { key: "report-role", title: t("awsRole.reportRole", { defaultValue: "Report the role ARN" }) },
 ];
 
 /**
@@ -153,36 +154,35 @@ export function AwsRoleSetup({
   return (
     <div className="space-y-5" data-testid="aws-role-setup">
       <p className="text-sm text-foreground">
-        Paperclip saved this connection. Now create a role in your AWS account that trusts this connection only.
-        Paperclip stores no AWS keys: it proves who it is each time it needs access.
+        {t("awsRole.intro", { defaultValue: "Paperclip saved this connection. Now create a role in your AWS account that trusts this connection only. Paperclip stores no AWS keys: it proves who it is each time it needs access." })}
       </p>
 
-      {error ? <InlineBanner tone="warning" title="AWS didn’t accept the connection yet">{error}</InlineBanner> : null}
-      {loadError ? <InlineBanner tone="danger" title="Couldn’t load the AWS setup">{loadError}</InlineBanner> : null}
+      {error ? <InlineBanner tone="warning" title={t("awsRole.awsNotAccept", { defaultValue: "AWS didn't accept the connection yet" })}>{error}</InlineBanner> : null}
+      {loadError ? <InlineBanner tone="danger" title={t("awsRole.loadFailed", { defaultValue: "Couldn't load the AWS setup" })}>{loadError}</InlineBanner> : null}
       {setup?.available === false ? (
         setup.reason === "address_changed" ? (
-          <InlineBanner tone="warning" title="Save the connection again">
-            {UNAVAILABLE_REASON[setup.reason]} Go back and click Connect to use the current address.
+          <InlineBanner tone="warning" title={t("awsRole.saveAgain", { defaultValue: "Save the connection again" })}>
+            {UNAVAILABLE_REASON[setup.reason]} {t("awsRole.goBackConnect", { defaultValue: "Go back and click Connect to use the current address." })}
           </InlineBanner>
         ) : (
           <InlineBanner
             tone="warning"
-            title="Use an access key instead"
+            title={t("awsRole.useAccessKeyTitle", { defaultValue: "Use an access key instead" })}
             actions={onUseAccessKey ? (
-              <Button size="sm" variant="outline" onClick={onUseAccessKey} disabled={testing}>Use an access key</Button>
+              <Button size="sm" variant="outline" onClick={onUseAccessKey} disabled={testing}>{t("awsRole.useAccessKey", { defaultValue: "Use an access key" })}</Button>
             ) : undefined}
           >
             {UNAVAILABLE_REASON[setup.reason]}{" "}
             {onUseAccessKey
-              ? "Connect with an AWS access key instead."
-              : "Go back and choose Access key."}
+              ? t("awsRole.connectWithAccessKey", { defaultValue: "Connect with an AWS access key instead." })
+              : t("awsRole.goBackAccessKey", { defaultValue: "Go back and choose Access key." })}
           </InlineBanner>
         )
       ) : null}
 
       {!setup && !loadError ? (
         <p className="flex items-center gap-2 text-sm text-muted-foreground">
-          <Loader2 className="h-4 w-4 animate-spin" /> Preparing the AWS setup…
+          <Loader2 className="h-4 w-4 animate-spin" /> {t("awsRole.preparingSetup", { defaultValue: "Preparing the AWS setup…" })}
         </p>
       ) : null}
 
@@ -190,29 +190,29 @@ export function AwsRoleSetup({
         <>
           <div className="space-y-3">
             <p className="text-sm text-muted-foreground">
-              <span className="text-foreground">Give this prompt to an agent on a computer signed in to your AWS account.</span>{" "}
-              {ready.savedRoleArn ? "It updates the existing role" : "It creates the role"} with the AWS CLI
+              <span className="text-foreground">{t("awsRole.givePrompt", { defaultValue: "Give this prompt to an agent on a computer signed in to your AWS account." })}</span>{" "}
+              {ready.savedRoleArn ? t("awsRole.updatesExisting", { defaultValue: "It updates the existing role" }) : t("awsRole.createsRole", { defaultValue: "It creates the role" })} {t("awsRole.withAwsCli", { defaultValue: "with the AWS CLI" })}
               {agentProgress.handoff
-                ? ", shows its progress here, and hands back the role when it finishes."
-                : " and tells you the role ARN to paste under Or do it by hand."}
+                ? t("awsRole.showsProgress", { defaultValue: ", shows its progress here, and hands back the role when it finishes." })
+                : t("awsRole.tellsArn", { defaultValue: " and tells you the role ARN to paste under Or do it by hand." })}
             </p>
             {agentProgress.error ? (
-              <InlineBanner tone="warning" title="Live progress isn’t available">
-                {agentProgress.error} The prompt still works; your agent just won’t show its steps here.{" "}
-                <Button type="button" variant="outline" size="sm" className="ml-1" onClick={agentProgress.renew}>Try again</Button>
+              <InlineBanner tone="warning" title={t("awsRole.progressUnavailable", { defaultValue: "Live progress isn't available" })}>
+                {agentProgress.error} {t("awsRole.promptStillWorks", { defaultValue: "The prompt still works; your agent just won't show its steps here." })}{" "}
+                <Button type="button" variant="outline" size="sm" className="ml-1" onClick={agentProgress.renew}>{t("awsRole.tryAgain", { defaultValue: "Try again" })}</Button>
               </InlineBanner>
             ) : null}
             {promptReady ? (
               <AgentSetupPrompt
                 prompt={awsAgentSetupPrompt(ready, agentProgress.handoff ? agentSetupProgressInstructions(agentProgress.handoff, AWS_AGENT_SETUP_STEPS) : null)}
-                label="Set it up with your agent"
-                title="Set up AWS with your agent"
-                description="Paste this into your own agent, such as Claude Code or Codex, on a computer signed in to the AWS account agents should use. It includes a short-lived link for this setup, so don’t share it."
+                label={t("awsRole.setupWithAgentLabel", { defaultValue: "Set it up with your agent" })}
+                title={t("awsRole.setupWithAgentTitle", { defaultValue: "Set up AWS with your agent" })}
+                description={t("awsRole.setupWithAgentDesc", { defaultValue: "Paste this into your own agent, such as Claude Code or Codex, on a computer signed in to the AWS account agents should use. It includes a short-lived link for this setup, so don't share it." })}
                 side="bottom"
               />
             ) : (
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
-                <Loader2 className="h-4 w-4 animate-spin" /> Preparing the prompt…
+                <Loader2 className="h-4 w-4 animate-spin" /> {t("awsRole.preparingPrompt", { defaultValue: "Preparing the prompt…" })}
               </p>
             )}
             {agentProgress.handoff ? (
@@ -228,30 +228,30 @@ export function AwsRoleSetup({
           </div>
 
           {reportedArn && trimmedArn === reportedArn ? (
-            <p className="text-sm text-muted-foreground">Your agent’s role is ready. Test the connection to finish.</p>
+            <p className="text-sm text-muted-foreground">{t("awsRole.roleReady", { defaultValue: "Your agent's role is ready. Test the connection to finish." })}</p>
           ) : agentFinished && !reportedArn ? (
             <p className="text-sm text-muted-foreground">
-              Your agent finished without a role ARN Paperclip could use. Paste it under Or do it by hand.
+              {t("awsRole.finishedNoArn", { defaultValue: "Your agent finished without a role ARN Paperclip could use. Paste it under Or do it by hand." })}
             </p>
           ) : null}
 
           <Collapsible open={byHandOpen} onOpenChange={setByHandOpen}>
             <CollapsibleTrigger className="group flex items-center gap-1 text-sm font-medium text-foreground">
               <ChevronRight className="h-4 w-4 transition-transform group-data-[state=open]:rotate-90" />
-              Or do it by hand
+              {t("awsRole.orByHand", { defaultValue: "Or do it by hand" })}
             </CollapsibleTrigger>
             <CollapsibleContent className="mt-3 space-y-6">
               <section className="space-y-3" aria-labelledby="aws-role-cloudformation">
-                <h3 id="aws-role-cloudformation" className="text-sm font-medium text-foreground">With CloudFormation</h3>
+                <h3 id="aws-role-cloudformation" className="text-sm font-medium text-foreground">{t("awsRole.withCloudFormation", { defaultValue: "With CloudFormation" })}</h3>
                 <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
                   <li>
-                    <span className="text-foreground">Download the template.</span>{" "}
+                    <span className="text-foreground">{t("awsRole.downloadTemplateStep", { defaultValue: "Download the template." })}</span>{" "}
                     {ready.accessLevel === "read_only"
-                      ? "It is made for this connection, so it needs no edits."
-                      : "It is made for this connection; it only needs the access policy you choose in step 3."}
+                      ? t("awsRole.noEdits", { defaultValue: "It is made for this connection, so it needs no edits." })
+                      : t("awsRole.onlyNeedsPolicy", { defaultValue: "It is made for this connection; it only needs the access policy you choose in step 3." })}
                     <div className="mt-2">
                       <Button type="button" variant="outline" size="sm" onClick={() => downloadTemplate(ready)}>
-                        <Download className="mr-2 h-4 w-4" /> Download template
+                        <Download className="mr-2 h-4 w-4" /> {t("awsRole.downloadTemplate", { defaultValue: "Download template" })}
                       </Button>
                     </div>
                   </li>
@@ -262,48 +262,44 @@ export function AwsRoleSetup({
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 text-foreground underline underline-offset-4"
                     >
-                      Open CloudFormation <ArrowUpRight className="h-3.5 w-3.5" />
+                      {t("awsRole.openCloudFormation", { defaultValue: "Open CloudFormation" })} <ArrowUpRight className="h-3.5 w-3.5" />
                     </a>{" "}
-                    in the AWS account agents should use, create a stack, choose Upload a template file, and select the downloaded file.
+                    {t("awsRole.cloudFormationStep2", { defaultValue: "in the AWS account agents should use, create a stack, choose Upload a template file, and select the downloaded file." })}
                   </li>
                   <li>
                     {ready.accessLevel === "read_only"
-                      ? "Keep the defaults: AccessPolicyArn is ReadOnlyAccess, matching this read-only connection."
-                      : "Set AccessPolicyArn to the managed policy agents should have. This connection has full access, so there is no default."}{" "}
-                    If this AWS account already has an identity provider for this Paperclip address, set
-                    CreateIdentityProvider to false. On the last page, tick the box that acknowledges the stack creates IAM
-                    resources.
+                      ? t("awsRole.keepDefaults", { defaultValue: "Keep the defaults: AccessPolicyArn is ReadOnlyAccess, matching this read-only connection." })
+                      : t("awsRole.setAccessPolicy", { defaultValue: "Set AccessPolicyArn to the managed policy agents should have. This connection has full access, so there is no default." })}{" "}
+                    {t("awsRole.identityProviderNote", { defaultValue: "If this AWS account already has an identity provider for this Paperclip address, set CreateIdentityProvider to false. On the last page, tick the box that acknowledges the stack creates IAM resources." })}
                   </li>
                   <li>
-                    When the stack finishes, copy RoleArn from its Outputs tab into the Role ARN field below. If this role came from
-                    this template before, update that stack (<span className="font-mono text-foreground">{ready.roleName}</span>)
-                    with the new template instead of creating another.
+                    {t("awsRole.copyRoleArnStep", { defaultValue: "When the stack finishes, copy RoleArn from its Outputs tab into the Role ARN field below. If this role came from this template before, update that stack" })} (<span className="font-mono text-foreground">{ready.roleName}</span>){" "}
+                    {t("awsRole.insteadOfAnother", { defaultValue: "with the new template instead of creating another." })}
                   </li>
                 </ol>
               </section>
 
               <section className="space-y-3" aria-labelledby="aws-role-manual">
-                <h3 id="aws-role-manual" className="text-sm font-medium text-foreground">In the IAM console or AWS CLI</h3>
+                <h3 id="aws-role-manual" className="text-sm font-medium text-foreground">{t("awsRole.inIamConsole", { defaultValue: "In the IAM console or AWS CLI" })}</h3>
                 <ol className="list-decimal space-y-2 pl-5 text-sm text-muted-foreground">
-                  <li>Add an OpenID Connect identity provider with the provider URL and audience below, unless the account already has one for it.</li>
+                  <li>{t("awsRole.addOidc", { defaultValue: "Add an OpenID Connect identity provider with the provider URL and audience below, unless the account already has one for it." })}</li>
                   <li>
-                    {ready.savedRoleArn ? "Update the role " : "Create the role "}
+                    {ready.savedRoleArn ? t("awsRole.updateRole", { defaultValue: "Update the role " }) : t("awsRole.createRole", { defaultValue: "Create the role " })}
                     <span className="font-mono text-foreground">{ready.savedRoleArn ?? ready.roleName}</span>{" "}
-                    {ready.savedRoleArn ? "so its trust policy is the one below" : "with the trust policy below"}, replacing
-                    ACCOUNT_ID with your AWS account ID. The CLI commands do either.
+                    {ready.savedRoleArn ? t("awsRole.trustPolicyBelow", { defaultValue: "so its trust policy is the one below" }) : t("awsRole.withTrustPolicyBelow", { defaultValue: "with the trust policy below" })}, {t("awsRole.replacingAccountId", { defaultValue: "replacing ACCOUNT_ID with your AWS account ID. The CLI commands do either." })}
                   </li>
-                  <li>Attach AWSMCPSignInOAuthAccessPolicy and the permissions agents should have, then paste the role ARN below.</li>
+                  <li>{t("awsRole.attachPolicy", { defaultValue: "Attach AWSMCPSignInOAuthAccessPolicy and the permissions agents should have, then paste the role ARN below." })}</li>
                 </ol>
-                <CopyRow label="Provider URL" value={ready.issuer} />
-                <CopyRow label="Audience" value={ready.audience} />
-                <CopyRow label="Role name" value={ready.roleName} />
-                <CopyRow label="Connection subject" value={ready.subject} />
-                <CopyBlock label="Trust policy" value={JSON.stringify(ready.trustPolicy, null, 2)} />
-                <CopyBlock label="AWS CLI commands" value={awsCliCommands(ready)} />
+                <CopyRow label={t("awsRole.providerUrl", { defaultValue: "Provider URL" })} value={ready.issuer} />
+                <CopyRow label={t("awsRole.audience", { defaultValue: "Audience" })} value={ready.audience} />
+                <CopyRow label={t("awsRole.roleName", { defaultValue: "Role name" })} value={ready.roleName} />
+                <CopyRow label={t("awsRole.connectionSubject", { defaultValue: "Connection subject" })} value={ready.subject} />
+                <CopyBlock label={t("awsRole.trustPolicy", { defaultValue: "Trust policy" })} value={JSON.stringify(ready.trustPolicy, null, 2)} />
+                <CopyBlock label={t("awsRole.awsCliCommands", { defaultValue: "AWS CLI commands" })} value={awsCliCommands(ready)} />
               </section>
 
-              <section className="space-y-2" aria-label="Role ARN">
-                <label htmlFor="aws-role-arn" className="text-sm font-medium text-foreground">Role ARN</label>
+              <section className="space-y-2" aria-label={t("awsRole.roleArnAria", { defaultValue: "Role ARN" })}>
+                <label htmlFor="aws-role-arn" className="text-sm font-medium text-foreground">{t("awsRole.roleArn", { defaultValue: "Role ARN" })}</label>
                 <Input
                   id="aws-role-arn"
                   value={roleArn}
@@ -315,7 +311,7 @@ export function AwsRoleSetup({
                   spellCheck={false}
                 />
                 {arnInvalid ? (
-                  <p className="text-xs text-destructive">Use the full role ARN, like arn:aws:iam::123456789012:role/{ready.roleName}.</p>
+                  <p className="text-xs text-destructive">{t("awsRole.roleArnInvalid", { role: ready.roleName, defaultValue: "Use the full role ARN, like arn:aws:iam::123456789012:role/{{role}}." })}</p>
                 ) : null}
               </section>
             </CollapsibleContent>
@@ -326,10 +322,10 @@ export function AwsRoleSetup({
       {beforeFooter}
 
       <div className="flex items-center justify-between pt-3">
-        <Button variant="ghost" onClick={onBack} disabled={testing}>Back</Button>
+        <Button variant="ghost" onClick={onBack} disabled={testing}>{t("awsRole.back", { defaultValue: "Back" })}</Button>
         <Button onClick={() => onTest(trimmedArn)} disabled={testing || !ready || !trimmedArn || arnInvalid}>
           {testing && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {testing ? "Testing…" : "Test connection"}
+          {testing ? t("awsRole.testing", { defaultValue: "Testing…" }) : t("awsRole.testConnection", { defaultValue: "Test connection" })}
         </Button>
       </div>
     </div>
@@ -345,7 +341,7 @@ export function awsCliCommands(setup: Extract<AwsConnectionSetup, { available: t
   const policy = JSON.stringify(setup.trustPolicy, null, 2).replaceAll("ACCOUNT_ID", "${ACCOUNT_ID}");
   const accessPolicy = setup.accessLevel === "read_only" ? "arn:aws:iam::aws:policy/ReadOnlyAccess" : "REPLACE_WITH_POLICY_ARN";
   return [
-    ...(setup.accessLevel === "read_only" ? [] : ["# Replace REPLACE_WITH_POLICY_ARN below with the managed policy agents should have."]),
+    ...(setup.accessLevel === "read_only" ? [] : [t("awsRole.replacePolicyComment", { defaultValue: "# Replace REPLACE_WITH_POLICY_ARN below with the managed policy agents should have." })]),
     "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)",
     `aws iam get-open-id-connect-provider --open-id-connect-provider-arn "arn:aws:iam::\${ACCOUNT_ID}:oidc-provider/${setup.providerHost}" >/dev/null 2>&1 \\`,
     `  || aws iam create-open-id-connect-provider --url ${setup.issuer} --client-id-list ${setup.audience}`,
@@ -374,33 +370,33 @@ export function awsAgentSetupPrompt(setup: Extract<AwsConnectionSetup, { availab
   // One stack per connection, like the role, so two connections never share (and replace) a stack.
   const stack = setup.roleName;
   const policyStep = setup.accessLevel === "read_only"
-    ? "The connection is read only, so keep the template's default AccessPolicyArn (ReadOnlyAccess)."
-    : "The connection has full access, so ask me which managed policy agents should have, then pass it as AccessPolicyArn. Do not pick one yourself.";
+    ? t("awsRole.policyStepReadOnly", { defaultValue: "The connection is read only, so keep the template's default AccessPolicyArn (ReadOnlyAccess)." })
+    : t("awsRole.policyStepFull", { defaultValue: "The connection has full access, so ask me which managed policy agents should have, then pass it as AccessPolicyArn. Do not pick one yourself." });
   return [
     setup.savedRoleArn
-      ? `Update the AWS IAM role ${setup.savedRoleArn} so Paperclip can connect to my AWS account again. Use the AWS CLI on this computer.`
-      : "Set up an AWS IAM role so Paperclip can connect to my AWS account. Use the AWS CLI on this computer.",
+      ? t("awsRole.promptUpdateRole", { arn: setup.savedRoleArn, defaultValue: "Update the AWS IAM role {{arn}} so Paperclip can connect to my AWS account again. Use the AWS CLI on this computer." })
+      : t("awsRole.promptSetupRole", { defaultValue: "Set up an AWS IAM role so Paperclip can connect to my AWS account. Use the AWS CLI on this computer." }),
     ...(progressInstructions ? ["", progressInstructions] : []),
     "",
-    "Steps:",
+    t("awsRole.promptSteps", { defaultValue: "Steps:" }),
     setup.savedRoleArn
-      ? `1. Run \`aws sts get-caller-identity\` and tell me which account and identity it shows. The role is in account ${setup.savedRoleArn.split(":")[4]}: if the CLI uses a different account, or is not signed in, stop and ask me which profile to use.`
-      : "1. Run `aws sts get-caller-identity` and tell me which account and identity it shows. If the CLI is not signed in, or I may want a different account, stop and ask me which profile to use.",
-    `2. Choose CreateIdentityProvider. If the stack ${stack} already exists and its value is true (see \`aws cloudformation describe-stacks --stack-name ${stack}\`), keep true so the stack keeps owning its provider. Otherwise run \`aws iam list-open-id-connect-providers\`: if one already ends with ${setup.providerHost}, pass false; otherwise pass true.`,
+      ? t("awsRole.promptStep1Update", { account: setup.savedRoleArn.split(":")[4], defaultValue: "1. Run `aws sts get-caller-identity` and tell me which account and identity it shows. The role is in account {{account}}: if the CLI uses a different account, or is not signed in, stop and ask me which profile to use." })
+      : t("awsRole.promptStep1New", { defaultValue: "1. Run `aws sts get-caller-identity` and tell me which account and identity it shows. If the CLI is not signed in, or I may want a different account, stop and ask me which profile to use." }),
+    t("awsRole.promptStep2", { stack, host: setup.providerHost, defaultValue: "2. Choose CreateIdentityProvider. If the stack {{stack}} already exists and its value is true (see `aws cloudformation describe-stacks --stack-name {{stack}}`), keep true so the stack keeps owning its provider. Otherwise run `aws iam list-open-id-connect-providers`: if one already ends with {{host}}, pass false; otherwise pass true." }),
     `3. ${policyStep}`,
-    "4. Save the CloudFormation template below to a file and deploy it. This creates the stack, or updates it if it already exists:",
+    t("awsRole.promptStep4", { defaultValue: "4. Save the CloudFormation template below to a file and deploy it. This creates the stack, or updates it if it already exists:" }),
     `   aws cloudformation deploy --stack-name ${stack} --template-file <file> --capabilities CAPABILITY_NAMED_IAM --parameter-overrides CreateIdentityProvider=<true|false>${setup.accessLevel === "full" ? " AccessPolicyArn=<policy ARN>" : ""}`,
-    `   If it fails because the role ${setup.roleName} already exists outside this stack, do not delete it. Instead update its trust policy with \`aws iam update-assume-role-policy\` to the trust policy in the template (with this account's ID and the identity provider's ARN), make sure AWSMCPSignInOAuthAccessPolicy and the access policy are attached, and use that role's ARN in step 5.`,
+    t("awsRole.promptStep4Fallback", { role: setup.roleName, defaultValue: "   If it fails because the role {{role}} already exists outside this stack, do not delete it. Instead update its trust policy with `aws iam update-assume-role-policy` to the trust policy in the template (with this account's ID and the identity provider's ARN), make sure AWSMCPSignInOAuthAccessPolicy and the access policy are attached, and use that role's ARN in step 5." }),
     progressInstructions
-      ? `5. Put the role's ARN (the stack's RoleArn output, or \`aws iam get-role --role-name ${setup.roleName} --query Role.Arn --output text\`) in your finish summary, as "Role ARN: <arn>". Paperclip fills it in from there; then I press Test connection.`
-      : `5. Give me the role's ARN (the stack's RoleArn output, or \`aws iam get-role --role-name ${setup.roleName} --query Role.Arn --output text\`), so I can paste it into Paperclip under Or do it by hand and press Test connection.`,
+      ? t("awsRole.promptStep5Progress", { role: setup.roleName, defaultValue: "5. Put the role's ARN (the stack's RoleArn output, or `aws iam get-role --role-name {{role}} --query Role.Arn --output text`) in your finish summary, as \"Role ARN: <arn>\". Paperclip fills it in from there; then I press Test connection." })
+      : t("awsRole.promptStep5NoProgress", { role: setup.roleName, defaultValue: "5. Give me the role's ARN (the stack's RoleArn output, or `aws iam get-role --role-name {{role}} --query Role.Arn --output text`), so I can paste it into Paperclip under Or do it by hand and press Test connection." }),
     "",
-    "The role trusts only this one Paperclip connection, and no AWS keys are created or shared:",
-    `- Identity provider: ${setup.issuer} (audience ${setup.audience})`,
-    `- Connection subject: ${setup.subject}`,
-    `- Role name: ${setup.roleName}`,
+    t("awsRole.promptTrustsNote", { defaultValue: "The role trusts only this one Paperclip connection, and no AWS keys are created or shared:" }),
+    t("awsRole.promptIdentityProvider", { issuer: setup.issuer, audience: setup.audience, defaultValue: "- Identity provider: {{issuer}} (audience {{audience}})" }),
+    t("awsRole.promptConnectionSubject", { subject: setup.subject, defaultValue: "- Connection subject: {{subject}}" }),
+    t("awsRole.promptRoleName", { role: setup.roleName, defaultValue: "- Role name: {{role}}" }),
     "",
-    "CloudFormation template:",
+    t("awsRole.promptCloudFormationTemplate", { defaultValue: "CloudFormation template:" }),
     setup.cloudFormationTemplate.trimEnd(),
   ].join("\n");
 }
@@ -424,12 +420,12 @@ function CopyButton({ value, label }: { value: string; label: string }) {
       type="button"
       variant="outline"
       size="sm"
-      aria-label={`Copy ${label}`}
+      aria-label={t("awsRole.copyAria", { label, defaultValue: "Copy {{label}}" })}
       onClick={async () => {
         await copyTextToClipboard(value).then(() => setCopied(true), () => setCopied(false));
       }}
     >
-      {copied ? "Copied" : "Copy"}
+      {copied ? t("awsRole.copied", { defaultValue: "Copied" }) : t("awsRole.copy", { defaultValue: "Copy" })}
     </Button>
   );
 }

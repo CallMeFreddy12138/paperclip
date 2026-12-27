@@ -29,6 +29,7 @@ import { ANALYTICS_WORK_CONTENT_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
 import { RecordDialogFooter } from "./RecordPrimitives";
 import { slugifyPathSegment, splitDatabaseFolderAndLeaf } from "./record-utils";
+import { t } from "@/i18n";
 
 interface RenameFolderDialogProps {
   folderPrefix: string | null;
@@ -58,7 +59,7 @@ export function RenameFolderDialog({
   const validation = useMemo(() => {
     if (!folderPrefix) return { validPrefix: null as string | null, message: null };
     const trimmed = toPrefix.trim().toLowerCase().replace(/^\/+|\/+$/g, "");
-    if (!trimmed) return { validPrefix: null, message: "Enter a folder name." };
+    if (!trimmed) return { validPrefix: null, message: t("recordDbDialogs.enterFolderName", { defaultValue: "Enter a folder name." }) };
     try {
       const normalized = normalizeRecordDatabasePrefix(trimmed, {
         maxSegments: RECORD_DATABASE_MAX_PATH_SEGMENTS - 1,
@@ -70,7 +71,7 @@ export function RenameFolderDialog({
     } catch (err) {
       return {
         validPrefix: null,
-        message: err instanceof Error ? err.message : "Invalid folder name",
+        message: err instanceof Error ? err.message : t("recordDbDialogs.invalidFolderName", { defaultValue: "Invalid folder name" }),
       };
     }
   }, [folderPrefix, toPrefix]);
@@ -85,12 +86,12 @@ export function RenameFolderDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent aria-describedby={undefined} className={cn("sm:max-w-sm", ANALYTICS_WORK_CONTENT_CLASS)}>
         <DialogHeader>
-          <DialogTitle>Rename folder</DialogTitle>
+          <DialogTitle>{t("recordDbDialogs.renameFolder", { defaultValue: "Rename folder" })}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="rename-record-folder-input">Folder</Label>
+            <Label htmlFor="rename-record-folder-input">{t("recordDbDialogs.folder", { defaultValue: "Folder" })}</Label>
             <Input
               id="rename-record-folder-input"
               value={toPrefix}
@@ -111,8 +112,8 @@ export function RenameFolderDialog({
 
           <RecordDialogFooter
             onCancel={() => onOpenChange(false)}
-            submitLabel="Save"
-            pendingLabel="Saving…"
+            submitLabel={t("recordDbDialogs.save", { defaultValue: "Save" })}
+            pendingLabel={t("recordDbDialogs.saving", { defaultValue: "Saving…" })}
             pending={pending}
             disabled={!validation.validPrefix}
           />
@@ -170,7 +171,7 @@ export function EditDatabaseDialog({
   const pathValidation = useMemo(() => {
     if (!database) return { validPath: null as string | null, message: null };
     if (!candidatePath) {
-      return { validPath: null, message: "Enter a valid folder name." };
+      return { validPath: null, message: t("recordDbDialogs.enterValidFolder", { defaultValue: "Enter a valid folder name." }) };
     }
     try {
       const normalized = normalizeRecordDatabasePath(candidatePath, {
@@ -183,14 +184,14 @@ export function EditDatabaseDialog({
       if (collision) {
         return {
           validPath: null,
-          message: `Conflicts with existing database "${collision}".`,
+          message: t("recordDbDialogs.conflictsWith", { name: collision, defaultValue: "Conflicts with existing database \"{{name}}\"." }),
         };
       }
       return { validPath: normalized.path, message: null };
     } catch (err) {
       return {
         validPath: null,
-        message: err instanceof Error ? err.message : "Invalid folder name",
+        message: err instanceof Error ? err.message : t("recordDbDialogs.invalidFolderName", { defaultValue: "Invalid folder name" }),
       };
     }
   }, [candidatePath, database, existingPaths]);
@@ -210,12 +211,12 @@ export function EditDatabaseDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent aria-describedby={undefined} className={cn("sm:max-w-md", ANALYTICS_WORK_CONTENT_CLASS)}>
         <DialogHeader>
-          <DialogTitle>Edit database</DialogTitle>
+          <DialogTitle>{t("recordDbDialogs.editDatabase", { defaultValue: "Edit database" })}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="edit-record-db-name">Name</Label>
+            <Label htmlFor="edit-record-db-name">{t("recordDbDialogs.name", { defaultValue: "Name" })}</Label>
             <Input
               id="edit-record-db-name"
               value={name}
@@ -225,13 +226,13 @@ export function EditDatabaseDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="edit-record-db-folder">Folder</Label>
+            <Label htmlFor="edit-record-db-folder">{t("recordDbDialogs.folder", { defaultValue: "Folder" })}</Label>
             <Input
               id="edit-record-db-folder"
               list="edit-record-db-folders"
               value={folder}
               onChange={(e) => setFolder(e.target.value)}
-              placeholder="Optional (e.g. aeo)"
+              placeholder={t("recordDbDialogs.folderPlaceholder", { defaultValue: "Optional (e.g. aeo)" })}
             />
             <datalist id="edit-record-db-folders">
               {flatFolders.map((item) => (
@@ -246,7 +247,7 @@ export function EditDatabaseDialog({
                     onClick={() => setFolder("")}
                     className="rounded-full border border-border px-2 py-0.5 text-xs text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                   >
-                    None
+                    {t("recordDbDialogs.none", { defaultValue: "None" })}
                   </button>
                 ) : null}
                 {flatFolders.slice(0, 6).map((item) => {
@@ -275,23 +276,23 @@ export function EditDatabaseDialog({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="edit-record-db-description">Description</Label>
+            <Label htmlFor="edit-record-db-description">{t("recordDbDialogs.description", { defaultValue: "Description" })}</Label>
             <Input
               id="edit-record-db-description"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Optional summary"
+              placeholder={t("recordDbDialogs.descriptionPlaceholder", { defaultValue: "Optional summary" })}
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="edit-record-db-instructions">Agent instructions</Label>
+            <Label htmlFor="edit-record-db-instructions">{t("recordDbDialogs.agentInstructions", { defaultValue: "Agent instructions" })}</Label>
             <Textarea
               id="edit-record-db-instructions"
               value={instructions}
               onChange={(e) => setInstructions(e.target.value)}
               rows={3}
-              placeholder="Optional guidance for agents"
+              placeholder={t("recordDbDialogs.instructionsPlaceholder", { defaultValue: "Optional guidance for agents" })}
             />
           </div>
 
@@ -303,8 +304,8 @@ export function EditDatabaseDialog({
 
           <RecordDialogFooter
             onCancel={() => onOpenChange(false)}
-            submitLabel="Save"
-            pendingLabel="Saving…"
+            submitLabel={t("recordDbDialogs.save", { defaultValue: "Save" })}
+            pendingLabel={t("recordDbDialogs.saving", { defaultValue: "Saving…" })}
             pending={pending}
             disabled={!pathValidation.validPath || !name.trim()}
           />
@@ -359,24 +360,24 @@ export function AddViewDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent aria-describedby={undefined} className={cn("sm:max-w-sm", ANALYTICS_WORK_CONTENT_CLASS)}>
         <DialogHeader>
-          <DialogTitle>New view</DialogTitle>
+          <DialogTitle>{t("recordDbDialogs.newView", { defaultValue: "New view" })}</DialogTitle>
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <Label htmlFor="new-record-view-name">Name</Label>
+            <Label htmlFor="new-record-view-name">{t("recordDbDialogs.name", { defaultValue: "Name" })}</Label>
             <Input
               id="new-record-view-name"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Active pipeline"
+              placeholder={t("recordDbDialogs.namePlaceholder", { defaultValue: "Active pipeline" })}
               required
               autoFocus
             />
           </div>
 
           <div className="space-y-1.5">
-            <span className="block text-sm font-medium text-foreground">Layout</span>
+            <span className="block text-sm font-medium text-foreground">{t("recordDbDialogs.layout", { defaultValue: "Layout" })}</span>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
@@ -389,7 +390,7 @@ export function AddViewDialog({
                 )}
               >
                 <Table2 className="size-3.5" />
-                <span>Table</span>
+                <span>{t("recordDbDialogs.table", { defaultValue: "Table" })}</span>
               </button>
 
               <button
@@ -403,17 +404,17 @@ export function AddViewDialog({
                 )}
               >
                 <Kanban className="size-3.5" />
-                <span>Board</span>
+                <span>{t("recordDbDialogs.board", { defaultValue: "Board" })}</span>
               </button>
             </div>
           </div>
 
           {layout === "board" ? (
             <div className="space-y-1.5">
-              <Label htmlFor="new-record-view-group">Group by</Label>
+              <Label htmlFor="new-record-view-group">{t("recordDbDialogs.groupBy", { defaultValue: "Group by" })}</Label>
               {groupableColumns.length === 0 ? (
                 <p className="text-xs text-destructive">
-                  This database has no Status or Select property to group a board.
+                  {t("recordDbDialogs.noGroupableColumn", { defaultValue: "This database has no Status or Select property to group a board." })}
                 </p>
               ) : (
                 <NativeSelect
@@ -436,7 +437,7 @@ export function AddViewDialog({
               checked={isDefault}
               onCheckedChange={(c) => setIsDefault(c === true)}
             />
-            <span>Set as default view</span>
+            <span>{t("recordDbDialogs.setDefaultView", { defaultValue: "Set as default view" })}</span>
           </label>
 
           {error ? (
@@ -447,8 +448,8 @@ export function AddViewDialog({
 
           <RecordDialogFooter
             onCancel={() => onOpenChange(false)}
-            submitLabel="Create view"
-            pendingLabel="Creating…"
+            submitLabel={t("recordDbDialogs.createView", { defaultValue: "Create view" })}
+            pendingLabel={t("recordDbDialogs.creating", { defaultValue: "Creating…" })}
             pending={pending}
             disabled={!name.trim() || (layout === "board" && groupableColumns.length === 0)}
           />
@@ -479,7 +480,7 @@ export function RecordDatabaseViewTabs({
     <div
       className={cn("flex flex-wrap items-center gap-1", ANALYTICS_WORK_CONTENT_CLASS)}
       role="tablist"
-      aria-label="Database views"
+      aria-label={t("recordDbDialogs.databaseViewsAria", { defaultValue: "Database views" })}
     >
       {savedViews.length > 0 ? (
         savedViews.map((view) => {
@@ -522,7 +523,7 @@ export function RecordDatabaseViewTabs({
             )}
           >
             <Table2 className="size-3.5" />
-            Table
+            {t("recordDbDialogs.table", { defaultValue: "Table" })}
           </button>
           <button
             type="button"
@@ -537,7 +538,7 @@ export function RecordDatabaseViewTabs({
             )}
           >
             <Kanban className="size-3.5" />
-            Board
+            {t("recordDbDialogs.board", { defaultValue: "Board" })}
           </button>
         </>
       )}
@@ -556,7 +557,7 @@ export function RecordDatabaseViewTabs({
           )}
         >
           <Kanban className="size-3.5" />
-          Board
+          {t("recordDbDialogs.board", { defaultValue: "Board" })}
         </button>
       ) : null}
 
@@ -565,8 +566,8 @@ export function RecordDatabaseViewTabs({
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label="Add view"
-          title="Add view"
+          aria-label={t("recordDbDialogs.addViewAria", { defaultValue: "Add view" })}
+          title={t("recordDbDialogs.addViewTitle", { defaultValue: "Add view" })}
           onClick={onAddView}
           className="text-muted-foreground hover:text-foreground"
         >
