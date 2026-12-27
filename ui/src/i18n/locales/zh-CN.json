@@ -1306,5 +1306,26 @@
     "paused": "已暂停",
     "needsNextStep": "此任务需要下一步",
     "searchResponsible": "搜索负责人..."
+  },
+  "adapterManager": {
+    "installedLocalPath": "从本地路径安装",
+    "installedFromNpm": "从 npm 安装",
+    "reinstallAdapter": "重新安装适配器",
+    "reloadAdapter": "重新加载适配器（热切换）",
+    "removeAdapter": "移除适配器",
+    "package": "包",
+    "current": "当前",
+    "latestOnNpm": "npm 上最新",
+    "loadingAdapters": "正在加载适配器...",
+    "adapters": "适配器",
+    "installExternalAdapter": "安装外部适配器",
+    "pathToPackage": "适配器包路径",
+    "packageName": "包名",
+    "versionOptional": "版本（可选）",
+    "externalAlpha": "外部适配器处于 alpha 阶段。",
+    "externalAdapters": "外部适配器",
+    "noExternalAdapters": "未安装外部适配器",
+    "builtinAdapters": "内置适配器",
+    "noBuiltinAdapters": "未找到内置适配器。"
   }
 }

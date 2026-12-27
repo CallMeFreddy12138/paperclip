@@ -1306,5 +1306,26 @@
     "paused": "Paused",
     "needsNextStep": "This task needs a next step",
     "searchResponsible": "Search responsible..."
+  },
+  "adapterManager": {
+    "installedLocalPath": "Installed from local path",
+    "installedFromNpm": "Installed from npm",
+    "reinstallAdapter": "Reinstall Adapter",
+    "reloadAdapter": "Reload adapter (hot-swap)",
+    "removeAdapter": "Remove Adapter",
+    "package": "Package",
+    "current": "Current",
+    "latestOnNpm": "Latest on npm",
+    "loadingAdapters": "Loading adapters...",
+    "adapters": "Adapters",
+    "installExternalAdapter": "Install External Adapter",
+    "pathToPackage": "Path to adapter package",
+    "packageName": "Package Name",
+    "versionOptional": "Version (optional)",
+    "externalAlpha": "External adapters are alpha.",
+    "externalAdapters": "External Adapters",
+    "noExternalAdapters": "No external adapters installed",
+    "builtinAdapters": "Built-in Adapters",
+    "noBuiltinAdapters": "No built-in adapters found."
   }
 }
