@@ -5,5 +5,37 @@
       "description": "เริ่มต้นด้วยการสร้างบริษัท",
       "newCompany": "บริษัทใหม่"
     }
+  },
+  "nav": {
+    "chat": "Chat",
+    "unreadChats": "unread chats",
+    "tasks": "Tasks",
+    "inbox": "Inbox",
+    "unread": "unread",
+    "dashboard": "Dashboard",
+    "newTask": "New Task",
+    "search": "Search",
+    "conferenceRoom": "Conference Room",
+    "projects": "Projects",
+    "routines": "Routines",
+    "artifacts": "Artifacts",
+    "databases": "Databases",
+    "goals": "Goals",
+    "workspaces": "Workspaces",
+    "agents": "Agents",
+    "skills": "Skills",
+    "plugins": "Plugins",
+    "audit": "Audit",
+    "org": "Org",
+    "timeline": "Timeline",
+    "costs": "Costs",
+    "activity": "Activity",
+    "commentary": "Commentary",
+    "settings": "Settings",
+    "section": {
+      "work": "Work",
+      "org": "Org",
+      "organization": "Organization"
+    }
   }
 }

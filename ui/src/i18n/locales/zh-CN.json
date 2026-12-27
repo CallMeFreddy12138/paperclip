@@ -5,5 +5,37 @@
       "description": "通过创建公司开始。",
       "newCompany": "新公司"
     }
+  },
+  "nav": {
+    "chat": "聊天",
+    "unreadChats": "未读聊天",
+    "tasks": "任务",
+    "inbox": "收件箱",
+    "unread": "未读",
+    "dashboard": "仪表盘",
+    "newTask": "新建任务",
+    "search": "搜索",
+    "conferenceRoom": "会议室",
+    "projects": "项目",
+    "routines": "例行任务",
+    "artifacts": "成果",
+    "databases": "数据库",
+    "goals": "目标",
+    "workspaces": "工作区",
+    "agents": "智能体",
+    "skills": "技能",
+    "plugins": "插件",
+    "audit": "审计",
+    "org": "组织",
+    "timeline": "时间线",
+    "costs": "成本",
+    "activity": "动态",
+    "commentary": "评述",
+    "settings": "设置",
+    "section": {
+      "work": "工作",
+      "org": "组织",
+      "organization": "组织"
+    }
   }
 }
