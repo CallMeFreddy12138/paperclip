@@ -76,6 +76,11 @@
   },
   "common": {
     "close": "Close",
-    "more": "More"
+    "more": "More",
+    "retry": "Retry",
+    "retrying": "Retrying…",
+    "loading": "Loading",
+    "reconnecting": "Reconnecting",
+    "updatingPaused": "Updating paused while reconnecting…"
   }
 }

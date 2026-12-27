@@ -76,6 +76,11 @@
   },
   "common": {
     "close": "关闭",
-    "more": "更多"
+    "more": "更多",
+    "retry": "重试",
+    "retrying": "重试中…",
+    "loading": "加载中",
+    "reconnecting": "重新连接中",
+    "updatingPaused": "重连期间更新已暂停…"
   }
 }
