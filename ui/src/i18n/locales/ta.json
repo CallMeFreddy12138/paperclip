@@ -56,5 +56,22 @@
     "signingOut": "Signing out...",
     "openSwitcher": "Open {{name}} organization switcher",
     "openSwitcherEmpty": "Open organization switcher"
+  },
+  "auth": {
+    "signInTitle": "Sign in to Paperclip",
+    "signUpTitle": "Create your Paperclip account",
+    "signInSubtitle": "Use your email and password to access this instance.",
+    "signUpSubtitle": "Create an account for this instance. Email confirmation is not required in v1.",
+    "name": "Name",
+    "email": "Email",
+    "password": "Password",
+    "fillRequired": "Please fill in all required fields.",
+    "working": "Working…",
+    "signIn": "Sign In",
+    "createAccount": "Create Account",
+    "needAccount": "Need an account?",
+    "alreadyHaveAccount": "Already have an account?",
+    "createOne": "Create one",
+    "signInLink": "Sign in"
   }
 }

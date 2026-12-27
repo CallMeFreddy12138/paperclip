@@ -56,5 +56,22 @@
     "signingOut": "正在退出...",
     "openSwitcher": "打开 {{name}} 组织切换器",
     "openSwitcherEmpty": "打开组织切换器"
+  },
+  "auth": {
+    "signInTitle": "登录 Paperclip",
+    "signUpTitle": "创建你的 Paperclip 账号",
+    "signInSubtitle": "使用邮箱和密码访问此实例。",
+    "signUpSubtitle": "为此实例创建账号。v1 版本无需邮箱确认。",
+    "name": "姓名",
+    "email": "邮箱",
+    "password": "密码",
+    "fillRequired": "请填写所有必填字段。",
+    "working": "处理中…",
+    "signIn": "登录",
+    "createAccount": "创建账号",
+    "needAccount": "还没有账号？",
+    "alreadyHaveAccount": "已有账号？",
+    "createOne": "创建一个",
+    "signInLink": "登录"
   }
 }
