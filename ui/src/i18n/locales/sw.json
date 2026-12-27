@@ -153,5 +153,23 @@
       "needsAction": "Needs action",
       "resolvedHistory": "Resolved (history)"
     }
+  },
+  "goals": {
+    "selectOrg": "Select an organization to view goals.",
+    "empty": "No goals yet."
+  },
+  "projects": {
+    "selectOrg": "Select an organization to view projects.",
+    "empty": "No projects yet.",
+    "createProject": "Create project",
+    "noMatch": "No projects match your search.",
+    "privateProject": "Private project"
+  },
+  "agents": {
+    "selectOrg": "Select an organization to view agents.",
+    "invalidReportingChain": "Invalid reporting chain",
+    "lastHeartbeat": "Last heartbeat",
+    "createFirst": "Create your first agent to get started.",
+    "newAgent": "New Agent"
   }
 }

@@ -153,5 +153,23 @@
       "needsAction": "需要处理",
       "resolvedHistory": "已解决（历史）"
     }
+  },
+  "goals": {
+    "selectOrg": "选择组织以查看目标。",
+    "empty": "暂无目标。"
+  },
+  "projects": {
+    "selectOrg": "选择组织以查看项目。",
+    "empty": "暂无项目。",
+    "createProject": "创建项目",
+    "noMatch": "没有匹配搜索的项目。",
+    "privateProject": "私有项目"
+  },
+  "agents": {
+    "selectOrg": "选择组织以查看智能体。",
+    "invalidReportingChain": "无效的汇报链",
+    "lastHeartbeat": "最近心跳",
+    "createFirst": "创建你的第一个智能体以开始。",
+    "newAgent": "新建智能体"
   }
 }

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { t } from "@/i18n";
 import { useQuery } from "@tanstack/react-query";
 import { useCompany } from "../context/CompanyContext";
 import { useDialogActions } from "../context/DialogContext";
@@ -35,7 +36,7 @@ export function Goals() {
   );
 
   if (!selectedCompanyId) {
-    return <EmptyState placement="upper" icon={Target} message="Select an organization to view goals." />;
+    return <EmptyState placement="upper" icon={Target} message={t("goals.selectOrg", { defaultValue: "Select an organization to view goals." })} />;
   }
 
   // Keep a loaded list on screen through a failed refetch; only a real
@@ -60,7 +61,7 @@ export function Goals() {
       {goals && goals.length === 0 && (
         <EmptyState placement="upper"
           icon={Target}
-          message="No goals yet."
+          message={t("goals.empty", { defaultValue: "No goals yet." })}
           action="Add Goal"
           onAction={() => openNewGoal()}
         />

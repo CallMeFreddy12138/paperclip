@@ -17,6 +17,7 @@ import { EmptyState } from "../components/EmptyState";
 import { PageSkeleton } from "../components/PageSkeleton";
 import { QueryErrorState, useQueryView } from "../components/QueryView";
 import { cn, projectUrl } from "../lib/utils";
+import { t } from "@/i18n";
 import {
   isStarred,
   resourceMembershipState,
@@ -164,7 +165,7 @@ export function Projects() {
   }, [membershipsQuery.data, pins.canPin, pins.keys, sortedProjects]);
 
   if (!selectedCompanyId) {
-    return <EmptyState icon={Hexagon} message="Select an organization to view projects." />;
+    return <EmptyState icon={Hexagon} message={t("projects.selectOrg", { defaultValue: "Select an organization to view projects." })} />;
   }
 
   // Keep a loaded list on screen through a failed refetch; only a real
@@ -195,14 +196,14 @@ export function Projects() {
         <EmptyState
           icon={Hexagon}
           graphic={<ArtifactEmptyGraphic stack />}
-          message="No projects yet."
-          action="Create project"
+          message={t("projects.empty", { defaultValue: "No projects yet." })}
+          action={t("projects.createProject", { defaultValue: "Create project" })}
           hideActionIcon
           onAction={openNewProject}
         />
       )}
 
-      {projects.length > 0 && sortedProjects.length === 0 && <p className="text-sm text-muted-foreground">No projects match your search.</p>}
+      {projects.length > 0 && sortedProjects.length === 0 && <p className="text-sm text-muted-foreground">{t("projects.noMatch", { defaultValue: "No projects match your search." })}</p>}
 
       {sortedProjects.length > 0 && (
         <div className="space-y-6">
@@ -245,7 +246,7 @@ export function Projects() {
                             {project.name}
                           </Link>
                           {project.visibility === "private" ? (
-                            <Lock className="size-3.5 shrink-0 text-muted-foreground" aria-label="Private project" />
+                            <Lock className="size-3.5 shrink-0 text-muted-foreground" aria-label={t("projects.privateProject", { defaultValue: "Private project" })} />
                           ) : null}
                         </div>
                         <div className="relative z-10 flex shrink-0 items-center gap-1">
@@ -318,7 +319,7 @@ export function Projects() {
                               <DropdownMenuItem asChild>
                                 <Link to={settingsHref} className="cursor-pointer">
                                   <Settings className="size-4" aria-hidden />
-                                  <span>Settings</span>
+                                  <span>{t("nav.settings", { defaultValue: "Settings" })}</span>
                                 </Link>
                               </DropdownMenuItem>
                             </DropdownMenuContent>
