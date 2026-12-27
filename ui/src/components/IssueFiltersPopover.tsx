@@ -32,6 +32,7 @@ import { externalObjectStatusIcon } from "../lib/status-colors";
 import { formatAssigneeUserLabel } from "../lib/assignees";
 import type { InboxApprovalFilter, InboxCategoryFilter } from "../lib/inbox";
 import { cn } from "../lib/utils";
+import { t } from "@/i18n";
 import { AgentAvatar, type AvatarAgent } from "./AgentAvatar";
 import { IssueFilterPanel } from "./IssueFilterPanel";
 import { IssueUpdatedRangeInputs } from "./IssueUpdatedRangeInputs";
@@ -72,17 +73,17 @@ type InboxScopeFilters = {
 };
 
 const INBOX_CATEGORY_OPTIONS: ReadonlyArray<[InboxCategoryFilter, string]> = [
-  ["everything", "All categories"],
-  ["issues_i_touched", "My recent tasks"],
-  ["join_requests", "Join requests"],
-  ["approvals", "Approvals"],
-  ["failed_runs", "Failed runs"],
-  ["alerts", "Alerts"],
+  ["everything", t("filters.inbox.allCategories", { defaultValue: "All categories" })],
+  ["issues_i_touched", t("filters.inbox.myRecentTasks", { defaultValue: "My recent tasks" })],
+  ["join_requests", t("filters.inbox.joinRequests", { defaultValue: "Join requests" })],
+  ["approvals", t("filters.inbox.approvals", { defaultValue: "Approvals" })],
+  ["failed_runs", t("filters.inbox.failedRuns", { defaultValue: "Failed runs" })],
+  ["alerts", t("filters.inbox.alerts", { defaultValue: "Alerts" })],
 ];
 
 const INBOX_APPROVAL_STATUS_OPTIONS: ReadonlyArray<[InboxApprovalFilter, string]> = [
-  ["actionable", "Needs action"],
-  ["resolved", "Resolved (history)"],
+  ["actionable", t("filters.inbox.needsAction", { defaultValue: "Needs action" })],
+  ["resolved", t("filters.inbox.resolvedHistory", { defaultValue: "Resolved (history)" })],
 ];
 
 const SEARCHABLE_FILTER_THRESHOLD = 6;
@@ -102,8 +103,8 @@ function FilterOptionSearch({
       <Input
         value={value}
         onChange={(event) => onChange(event.target.value)}
-        placeholder={`Search ${label.toLowerCase()}...`}
-        aria-label={`Search ${label.toLowerCase()}`}
+        placeholder={t("filters.searchFilter", { label: label.toLowerCase(), defaultValue: `Search ${label.toLowerCase()}...` })}
+        aria-label={t("filters.searchFilterAria", { label: label.toLowerCase(), defaultValue: `Search ${label.toLowerCase()}` })}
         className="h-8 pl-7 text-xs"
       />
     </div>
@@ -210,9 +211,9 @@ export function IssueFiltersPopover({
         <Button
           data-active={uiRefresh && activeFilterCount > 0 || undefined}
           variant={buttonVariant}
-          size={iconOnly ? "icon" : "sm"} className={`text-xs ${iconOnly ? "relative h-8 w-8 shrink-0" : ""} ${activeFilterCount > 0 ? uiStyle("text-blue-600 dark:text-blue-400", "text-info") : ""}`} title={iconOnly ? (activeFilterCount > 0 ? `Filters: ${activeFilterCount}` : "Filter") : undefined}>
+          size={iconOnly ? "icon" : "sm"} className={`text-xs ${iconOnly ? "relative h-8 w-8 shrink-0" : ""} ${activeFilterCount > 0 ? uiStyle("text-blue-600 dark:text-blue-400", "text-info") : ""}`} title={iconOnly ? (activeFilterCount > 0 ? t("filters.filtersCount", { count: activeFilterCount, defaultValue: `Filters: ${activeFilterCount}` }) : t("filters.filter", { defaultValue: "Filter" })) : undefined}>
           <Filter className={iconOnly ? "h-3.5 w-3.5" : "h-3.5 w-3.5 sm:h-3 sm:w-3 sm:mr-1"} />
-          {!iconOnly && <span className="hidden sm:inline">{activeFilterCount > 0 ? `Filters: ${activeFilterCount}` : "Filter"}</span>}
+          {!iconOnly && <span className="hidden sm:inline">{activeFilterCount > 0 ? t("filters.filtersCount", { count: activeFilterCount, defaultValue: `Filters: ${activeFilterCount}` }) : t("filters.filter", { defaultValue: "Filter" })}</span>}
           {!iconOnly && activeFilterCount > 0 ? <span className="ml-0.5 text-(length:--text-nano) font-medium sm:hidden">{uiRefresh ? <span className="count-badge count-filter count-compact">{activeFilterCount}</span> : activeFilterCount}</span> : null}
           {iconOnly && activeFilterCount > 0 ? <span className={`absolute -right-1 -top-1 ${uiStyle("flex h-3.5 w-3.5 items-center justify-center rounded-full bg-blue-600 text-(length:--text-nano) font-bold text-white", "count-badge count-compact count-filter")}`}>{activeFilterCount}</span> : null}
           {!iconOnly && activeFilterCount > 0 ? (
@@ -228,7 +229,7 @@ export function IssueFiltersPopover({
       </PopoverTrigger>
       <PopoverContent
         collisionPadding={8}
-        aria-label="Filters"
+        aria-label={t("filters.filters", { defaultValue: "Filters" })}
         align="end"
         className={refreshed ? "task-filters-popover" : streamlined
           ? "w-(--sz-calc-10) max-h-(--sz-calc-9) overflow-y-auto overscroll-contain p-0"
@@ -236,14 +237,14 @@ export function IssueFiltersPopover({
       >
         {refreshed ? <IssueFilterPanel enableLiveRunsFilter={enableLiveRunsFilter} enableAgentCreatedVisibilityFilter={enableAgentCreatedVisibilityFilter} enableRoutineTasksFilter={enableRoutineTasksFilter} state={state} onChange={onChange} activeFilterCount={activeFilterCount} agents={agents} projects={projects} labels={labels} creators={creators} currentUserId={currentUserId} onClear={clearFilters} /> : <div className="space-y-3 p-3">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium">Filters</span>
+            <span className="text-sm font-medium">{t("filters.filters", { defaultValue: "Filters" })}</span>
             {activeFilterCount > 0 ? (
               <button
                 type="button"
                 className="text-xs text-muted-foreground hover:text-foreground"
                 onClick={clearFilters}
               >
-                Clear
+                {t("filters.clear", { defaultValue: "Clear" })}
               </button>
             ) : null}
           </div>
@@ -252,7 +253,7 @@ export function IssueFiltersPopover({
             <>
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div className="space-y-1" data-filter-options="inbox-category">
-                  <span className="text-xs text-muted-foreground">Category</span>
+                  <span className="text-xs text-muted-foreground">{t("filters.category", { defaultValue: "Category" })}</span>
                   <div className="space-y-0.5">
                     {INBOX_CATEGORY_OPTIONS.map(([value, label]) => {
                       const selected = inboxScopeFilters.category === value;
@@ -279,7 +280,7 @@ export function IssueFiltersPopover({
 
                 {inboxScopeFilters.showApprovalStatus ? (
                   <div className="space-y-1" data-filter-options="inbox-approval-status">
-                    <span className="text-xs text-muted-foreground">Approval status</span>
+                    <span className="text-xs text-muted-foreground">{t("filters.approvalStatus", { defaultValue: "Approval status" })}</span>
                     <div className="space-y-0.5">
                       {INBOX_APPROVAL_STATUS_OPTIONS.map(([value, label]) => {
                         const selected = inboxScopeFilters.approvalStatus === value;
@@ -311,7 +312,7 @@ export function IssueFiltersPopover({
           ) : null}
 
           <div className="space-y-1.5">
-            <span className="text-xs text-muted-foreground">Quick filters</span>
+            <span className="text-xs text-muted-foreground">{t("filters.quickFilters", { defaultValue: "Quick filters" })}</span>
             <div className="flex flex-wrap gap-1.5">
               {issueQuickFilterPresets.map((preset) => {
                 const isActive = issueFilterArraysEqual(state.statuses, preset.statuses);
@@ -334,7 +335,7 @@ export function IssueFiltersPopover({
           </div>
 
           <div className="space-y-1.5">
-            <span className="text-xs text-muted-foreground">Updated</span>
+            <span className="text-xs text-muted-foreground">{t("filters.updated", { defaultValue: "Updated" })}</span>
             <div className="flex flex-wrap gap-1.5" data-filter-options="updated">
               {issueUpdatedWithinOptions.map((option) => {
                 const isActive = (state.updatedWithin ?? null) === option.value;
@@ -363,7 +364,7 @@ export function IssueFiltersPopover({
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             <div className="min-w-0 space-y-3">
               <div className="space-y-1">
-                <span className="text-xs text-muted-foreground">Status</span>
+                <span className="text-xs text-muted-foreground">{t("filters.status", { defaultValue: "Status" })}</span>
                 <div className="space-y-0.5">
                   {issueStatusOrder.map((status) => (
                     <label key={status} className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 hover:bg-accent/50">
@@ -381,7 +382,7 @@ export function IssueFiltersPopover({
               {/* PAP-411: Priority filter section hidden behind SHOW_TASK_PRIORITY_UI (filter state stays intact). */}
               {SHOW_TASK_PRIORITY_UI && (
               <div className="space-y-1">
-                <span className="text-xs text-muted-foreground">Priority</span>
+                <span className="text-xs text-muted-foreground">{t("filters.priority", { defaultValue: "Priority" })}</span>
                 <div className="space-y-0.5">
                   {issuePriorityOrder.map((priority) => (
                     <label key={priority} className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 hover:bg-accent/50">
@@ -401,22 +402,22 @@ export function IssueFiltersPopover({
             <div className="min-w-0 space-y-3">
               {state.participantAgentId ? (
                 <div className="space-y-1" data-filter-options="participant-agent">
-                  <span className="text-xs text-muted-foreground">Agent</span>
+                  <span className="text-xs text-muted-foreground">{t("filters.agent", { defaultValue: "Agent" })}</span>
                   <label className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 hover:bg-accent/50">
                     <Checkbox
                       checked
                       onCheckedChange={() => onChange({ participantAgentId: null })}
                     />
                     {participantAgent ? <AgentAvatar agent={participantAgent} size={16} /> : <Bot className="h-3.5 w-3.5 text-muted-foreground" />}
-                    <span className="truncate text-sm">{participantAgent?.name ?? "Selected agent"}</span>
+                    <span className="truncate text-sm">{participantAgent?.name ?? t("filters.selectedAgent", { defaultValue: "Selected agent" })}</span>
                   </label>
                 </div>
               ) : null}
 
               <div className="space-y-1">
-                <span className="text-xs text-muted-foreground">Responsible</span>
+                <span className="text-xs text-muted-foreground">{t("filters.responsible", { defaultValue: "Responsible" })}</span>
                 {streamlined && (agents?.length ?? 0) + (currentUserId ? 2 : 1) > SEARCHABLE_FILTER_THRESHOLD ? (
-                  <FilterOptionSearch value={assigneeSearch} onChange={setAssigneeSearch} label="Responsible" />
+                  <FilterOptionSearch value={assigneeSearch} onChange={setAssigneeSearch} label={t("filters.responsible", { defaultValue: "Responsible" })} />
                 ) : null}
                 <div data-filter-options="responsible" className={streamlined ? "space-y-0.5" : "max-h-32 space-y-0.5 overflow-y-auto"}>
                   <label className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 hover:bg-accent/50">
@@ -424,7 +425,7 @@ export function IssueFiltersPopover({
                       checked={state.assignees.includes("__unassigned")}
                       onCheckedChange={() => onChange({ assignees: toggleIssueFilterValue(state.assignees, "__unassigned") })}
                     />
-                    <span className="text-sm">No responsible</span>
+                    <span className="text-sm">{t("filters.noResponsible", { defaultValue: "No responsible" })}</span>
                   </label>
                   {currentUserId ? (
                     <label className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 hover:bg-accent/50">
@@ -433,7 +434,7 @@ export function IssueFiltersPopover({
                         onCheckedChange={() => onChange({ assignees: toggleIssueFilterValue(state.assignees, "__me") })}
                       />
                       <User className="h-3.5 w-3.5 text-muted-foreground" />
-                      <span className="text-sm">Me</span>
+                      <span className="text-sm">{t("filters.me", { defaultValue: "Me" })}</span>
                     </label>
                   ) : null}
                   {(streamlined ? visibleAgents : agents ?? []).map((agent) => (
@@ -450,7 +451,7 @@ export function IssueFiltersPopover({
 
               {creatorOptions.length > 0 ? (
                 <div className="space-y-1">
-                  <span className="text-xs text-muted-foreground">Creator</span>
+                  <span className="text-xs text-muted-foreground">{t("filters.creator", { defaultValue: "Creator" })}</span>
                   {selectedCreatorOptions.length > 0 ? (
                     <div className="flex flex-wrap gap-1">
                       {selectedCreatorOptions.map((creator) => (
@@ -461,7 +462,7 @@ export function IssueFiltersPopover({
                             type="button"
                             className="rounded-full p-0.5 hover:bg-accent"
                             onClick={() => onChange({ creators: state.creators.filter((value) => value !== creator.id) })}
-                            aria-label={`Remove creator ${creator.label}`}
+                            aria-label={t("filters.removeCreator", { name: creator.label, defaultValue: `Remove creator ${creator.label}` })}
                           >
                             <X className="h-3 w-3" />
                           </button>
@@ -474,7 +475,7 @@ export function IssueFiltersPopover({
                     <Input
                       value={creatorSearch}
                       onChange={(event) => setCreatorSearch(event.target.value)}
-                      placeholder="Search creators..."
+                      placeholder={t("filters.searchCreators", { defaultValue: "Search creators..." })}
                       className="h-8 pl-7 text-xs"
                     />
                   </div>
@@ -496,7 +497,7 @@ export function IssueFiltersPopover({
                         </button>
                       );
                     }) : (
-                      <div className="px-2 py-1 text-xs text-muted-foreground">No creators match.</div>
+                      <div className="px-2 py-1 text-xs text-muted-foreground">{t("filters.noCreatorsMatch", { defaultValue: "No creators match." })}</div>
                     )}
                   </div>
                 </div>
@@ -504,9 +505,9 @@ export function IssueFiltersPopover({
 
               {projects && projects.length > 0 ? (
                 <div className="space-y-1">
-                  <span className="text-xs text-muted-foreground">Project</span>
+                  <span className="text-xs text-muted-foreground">{t("filters.project", { defaultValue: "Project" })}</span>
                   {streamlined && projects.length > SEARCHABLE_FILTER_THRESHOLD ? (
-                    <FilterOptionSearch value={projectSearch} onChange={setProjectSearch} label="Projects" />
+                    <FilterOptionSearch value={projectSearch} onChange={setProjectSearch} label={t("filters.projects", { defaultValue: "Projects" })} />
                   ) : null}
                   <div data-filter-options="projects" className={streamlined ? "space-y-0.5" : "max-h-32 space-y-0.5 overflow-y-auto"}>
                     {(streamlined ? visibleProjects : projects).map((project) => (
@@ -526,9 +527,9 @@ export function IssueFiltersPopover({
             <div className="min-w-0 space-y-3">
               {labels && labels.length > 0 ? (
                 <div className="space-y-1">
-                  <span className="text-xs text-muted-foreground">Labels</span>
+                  <span className="text-xs text-muted-foreground">{t("filters.labels", { defaultValue: "Labels" })}</span>
                   {streamlined && labels.length > SEARCHABLE_FILTER_THRESHOLD ? (
-                    <FilterOptionSearch value={labelSearch} onChange={setLabelSearch} label="Labels" />
+                    <FilterOptionSearch value={labelSearch} onChange={setLabelSearch} label={t("filters.labels", { defaultValue: "Labels" })} />
                   ) : null}
                   <div data-filter-options="labels" className={streamlined ? "space-y-0.5" : "max-h-32 space-y-0.5 overflow-y-auto"}>
                     {(streamlined ? visibleLabels : labels).map((label) => {
@@ -557,7 +558,7 @@ export function IssueFiltersPopover({
 
               {enableExternalObjectFilters ? (
                 <div className="space-y-1">
-                  <span className="text-xs text-muted-foreground">External object status</span>
+                  <span className="text-xs text-muted-foreground">{t("filters.externalObjectStatus", { defaultValue: "External object status" })}</span>
                   <div className="space-y-0.5">
                     {externalObjectFilterOrder.map((value) => {
                       const iconCategory = value === "failed" ? "failed"
@@ -590,13 +591,13 @@ export function IssueFiltersPopover({
               ) : null}
 
               {enableLiveRunsFilter || enableAgentCreatedVisibilityFilter || enableRoutineTasksFilter ? <div className="space-y-1" data-filter-options="visibility">
-                <span className="text-xs text-muted-foreground">Visibility</span>
+                <span className="text-xs text-muted-foreground">{t("filters.visibility", { defaultValue: "Visibility" })}</span>
                 {enableLiveRunsFilter ? <label className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 hover:bg-accent/50">
                   <Checkbox
                     checked={state.liveOnly}
                     onCheckedChange={(checked) => onChange({ liveOnly: checked === true })}
                   />
-                  <span className="text-sm">Live runs only</span>
+                  <span className="text-sm">{t("filters.liveRunsOnly", { defaultValue: "Live runs only" })}</span>
                 </label> : null}
                 {enableAgentCreatedVisibilityFilter ? (
                   <label className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 hover:bg-accent/50">
@@ -604,7 +605,7 @@ export function IssueFiltersPopover({
                       checked={state.showAgentCreatedTasks}
                       onCheckedChange={(checked) => onChange({ showAgentCreatedTasks: checked === true })}
                     />
-                    <span className="text-sm">Show agent-created tasks</span>
+                    <span className="text-sm">{t("filters.showAgentCreatedTasks", { defaultValue: "Show agent-created tasks" })}</span>
                   </label>
                 ) : null}
                 {enableRoutineTasksFilter ? <label className="flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1 hover:bg-accent/50">
@@ -612,7 +613,7 @@ export function IssueFiltersPopover({
                     checked={state.routineTasksOnly === true}
                     onCheckedChange={(checked) => onChange({ routineTasksOnly: checked === true })}
                   />
-                  <span className="text-sm">Routine tasks</span>
+                  <span className="text-sm">{t("filters.routineTasks", { defaultValue: "Routine tasks" })}</span>
                 </label> : null}
               </div> : null}
             </div>
