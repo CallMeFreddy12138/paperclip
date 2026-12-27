@@ -171,5 +171,21 @@
     "lastHeartbeat": "Last heartbeat",
     "createFirst": "Create your first agent to get started.",
     "newAgent": "New Agent"
+  },
+  "approvals": {
+    "selectOrgFirst": "Select an organization first."
+  },
+  "routines": {
+    "title": "Routines",
+    "description": "Recurring work definitions that materialize into auditable execution tasks.",
+    "selectOrg": "Select an organization to view routines.",
+    "empty": "No active routines.",
+    "newRoutine": "New routine"
+  },
+  "profile": {
+    "loading": "Loading profile...",
+    "loadFailed": "Failed to load profile.",
+    "title": "Profile",
+    "displayName": "Display name"
   }
 }

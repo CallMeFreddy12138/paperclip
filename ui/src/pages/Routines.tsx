@@ -23,6 +23,7 @@ import { useBreadcrumbs } from "../context/BreadcrumbContext";
 import { useToastActions } from "../context/ToastContext";
 import { buildCompanyUserProfileMap } from "../lib/company-members";
 import { cn } from "../lib/utils";
+import { t } from "@/i18n";
 import { queryKeys } from "../lib/queryKeys";
 import { retryTransientOnly } from "../lib/query-client";
 import { groupBy } from "../lib/groupBy";
@@ -589,7 +590,7 @@ export function Routines() {
   }
 
   if (!selectedCompanyId) {
-    return <EmptyState placement="upper" icon={Repeat} message="Select an organization to view routines." />;
+    return <EmptyState placement="upper" icon={Repeat} message={t("routines.selectOrg", { defaultValue: "Select an organization to view routines." })} />;
   }
 
   if (streamlinedUiEnabled && legacyRunsRequested) {
@@ -607,9 +608,9 @@ export function Routines() {
       <div className="min-w-0 max-w-full space-y-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div className="space-y-1">
-            <h1 className="text-2xl font-semibold tracking-tight">Routines</h1>
+            <h1 className="text-2xl font-semibold tracking-tight">{t("routines.title", { defaultValue: "Routines" })}</h1>
             <p className="text-sm text-muted-foreground">
-              Recurring work definitions that materialize into auditable execution tasks.
+              {t("routines.description", { defaultValue: "Recurring work definitions that materialize into auditable execution tasks." })}
             </p>
           </div>
           <Button onClick={openCreateRoutine}>
@@ -648,7 +649,7 @@ export function Routines() {
   const emptyList = sortedRoutines.length === 0;
   return (
     <div className={cn("min-w-0 max-w-full space-y-6", emptyList && !enableInstallableRoutines && "empty-state-page")}>
-      <h1 className="sr-only">Routines</h1>
+      <h1 className="sr-only">{t("routines.title", { defaultValue: "Routines" })}</h1>
       {enableInstallableRoutines ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <RoutinesViewSwitch activeView="mine" myRoutinesCount={routines?.length} />
@@ -771,7 +772,7 @@ export function Routines() {
                 }
               />
             ) : (
-              <EmptyState placement="upper" message="No active routines." action="New routine" onAction={openCreateRoutine} />
+              <EmptyState placement="upper" message={t("routines.empty", { defaultValue: "No active routines." })} action={t("routines.newRoutine", { defaultValue: "New routine" })} onAction={openCreateRoutine} />
             )
           ) : sortedRoutines.length === 0 ? (
             <EmptyState placement="upper"
@@ -780,7 +781,7 @@ export function Routines() {
               onAction={openCreateRoutine}
             />
           ) : (
-            <RoutineTable columns={routineViewState.columns} label="Routines" grouped>
+            <RoutineTable columns={routineViewState.columns} label={t("routines.title", { defaultValue: "Routines" })} grouped>
               {routineSections.map((group) => {
                 const isOpen = !routineViewState.collapsedGroups.includes(group.key);
                 return (

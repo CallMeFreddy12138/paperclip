@@ -171,5 +171,21 @@
     "lastHeartbeat": "最近心跳",
     "createFirst": "创建你的第一个智能体以开始。",
     "newAgent": "新建智能体"
+  },
+  "approvals": {
+    "selectOrgFirst": "请先选择组织。"
+  },
+  "routines": {
+    "title": "例行任务",
+    "description": "会物化为可审计执行任务的周期性工作定义。",
+    "selectOrg": "选择组织以查看例行任务。",
+    "empty": "暂无活跃的例行任务。",
+    "newRoutine": "新建例行任务"
+  },
+  "profile": {
+    "loading": "正在加载个人资料...",
+    "loadFailed": "加载个人资料失败。",
+    "title": "个人资料",
+    "displayName": "显示名称"
   }
 }
