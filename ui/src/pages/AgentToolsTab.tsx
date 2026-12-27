@@ -26,6 +26,7 @@ import {
   ErrorState as ToolsErrorState,
 } from "./tools/shared";
 import { cn } from "../lib/utils";
+import { t } from "@/i18n";
 import { brandChipBadge } from "../lib/status-colors";
 import { installPayload, installStateFrom, isAgentInstalled, INSTALLED_HINT } from "../lib/tool-installs";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
@@ -70,12 +71,12 @@ function GitHubIdentitySection({
             <GithubIcon className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-sm font-semibold text-foreground">GitHub identity</h3>
+            <h3 className="text-sm font-semibold text-foreground">{t("agentTools.githubIdentity", { defaultValue: "GitHub identity" })}</h3>
             {loading ? (
-              <p className="mt-0.5 text-xs text-muted-foreground">Checking GitHub identity…</p>
+              <p className="mt-0.5 text-xs text-muted-foreground">{t("agentTools.checkingGithubIdentity", { defaultValue: "Checking GitHub identity…" })}</p>
             ) : loadError ? (
               <>
-                <p className="mt-0.5 text-sm font-medium text-foreground">Could not load GitHub identity</p>
+                <p className="mt-0.5 text-sm font-medium text-foreground">{t("agentTools.couldntLoadGithubIdentity", { defaultValue: "Could not load GitHub identity" })}</p>
                 <p className="mt-0.5 text-xs text-muted-foreground">
                   Paperclip could not verify this agent&apos;s current connection. Your existing setup was not changed.
                 </p>
@@ -110,24 +111,24 @@ function GitHubIdentitySection({
         {!loading ? (
           <div className="flex flex-wrap items-center gap-2">
             {loadError ? (
-              <Button variant="outline" size="sm" onClick={onRetry}>Retry</Button>
+              <Button variant="outline" size="sm" onClick={onRetry}>{t("common.retry", { defaultValue: "Retry" })}</Button>
             ) : dedicatedIdentity ? (
               <Button variant="outline" size="sm" asChild>
-                <Link to={`/apps/${dedicatedIdentity.connection.id}/permissions`}>Manage GitHub identity</Link>
+                <Link to={`/apps/${dedicatedIdentity.connection.id}/permissions`}>{t("agentTools.manageGithubIdentity", { defaultValue: "Manage GitHub identity" })}</Link>
               </Button>
             ) : (
               <>
                 {personalIdentity ? (
                   <Button variant="outline" size="sm" asChild>
-                    <Link to={`/apps/${personalIdentity.connection.id}/permissions`}>Manage my GitHub</Link>
+                    <Link to={`/apps/${personalIdentity.connection.id}/permissions`}>{t("agentTools.manageMyGithub", { defaultValue: "Manage my GitHub" })}</Link>
                   </Button>
                 ) : (
                   <Button size="sm" asChild>
-                    <Link to="/apps/connect?source=github">Connect my GitHub</Link>
+                    <Link to="/apps/connect?source=github">{t("agentTools.connectMyGithub", { defaultValue: "Connect my GitHub" })}</Link>
                   </Button>
                 )}
                 <Button variant="outline" size="sm" asChild>
-                  <Link to="/apps/connect?source=github">Use a dedicated account</Link>
+                  <Link to="/apps/connect?source=github">{t("agentTools.useDedicatedAccount", { defaultValue: "Use a dedicated account" })}</Link>
                 </Button>
               </>
             )}
@@ -180,7 +181,7 @@ function InstalledAppsSection({
     <section className="rounded-lg border border-border bg-card">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-border px-3 py-2.5">
         <div>
-          <h3 className="text-sm font-semibold text-foreground">Installed apps</h3>
+          <h3 className="text-sm font-semibold text-foreground">{t("agentTools.installedApps", { defaultValue: "Installed apps" })}</h3>
           <p className="mt-0.5 text-xs text-muted-foreground">
             Installed apps load tools into {agentName}'s context on every run. Permitted-only apps do not add context cost.
           </p>
@@ -218,7 +219,7 @@ function InstalledAppsSection({
                       <span className="flex flex-wrap items-center gap-2">
                         <span className={cn("truncate text-sm font-medium text-foreground", ANALYTICS_MASK_CLASS)}>{connection.name}</span>
                         <InstallBadge installed={checked} installedForAll={installedForAll} permitted={permitted} />
-                        {rowPending ? <span className="text-xs text-muted-foreground">Saving...</span> : null}
+                        {rowPending ? <span className="text-xs text-muted-foreground">{t("agentTools.saving", { defaultValue: "Saving..." })}</span> : null}
                       </span>
                       <span className="mt-0.5 block text-xs text-muted-foreground">
                         {installedForAll
@@ -288,10 +289,10 @@ function InstallSaveStatusChip({
   unsaved: boolean;
   error: boolean;
 }) {
-  if (pending) return <span className="text-xs text-muted-foreground">Saving...</span>;
-  if (error) return <span className="text-xs text-destructive">Could not save</span>;
-  if (unsaved) return <span className="text-xs text-muted-foreground">Unsaved changes</span>;
-  return <span className="text-xs text-muted-foreground">Saved</span>;
+  if (pending) return <span className="text-xs text-muted-foreground">{t("agentTools.saving", { defaultValue: "Saving..." })}</span>;
+  if (error) return <span className="text-xs text-destructive">{t("agentTools.couldntSave", { defaultValue: "Could not save" })}</span>;
+  if (unsaved) return <span className="text-xs text-muted-foreground">{t("agentConfig.unsavedChanges", { defaultValue: "Unsaved changes" })}</span>;
+  return <span className="text-xs text-muted-foreground">{t("companySettings.saved", { defaultValue: "Saved" })}</span>;
 }
 
 const POLICY_EFFECT_LABEL: Record<string, string> = {
@@ -532,7 +533,7 @@ export function AgentToolsTab({ agent, companyId }: { agent: AgentDetailRecord; 
   const profiles = effective.data?.profiles ?? [];
   const catalogLoading = catalogQueries.some((q) => q.isLoading);
 
-  if (effective.isLoading) return <ToolsLoadingState label="Resolving effective access…" />;
+  if (effective.isLoading) return <ToolsLoadingState label={t("agentTools.resolvingEffectiveAccess", { defaultValue: "Resolving effective access…" })} />;
   if (effective.error) {
     return <ToolsErrorState error={effective.error} onRetry={() => effective.refetch()} />;
   }
@@ -543,7 +544,7 @@ export function AgentToolsTab({ agent, companyId }: { agent: AgentDetailRecord; 
     <div className="space-y-4">
       <EnforcementBanner
         tone="info"
-        title="Effective access"
+        title={t("agentTools.effectiveAccess", { defaultValue: "Effective access" })}
         body={
           <>
             This is exactly the tool set Paperclip will accept for{" "}
@@ -591,7 +592,7 @@ export function AgentToolsTab({ agent, companyId }: { agent: AgentDetailRecord; 
         <div className="min-w-0 lg:col-span-2">
           <div className="rounded-lg border border-border">
             <div className="flex items-center justify-between gap-2 border-b border-border px-3 py-2.5">
-              <h3 className="text-sm font-semibold text-foreground">Allowed tools</h3>
+              <h3 className="text-sm font-semibold text-foreground">{t("agentTools.allowedTools", { defaultValue: "Allowed tools" })}</h3>
               <span className="text-xs text-muted-foreground tabular-nums">
                 {allowedTools.length} {allowedTools.length === 1 ? "tool" : "tools"}
               </span>
@@ -605,10 +606,10 @@ export function AgentToolsTab({ agent, companyId }: { agent: AgentDetailRecord; 
                 <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                    <th className="px-3 py-2 font-medium">Tool</th>
-                    <th className="px-3 py-2 font-medium">Capability</th>
-                    <th className="px-3 py-2 font-medium">Risk</th>
-                    <th className="px-3 py-2 font-medium">Source</th>
+                    <th className="px-3 py-2 font-medium">{t("agentTools.tool", { defaultValue: "Tool" })}</th>
+                    <th className="px-3 py-2 font-medium">{t("agentTools.capability", { defaultValue: "Capability" })}</th>
+                    <th className="px-3 py-2 font-medium">{t("agentTools.risk", { defaultValue: "Risk" })}</th>
+                    <th className="px-3 py-2 font-medium">{t("agentTools.source", { defaultValue: "Source" })}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -696,7 +697,7 @@ export function AgentToolsTab({ agent, companyId }: { agent: AgentDetailRecord; 
                 Active policies
               </div>
               {policiesQuery.isLoading ? (
-                <p className="text-xs text-muted-foreground">Loading policies…</p>
+                <p className="text-xs text-muted-foreground">{t("agentTools.loadingPolicies", { defaultValue: "Loading policies…" })}</p>
               ) : governingPolicies.length === 0 ? (
                 <p className="text-xs text-muted-foreground">
                   No enabled policy currently mutates this agent's allow list.
@@ -731,7 +732,7 @@ export function AgentToolsTab({ agent, companyId }: { agent: AgentDetailRecord; 
                 Unavailable tools
               </div>
               {catalogLoading ? (
-                <p className="text-xs text-muted-foreground">Checking tools…</p>
+                <p className="text-xs text-muted-foreground">{t("agentTools.checkingTools", { defaultValue: "Checking tools…" })}</p>
               ) : deniedTools.length === 0 ? (
                 <p className="text-xs text-muted-foreground">
                   Every known tool this agent could name is allowed.

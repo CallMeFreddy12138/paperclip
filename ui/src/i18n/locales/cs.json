@@ -1381,5 +1381,26 @@
     "typeToSearch": "Type to search…",
     "searchRecords": "Search records",
     "search": "Search"
+  },
+  "agentTools": {
+    "githubIdentity": "GitHub identity",
+    "checkingGithubIdentity": "Checking GitHub identity…",
+    "couldntLoadGithubIdentity": "Could not load GitHub identity",
+    "manageGithubIdentity": "Manage GitHub identity",
+    "manageMyGithub": "Manage my GitHub",
+    "connectMyGithub": "Connect my GitHub",
+    "useDedicatedAccount": "Use a dedicated account",
+    "installedApps": "Installed apps",
+    "saving": "Saving...",
+    "couldntSave": "Could not save",
+    "resolvingEffectiveAccess": "Resolving effective access…",
+    "effectiveAccess": "Effective access",
+    "allowedTools": "Allowed tools",
+    "tool": "Tool",
+    "capability": "Capability",
+    "risk": "Risk",
+    "source": "Source",
+    "loadingPolicies": "Loading policies…",
+    "checkingTools": "Checking tools…"
   }
 }

@@ -1381,5 +1381,26 @@
     "typeToSearch": "输入以搜索…",
     "searchRecords": "搜索记录",
     "search": "搜索"
+  },
+  "agentTools": {
+    "githubIdentity": "GitHub 身份",
+    "checkingGithubIdentity": "正在检查 GitHub 身份…",
+    "couldntLoadGithubIdentity": "无法加载 GitHub 身份",
+    "manageGithubIdentity": "管理 GitHub 身份",
+    "manageMyGithub": "管理我的 GitHub",
+    "connectMyGithub": "连接我的 GitHub",
+    "useDedicatedAccount": "使用专用账户",
+    "installedApps": "已安装的应用",
+    "saving": "正在保存...",
+    "couldntSave": "无法保存",
+    "resolvingEffectiveAccess": "正在解析有效访问权限…",
+    "effectiveAccess": "有效访问权限",
+    "allowedTools": "允许的工具",
+    "tool": "工具",
+    "capability": "能力",
+    "risk": "风险",
+    "source": "来源",
+    "loadingPolicies": "正在加载策略…",
+    "checkingTools": "正在检查工具…"
   }
 }
