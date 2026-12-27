@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/dialog";
 import { useToastActions } from "@/context/ToastContext";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 
 function firstNonEmptyLine(value: string | null | undefined): string | null {
@@ -204,7 +205,7 @@ export function PluginManager() {
     pluginsView.kind === "reconnecting" ||
     (pluginsView.kind !== "error" && (bundledQuery.isLoading || bundledView.kind === "reconnecting"))
   ) {
-    return <div className="p-4 text-sm text-muted-foreground">Loading plugins...</div>;
+    return <div className="p-4 text-sm text-muted-foreground">{t("plugins.loading", { defaultValue: "Loading plugins..." })}</div>;
   }
   if (pluginsView.kind === "error") {
     return (
@@ -223,7 +224,7 @@ export function PluginManager() {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Puzzle className="h-6 w-6 text-muted-foreground" />
-          <h1 className="text-xl font-semibold">System plugins</h1>
+          <h1 className="text-xl font-semibold">{t("plugins.systemPlugins", { defaultValue: "System plugins" })}</h1>
         </div>
         
         <Dialog open={installDialogOpen} onOpenChange={setInstallDialogOpen}>
@@ -235,9 +236,9 @@ export function PluginManager() {
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>Install system plugin</DialogTitle>
+              <DialogTitle>{t("plugins.installSystemPlugin", { defaultValue: "Install system plugin" })}</DialogTitle>
               <DialogDescription>
-                Enter the npm package name of the plugin you wish to install.
+                {t("plugins.installDesc", { defaultValue: "Enter the npm package name of the plugin you wish to install." })}
               </DialogDescription>
             </DialogHeader>
             <div className="grid gap-4 py-4">
@@ -252,12 +253,12 @@ export function PluginManager() {
               </div>
             </div>
             <DialogFooter>
-              <Button variant="outline" onClick={() => setInstallDialogOpen(false)}>Cancel</Button>
+              <Button variant="outline" onClick={() => setInstallDialogOpen(false)}>{t("plugins.cancel", { defaultValue: "Cancel" })}</Button>
               <Button
                 onClick={() => installMutation.mutate({ packageName: installPackage })}
                 disabled={!installPackage || installMutation.isPending}
               >
-                {installMutation.isPending ? "Installing..." : "Install"}
+                {installMutation.isPending ? t("plugins.installing", { defaultValue: "Installing..." }) : t("plugins.install", { defaultValue: "Install" })}
               </Button>
             </DialogFooter>
           </DialogContent>
@@ -268,9 +269,9 @@ export function PluginManager() {
         <div className="flex items-start gap-3">
           <AlertTriangle className={uiStyle("mt-0.5 h-4 w-4 shrink-0 text-amber-700", "mt-0.5 h-4 w-4 shrink-0 text-warning")} />
           <div className="space-y-1 text-sm">
-            <p className="font-medium text-foreground">System plugins are alpha.</p>
+            <p className="font-medium text-foreground">{t("plugins.alpha", { defaultValue: "System plugins are alpha." })}</p>
             <p className="text-muted-foreground">
-              The plugin runtime and API surface are still changing. Expect breaking changes while this feature settles.
+              {t("plugins.alphaDesc", { defaultValue: "The plugin runtime and API surface are still changing. Expect breaking changes while this feature settles." })}
             </p>
           </div>
         </div>
@@ -279,8 +280,8 @@ export function PluginManager() {
       <section className="space-y-3">
         <div className="flex items-center gap-2">
           <FlaskConical className="h-5 w-5 text-muted-foreground" />
-          <h2 className="text-base font-semibold">Available system plugins</h2>
-          <Badge variant="outline">Bundled</Badge>
+          <h2 className="text-base font-semibold">{t("plugins.availablePlugins", { defaultValue: "Available system plugins" })}</h2>
+          <Badge variant="outline">{t("plugins.bundled", { defaultValue: "Bundled" })}</Badge>
         </div>
 
         {installErrorMessage && (
@@ -290,7 +291,7 @@ export function PluginManager() {
         )}
 
         {bundledQuery.isLoading || bundledView.kind === "reconnecting" ? (
-          <div className="text-sm text-muted-foreground">Loading bundled plugins...</div>
+          <div className="text-sm text-muted-foreground">{t("plugins.loadingBundled", { defaultValue: "Loading bundled plugins..." })}</div>
         ) : bundledView.kind === "error" ? (
           <QueryErrorState
             error={bundledView.error}
@@ -334,13 +335,13 @@ export function PluginManager() {
                             {installedPlugin.status}
                           </Badge>
                         ) : (
-                          <Badge variant="secondary">Not installed</Badge>
+                          <Badge variant="secondary">{t("plugins.notInstalled", { defaultValue: "Not installed" })}</Badge>
                         )}
                       </div>
                       <p className="mt-1 text-sm text-muted-foreground">{bundledPlugin.description}</p>
                       <p className="mt-1 text-xs text-muted-foreground">{bundledPlugin.packageName}</p>
                       {installPending && !bundledPlugin.hasBuiltEntrypoints && (
-                        <p className="mt-2 text-xs text-muted-foreground">Building plugin...</p>
+                        <p className="mt-2 text-xs text-muted-foreground">{t("plugins.building", { defaultValue: "Building plugin..." })}</p>
                       )}
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
@@ -373,7 +374,7 @@ export function PluginManager() {
                             })
                           }
                         >
-                          {installPending ? "Installing..." : "Install"}
+                          {installPending ? t("plugins.installing", { defaultValue: "Installing..." }) : t("plugins.install", { defaultValue: "Install" })}
                         </Button>
                       )}
                     </div>
@@ -389,7 +390,7 @@ export function PluginManager() {
       <section className="space-y-3">
         <div className="flex items-center gap-2">
           <Puzzle className="h-5 w-5 text-muted-foreground" />
-          <h2 className="text-base font-semibold">Installed system plugins</h2>
+          <h2 className="text-base font-semibold">{t("plugins.installedPlugins", { defaultValue: "Installed system plugins" })}</h2>
         </div>
 
         {!installedPlugins.length ? (

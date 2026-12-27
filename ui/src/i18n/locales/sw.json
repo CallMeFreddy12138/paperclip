@@ -300,5 +300,34 @@
   "workspaces": {
     "title": "Workspaces",
     "empty": "No workspace activity yet."
+  },
+  "plugins": {
+    "loading": "Loading plugins...",
+    "systemPlugins": "System plugins",
+    "installSystemPlugin": "Install system plugin",
+    "installDesc": "Enter the npm package name of the plugin you wish to install.",
+    "cancel": "Cancel",
+    "install": "Install",
+    "installing": "Installing...",
+    "alpha": "System plugins are alpha.",
+    "alphaDesc": "The plugin runtime and API surface are still changing. Expect breaking changes while this feature settles.",
+    "availablePlugins": "Available system plugins",
+    "bundled": "Bundled",
+    "loadingBundled": "Loading bundled plugins...",
+    "notInstalled": "Not installed",
+    "building": "Building plugin...",
+    "installedPlugins": "Installed system plugins"
+  },
+  "records": {
+    "searchDatabases": "Search databases",
+    "searchDatabasesEllipsis": "Search databases…",
+    "searchInFolder": "Search in {{folder}}…",
+    "noDatabases": "No databases yet",
+    "empty": "Databases appear here when agents create them.",
+    "database": "Database",
+    "records": "Records",
+    "updated": "Updated",
+    "actions": "Actions",
+    "privateDatabase": "Private database"
   }
 }

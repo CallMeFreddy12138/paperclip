@@ -48,6 +48,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import { ANALYTICS_WORK_CONTENT_CLASS } from "@/lib/analytics/privacy";
 import { Link, Navigate, useNavigate, useParams } from "@/lib/router";
 import { cn, formatNumber, relativeTime } from "@/lib/utils";
+import { t } from "@/i18n";
 import {
   DatabaseShareDialog,
   OpenDatabaseConfirmDialog,
@@ -282,10 +283,10 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
               onChange={(e) => setSearch(e.target.value)}
               placeholder={
                 normalizedFolder
-                  ? `Search in ${normalizedFolder}…`
-                  : "Search databases…"
+                  ? t("records.searchInFolder", { folder: normalizedFolder, defaultValue: `Search in ${normalizedFolder}…` })
+                  : t("records.searchDatabasesEllipsis", { defaultValue: "Search databases…" })
               }
-              aria-label="Search databases"
+              aria-label={t("records.searchDatabases", { defaultValue: "Search databases" })}
               className="pl-8"
             />
           </div>
@@ -294,8 +295,8 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
             <div className="rounded-lg border border-border bg-card py-8">
               <EmptyState
                 icon={Database}
-                title="No databases yet"
-                message="Databases appear here when agents create them."
+                title={t("records.noDatabases", { defaultValue: "No databases yet" })}
+                message={t("records.empty", { defaultValue: "Databases appear here when agents create them." })}
               />
             </div>
           ) : filteredDatabases.length === 0 ? (
@@ -324,11 +325,11 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
               <table className="w-full border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-border bg-muted/40 text-xs text-muted-foreground">
-                    <th className="px-3.5 py-2.5 font-medium">Database</th>
-                    <th className="px-3.5 py-2.5 text-right font-medium">Records</th>
-                    <th className="hidden px-3.5 py-2.5 text-right font-medium sm:table-cell">Updated</th>
+                    <th className="px-3.5 py-2.5 font-medium">{t("records.database", { defaultValue: "Database" })}</th>
+                    <th className="px-3.5 py-2.5 text-right font-medium">{t("records.records", { defaultValue: "Records" })}</th>
+                    <th className="hidden px-3.5 py-2.5 text-right font-medium sm:table-cell">{t("records.updated", { defaultValue: "Updated" })}</th>
                     <th className="w-10 px-2 py-2.5 text-right font-medium">
-                      <span className="sr-only">Actions</span>
+                      <span className="sr-only">{t("records.actions", { defaultValue: "Actions" })}</span>
                     </th>
                   </tr>
                 </thead>
@@ -354,7 +355,7 @@ export function RecordDatabases({ folderPrefix = null }: RecordDatabasesProps) {
                             {isPrivate ? (
                               <span
                                 role="img"
-                                aria-label="Private database"
+                                aria-label={t("records.privateDatabase", { defaultValue: "Private database" })}
                                 className="inline-flex items-center text-muted-foreground"
                               >
                                 <Lock className="size-3.5 shrink-0" aria-hidden="true" />
