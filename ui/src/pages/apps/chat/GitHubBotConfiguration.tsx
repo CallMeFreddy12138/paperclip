@@ -55,6 +55,7 @@ import {
 import { describeError } from "@/api/errors";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 export const githubSelectClass =
   "w-full rounded-md border border-input bg-background px-3 py-2 text-sm";
@@ -193,7 +194,7 @@ function GitHubPassingScore({
   useEffect(() => { onValidityChange?.(valid); }, [valid, onValidityChange]);
   return (
     <div className="space-y-3 py-3">
-      <Label htmlFor={id}>Passing score</Label>
+      <Label htmlFor={id}>{t("githubBot.passingScore", { defaultValue: "Passing score" })}</Label>
       <div className="flex flex-wrap items-center gap-4">
         <div className="flex items-center gap-2">
           <Input id={id} type="number" min={1} max={5} step={1} required
@@ -209,7 +210,7 @@ function GitHubPassingScore({
           <span className="text-sm text-muted-foreground">out of 5</span>
         </div>
         <Label className="flex items-center gap-2 text-sm font-normal">
-          <Checkbox aria-label="Report only" checked={value === null}
+          <Checkbox aria-label={t("githubBot.reportOnly", { defaultValue: "Report only" })} checked={value === null}
             onCheckedChange={(checked) => { setText("5"); onChange(checked === true ? null : 5); }} />
           Report only
         </Label>
@@ -224,7 +225,7 @@ function GitHubPassingScore({
         To block merging, require the <strong>{effectiveCheckName}</strong> check from this App in your GitHub branch rules.{" "}
         <a className="underline hover:text-foreground"
           href="https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/creating-rulesets-for-a-repository"
-          target="_blank" rel="noreferrer">Configure on GitHub</a>
+          target="_blank" rel="noreferrer">{t("githubBot.configureOnGithub", { defaultValue: "Configure on GitHub" })}</a>
       </p>
     </div>
   );
@@ -301,14 +302,14 @@ export function GitHubPolicyEditor({
           ariaLabel="Agent instructions"
           contentClassName="min-h-32"
           value={policy.instructions}
-          placeholder="What should this agent do on GitHub?"
+          placeholder={t("githubBot.agentDoPlaceholder", { defaultValue: "What should this agent do on GitHub?" })}
           onChange={(value) => set("instructions", value)}
         />
         <p className="text-xs text-muted-foreground">
           Included in every GitHub task. Type / to select a skill for the agent
           to use.
         </p>
-        <GitHubSettingsDisclosure title="Event-specific instructions">
+        <GitHubSettingsDisclosure title={t("githubBot.eventSpecificInstructions", { defaultValue: "Event-specific instructions" })}>
           <div className="grid gap-3 pt-3">
             <Label htmlFor={`${id}-github-prompt-event`} className="sr-only">
               Event
@@ -324,7 +325,7 @@ export function GitHubPolicyEditor({
                   {eventLabels[event]}
                 </option>
               ))}
-              <option value="issue_opened">New issue</option>
+              <option value="issue_opened">{t("githubBot.newIssue", { defaultValue: "New issue" })}</option>
             </select>
             <MarkdownEditor
               key={prompt}
@@ -364,7 +365,7 @@ export function GitHubPolicyEditor({
         <div className="flex items-start gap-3 py-2">
           <AtSign className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
           <div className="space-y-1">
-            <p className="text-sm font-medium">When mentioned</p>
+            <p className="text-sm font-medium">{t("githubBot.whenMentioned", { defaultValue: "When mentioned" })}</p>
             <p className="text-xs text-muted-foreground">
               Authorized people can always @mention this bot.{" "}
               {accessHref && (
@@ -376,7 +377,7 @@ export function GitHubPolicyEditor({
           </div>
         </div>
         <GitHubToggle
-          label="Run automatically"
+          label={t("githubBot.runAutomatically", { defaultValue: "Run automatically" })}
           description="Start work without a mention when an allowed person creates an issue or updates a pull request."
           checked={policy.invocation !== "mentions_only"}
           onChange={(enabled) =>
@@ -387,7 +388,7 @@ export function GitHubPolicyEditor({
           <div className="space-y-4">
             <div
               className="grid gap-x-6 gap-y-3 sm:grid-cols-2"
-              aria-label="Automatic events"
+              aria-label={t("githubBot.automaticEvents", { defaultValue: "Automatic events" })}
             >
               {GITHUB_REVIEW_EVENTS.slice(0, 4).map((event) => (
                 <Label
@@ -421,21 +422,21 @@ export function GitHubPolicyEditor({
             <p className="text-xs text-muted-foreground">
               Runs for authorized authors in Access. Use the author filters below to limit whose issues and PRs start work.
             </p>
-            <GitHubSettingsDisclosure title="Automatic review filters">
+            <GitHubSettingsDisclosure title={t("githubBot.automaticReviewFilters", { defaultValue: "Automatic review filters" })}>
               <div>
                 <GitHubToggle
-                  label="Include draft PRs"
+                  label={t("githubBot.includeDraftPRs", { defaultValue: "Include draft PRs" })}
                   checked={policy.reviewDrafts}
                   onChange={(value) => set("reviewDrafts", value)}
                 />
                 <GitHubToggle
-                  label="Include bot authors"
+                  label={t("githubBot.includeBotAuthors", { defaultValue: "Include bot authors" })}
                   description="The account also needs a sponsor and external-contributor automatic runs enabled in Access."
                   checked={policy.reviewBotAuthors}
                   onChange={(value) => set("reviewBotAuthors", value)}
                 />
               </div>
-              <GitHubSettingsDisclosure title="Authors">
+              <GitHubSettingsDisclosure title={t("githubBot.authors", { defaultValue: "Authors" })}>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {filterField(
                     "includeAuthors",
@@ -449,7 +450,7 @@ export function GitHubPolicyEditor({
                   )}
                 </div>
               </GitHubSettingsDisclosure>
-              <GitHubSettingsDisclosure title="Branches">
+              <GitHubSettingsDisclosure title={t("githubBot.branches", { defaultValue: "Branches" })}>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {filterField(
                     "targetBranches",
@@ -463,7 +464,7 @@ export function GitHubPolicyEditor({
                   )}
                 </div>
               </GitHubSettingsDisclosure>
-              <GitHubSettingsDisclosure title="Labels">
+              <GitHubSettingsDisclosure title={t("githubBot.labels", { defaultValue: "Labels" })}>
                 <div className="grid gap-4 sm:grid-cols-2">
                   {filterField(
                     "requiredLabels",
@@ -497,18 +498,18 @@ export function GitHubPolicyEditor({
         </h2>
         <div className="grid gap-x-8 sm:grid-cols-2">
           <GitHubToggle
-            label="Post a review summary"
+            label={t("githubBot.postReviewSummary", { defaultValue: "Post a review summary" })}
             checked={policy.publishSummary}
             onChange={(value) => set("publishSummary", value)}
           />
           <GitHubToggle
-            label="Post inline findings"
+            label={t("githubBot.postInlineFindings", { defaultValue: "Post inline findings" })}
             checked={policy.publishInline}
             onChange={(value) => set("publishInline", value)}
           />
         </div>
         <div className="space-y-2 py-2">
-          <Label htmlFor={`${id}-github-check-name`}>Check name</Label>
+          <Label htmlFor={`${id}-github-check-name`}>{t("githubBot.checkName", { defaultValue: "Check name" })}</Label>
           <Input
             id={`${id}-github-check-name`}
             className="max-w-sm"
@@ -531,14 +532,14 @@ export function GitHubPolicyEditor({
           onChange={(value) => set("ratingThreshold", value)} onValidityChange={onValidityChange} />
       </section>
       <div className="divide-y divide-border">
-        <GitHubSettingsDisclosure title="Ignored files">
+        <GitHubSettingsDisclosure title={t("githubBot.ignoredFiles", { defaultValue: "Ignored files" })}>
           {filterField(
             "ignoredPaths",
             "File patterns",
             "Excluded from all reviews, including @mentions. One pattern per line; supports * and **.",
           )}
         </GitHubSettingsDisclosure>
-        <GitHubSettingsDisclosure title="Inline comment options">
+        <GitHubSettingsDisclosure title={t("githubBot.inlineCommentOptions", { defaultValue: "Inline comment options" })}>
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor={`${id}-github-categories`}>
@@ -567,9 +568,9 @@ export function GitHubPolicyEditor({
                   )
                 }
               >
-                <option value="info">Info</option>
-                <option value="warning">Warning</option>
-                <option value="error">Error</option>
+                <option value="info">{t("githubBot.info", { defaultValue: "Info" })}</option>
+                <option value="warning">{t("githubBot.warning", { defaultValue: "Warning" })}</option>
+                <option value="error">{t("githubBot.error", { defaultValue: "Error" })}</option>
               </select>
               <p className="text-xs text-muted-foreground">
                 Hidden findings still count in the assessment.
@@ -577,20 +578,20 @@ export function GitHubPolicyEditor({
             </div>
           </div>
         </GitHubSettingsDisclosure>
-        <GitHubSettingsDisclosure title="Approvals and change requests">
+        <GitHubSettingsDisclosure title={t("githubBot.approvalsAndChangeRequests", { defaultValue: "Approvals and change requests" })}>
           <p className="text-xs text-muted-foreground">
             Optional formal decisions on GitHub. Scores, comments, and checks
             still work when these are off.
           </p>
           <div>
             <GitHubToggle
-              label="Allow approvals"
+              label={t("githubBot.allowApprovals", { defaultValue: "Allow approvals" })}
               help="Lets the agent submit an Approve review on GitHub after a complete assessment. The agent must explicitly choose it; a 5/5 score or passing check does not approve the PR. Off still allows scores, comments, and checks."
               checked={policy.allowApprove}
               onChange={(value) => set("allowApprove", value)}
             />
             <GitHubToggle
-              label="Allow request changes"
+              label={t("githubBot.allowRequestChanges", { defaultValue: "Allow request changes" })}
               help="Lets the agent submit a Request changes review on GitHub after a complete assessment. This is a formal review decision and may prevent merging under your repository rules. Off still allows findings, comments, and a failing check."
               checked={policy.allowRequestChanges}
               onChange={(value) => set("allowRequestChanges", value)}
@@ -748,7 +749,7 @@ export function GitHubAccessEditor({
             </div>
             <div className="flex items-center gap-5">
               <div className="flex flex-col items-center gap-2">
-                <span className="text-xs text-muted-foreground">Mentions</span>
+                <span className="text-xs text-muted-foreground">{t("githubBot.mentions", { defaultValue: "Mentions" })}</span>
                 {person.kind === "guest" ||
                 configuration.memberAccess === "all_linked" ? (
                   <span
@@ -804,17 +805,17 @@ export function GitHubAccessEditor({
     </div>
   );
   return (
-    <section className="space-y-6" aria-label="People">
+    <section className="space-y-6" aria-label={t("githubBot.people", { defaultValue: "People" })}>
       <div className="space-y-1">
-        <h2 className="text-base font-semibold">People</h2>
+        <h2 className="text-base font-semibold">{t("githubBot.people", { defaultValue: "People" })}</h2>
         <p className="text-sm text-muted-foreground">
           Choose who can mention this bot and whose activity can start work
           automatically.
         </p>
       </div>
-      <section className="space-y-2" aria-label="Company members">
+      <section className="space-y-2" aria-label={t("githubBot.companyMembers", { defaultValue: "Company members" })}>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold">Company members</h3>
+          <h3 className="text-sm font-semibold">{t("githubBot.companyMembers", { defaultValue: "Company members" })}</h3>
           <Button
             variant="outline"
             size="sm"
@@ -829,7 +830,7 @@ export function GitHubAccessEditor({
           </Button>
         </div>
         <GitHubToggle
-          label="Allow mentions from all linked members"
+          label={t("githubBot.allowMentionsAllMembers", { defaultValue: "Allow mentions from all linked members" })}
           description={
             configuration.memberAccess === "all_linked"
               ? `Includes members from ${company?.name ?? "this company"} who link their GitHub account later.`
@@ -882,10 +883,10 @@ export function GitHubAccessEditor({
       </section>
       <section
         className="space-y-2 border-t border-border pt-6"
-        aria-label="External contributors"
+        aria-label={t("githubBot.externalContributors", { defaultValue: "External contributors" })}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold">External contributors</h3>
+          <h3 className="text-sm font-semibold">{t("githubBot.externalContributors", { defaultValue: "External contributors" })}</h3>
           <Button
             variant="outline"
             size="sm"
@@ -907,7 +908,7 @@ export function GitHubAccessEditor({
         {peopleRows(guests)}
         {guests.length > 0 && (
           <GitHubToggle
-            label="Allow automatic runs for external contributors"
+            label={t("githubBot.allowAutoRunsExternal", { defaultValue: "Allow automatic runs for external contributors" })}
             description={
               automatic
                 ? "Authorized contributors can trigger the events and author filters configured in Settings."
@@ -927,7 +928,7 @@ export function GitHubAccessEditor({
           />
         )}
       </section>
-      <GitHubSettingsDisclosure title="Automatic task responsibility">
+      <GitHubSettingsDisclosure title={t("githubBot.automaticTaskResponsibility", { defaultValue: "Automatic task responsibility" })}>
         <div className="space-y-2">
           {activeMembers.length === 1 && responsible ? (
             <p className="text-sm">
@@ -935,9 +936,9 @@ export function GitHubAccessEditor({
             </p>
           ) : (
             <>
-              <Label>Responsible member</Label>
+              <Label>{t("githubBot.responsibleMember", { defaultValue: "Responsible member" })}</Label>
               <GitHubSponsorSelect
-                label="Responsible member"
+                label={t("githubBot.responsibleMember", { defaultValue: "Responsible member" })}
                 companyId={companyId}
                 members={activeMembers}
                 access={boardAccess.data}
@@ -1000,7 +1001,7 @@ export function GitHubAccessEditor({
             <>
               <Button
                 variant="outline"
-                aria-label="Copy account linking URL"
+                aria-label={t("githubBot.copyAccountLinkingUrl", { defaultValue: "Copy account linking URL" })}
                 onClick={() => {
                   if (accountLink.current)
                     void copyTextToClipboard(accountLink.current.href).then(
@@ -1031,7 +1032,7 @@ export function GitHubAccessEditor({
           ) : (
             <>
               <div className="space-y-2">
-                <Label htmlFor="github-guest-login">GitHub username</Label>
+                <Label htmlFor="github-guest-login">{t("githubBot.githubUsername", { defaultValue: "GitHub username" })}</Label>
                 <div className="flex gap-2">
                   <Input
                     id="github-guest-login"
@@ -1069,9 +1070,9 @@ export function GitHubAccessEditor({
                 </div>
               </div>
               <div className="space-y-2">
-                <Label>Sponsor</Label>
+                <Label>{t("githubBot.sponsor", { defaultValue: "Sponsor" })}</Label>
                 <GitHubSponsorSelect
-                  label="Sponsor"
+                  label={t("githubBot.sponsor", { defaultValue: "Sponsor" })}
                   companyId={companyId}
                   members={activeMembers}
                   access={boardAccess.data}
