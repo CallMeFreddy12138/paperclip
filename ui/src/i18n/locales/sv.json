@@ -815,6 +815,16 @@
     "forkSourceNotFound": "Fork source skill not found.",
     "skillsView": "Skills view",
     "catalog": "Catalog",
-    "catalogSkillNotFound": "Catalog skill not found."
+    "catalogSkillNotFound": "Catalog skill not found.",
+    "skillsStore": "Skills Store",
+    "discoverInstallFork": "Discover, install, fork, share",
+    "skillCatalogControls": "Skill catalog controls",
+    "searchSkillsAuthors": "Search skills, authors, categories…",
+    "sort": "Sort",
+    "allSources": "All sources",
+    "scanProjectWorkspaces": "Scan project workspaces for skills",
+    "manageSources": "Manage sources",
+    "sources": "Sources",
+    "selectCompany": "Select a company to manage skills."
   }
 }

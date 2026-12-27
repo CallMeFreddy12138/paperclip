@@ -815,6 +815,16 @@
     "forkSourceNotFound": "未找到分支来源技能。",
     "skillsView": "技能视图",
     "catalog": "目录",
-    "catalogSkillNotFound": "未找到目录技能。"
+    "catalogSkillNotFound": "未找到目录技能。",
+    "skillsStore": "技能商店",
+    "discoverInstallFork": "发现、安装、分支、共享",
+    "skillCatalogControls": "技能目录控制",
+    "searchSkillsAuthors": "搜索技能、作者、分类…",
+    "sort": "排序",
+    "allSources": "全部来源",
+    "scanProjectWorkspaces": "扫描项目工作区以查找技能",
+    "manageSources": "管理来源",
+    "sources": "来源",
+    "selectCompany": "选择公司以管理技能。"
   }
 }
