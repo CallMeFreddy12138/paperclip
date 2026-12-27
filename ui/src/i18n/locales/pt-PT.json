@@ -1503,5 +1503,29 @@
     "webhookSecretHelp": "The secret configured for this App’s webhook. It must match GitHub exactly.",
     "clientSecret": "Client secret",
     "clientSecretHelp": "The client secret for this GitHub App’s user authentication. Leave the saved private key in place."
+  },
+  "resp": {
+    "addExisting": "Add existing",
+    "addRemoveSkill": "Add or remove a skill",
+    "addExistingSkill": "Add existing skill",
+    "removeFromResponsibility": "Remove from this responsibility",
+    "giveSkillTo": "Give a skill to",
+    "rename": "Rename",
+    "renameDesc": "The short name this responsibility goes by.",
+    "runRoutineNow": "Run a routine now",
+    "noRoutinesToRun": "No routines to run yet",
+    "noActiveRoutine": "No active routine to run",
+    "runNow": "Run now",
+    "moreActions": "More actions for this responsibility",
+    "renameWithEllipsis": "Rename…",
+    "moveToArea": "Move to area",
+    "letGo": "Let go",
+    "takeItBack": "Take it back on",
+    "delete": "Delete…",
+    "letGoDesc": "You let go of this.",
+    "dismissedDesc": "You dismissed this.",
+    "addRoutine": "Add a routine",
+    "addProject": "Add a project",
+    "addTask": "Add a task"
   }
 }

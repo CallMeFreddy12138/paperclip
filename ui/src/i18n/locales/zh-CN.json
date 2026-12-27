@@ -1503,5 +1503,29 @@
     "webhookSecretHelp": "为此 App 的 Webhook 配置的密钥。它必须与 GitHub 完全一致。",
     "clientSecret": "Client Secret",
     "clientSecretHelp": "此 GitHub App 用户认证的 Client Secret。保留已保存的私钥。"
+  },
+  "resp": {
+    "addExisting": "添加现有",
+    "addRemoveSkill": "添加或移除技能",
+    "addExistingSkill": "添加现有技能",
+    "removeFromResponsibility": "从此职责移除",
+    "giveSkillTo": "将技能分配给",
+    "rename": "重命名",
+    "renameDesc": "此职责使用的简短名称。",
+    "runRoutineNow": "立即运行例行任务",
+    "noRoutinesToRun": "暂无例行任务可运行",
+    "noActiveRoutine": "没有活跃的例行任务可运行",
+    "runNow": "立即运行",
+    "moreActions": "此职责的更多操作",
+    "renameWithEllipsis": "重命名…",
+    "moveToArea": "移动到区域",
+    "letGo": "放手",
+    "takeItBack": "重新启用",
+    "delete": "删除…",
+    "letGoDesc": "你已放手此职责。",
+    "dismissedDesc": "你已忽略此职责。",
+    "addRoutine": "添加例行任务",
+    "addProject": "添加项目",
+    "addTask": "添加任务"
   }
 }
