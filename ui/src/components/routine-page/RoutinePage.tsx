@@ -58,6 +58,7 @@ import {
   webhookHealth,
   webhookTitle,
 } from "./routine-summary";
+import { t } from "@/i18n";
 
 export type RoutinePerson = { id: string; name: string; avatarUrl?: string | null };
 export type RoutinePageAgent = AvatarAgent & { id: string; name: string; urlKey?: string | null };
@@ -176,18 +177,18 @@ function ScheduleRow({
       }}
     >
       <PopoverTrigger asChild>
-        <button type="button" className={rowButtonClass} aria-label={`Change schedule: ${describeScheduleTrigger(trigger)}`}>
+        <button type="button" className={rowButtonClass} aria-label={t("routinePage.changeScheduleAria", { schedule: describeScheduleTrigger(trigger), defaultValue: "Change schedule: {{schedule}}" })}>
           <CalendarClock className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
           <span className={cn("min-w-0 flex-1 truncate font-medium", dimmed && "text-muted-foreground")}>
             {describeScheduleTrigger(trigger)}
           </span>
-          <span className="shrink-0 text-xs text-muted-foreground">{trigger.enabled ? timezone : "Paused"}</span>
+          <span className="shrink-0 text-xs text-muted-foreground">{trigger.enabled ? timezone : t("routinePage.paused", { defaultValue: "Paused" })}</span>
         </button>
       </PopoverTrigger>
       {/* Wider when Pause/Resume joins Remove and Save, so the footer stays on one row. */}
       <PopoverContent align="start" className={cn("flex max-w-(--sz-calc-4) flex-col gap-4", onSetPaused ? "w-96" : "w-80")}>
         <ScheduleEditor value={cron} onChange={setCron} onValidityChange={setValid} />
-        <p className="text-xs text-muted-foreground">Times are in {timezone}.</p>
+        <p className="text-xs text-muted-foreground">{t("routinePage.timesIn", { tz: timezone, defaultValue: "Times are in {{tz}}." })}</p>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-1">
             <Button
@@ -199,7 +200,7 @@ function ScheduleRow({
                 onRemove();
               }}
             >
-              Remove schedule
+              {t("routinePage.removeSchedule", { defaultValue: "Remove schedule" })}
             </Button>
             {onSetPaused ? (
               <Button
@@ -211,7 +212,7 @@ function ScheduleRow({
                   onSetPaused(trigger.enabled);
                 }}
               >
-                {trigger.enabled ? "Pause" : "Resume"}
+                {trigger.enabled ? t("routinePage.pause", { defaultValue: "Pause" }) : t("routinePage.resume", { defaultValue: "Resume" })}
               </Button>
             ) : null}
           </div>
@@ -223,7 +224,7 @@ function ScheduleRow({
               onSave({ cronExpression: cron, timezone });
             }}
           >
-            Save schedule
+            {t("routinePage.saveSchedule", { defaultValue: "Save schedule" })}
           </Button>
         </div>
       </PopoverContent>
@@ -244,13 +245,13 @@ function WebhookRow({
   const ignored = !routineActive && health !== "setup" && health !== "testing";
   const Icon = trigger.signingMode === "github_hmac" ? GitBranch : Webhook;
   return (
-    <button type="button" className={rowButtonClass} onClick={onOpen} aria-label={`Open ${webhookTitle(trigger)}`}>
+    <button type="button" className={rowButtonClass} onClick={onOpen} aria-label={t("routinePage.openWebhookAria", { title: webhookTitle(trigger), defaultValue: "Open {{title}}" })}>
       <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <span className={cn("min-w-0 flex-1 truncate font-medium", (ignored || health === "paused") && "text-muted-foreground")}>
         {webhookTitle(trigger)}
       </span>
       <span className={cn("shrink-0 text-xs", health === "rejected" && !ignored ? "text-destructive" : "text-muted-foreground")}>
-        {ignored ? "Ignoring events" : WEBHOOK_HEALTH_LABELS[health]}
+        {ignored ? t("routinePage.ignoringEvents", { defaultValue: "Ignoring events" }) : WEBHOOK_HEALTH_LABELS[health]}
       </span>
     </button>
   );
@@ -282,7 +283,7 @@ function StaticTriggerRow({
     <>
       <Icon className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" />
       <span className={cn("min-w-0 flex-1 truncate font-medium", dimmed && "text-muted-foreground")}>{title}</span>
-      <span className="shrink-0 text-xs text-muted-foreground">{trigger.enabled ? detail : "Paused"}</span>
+      <span className="shrink-0 text-xs text-muted-foreground">{trigger.enabled ? detail : t("routinePage.paused", { defaultValue: "Paused" })}</span>
     </>
   );
   if (!onSetPaused && !onRemove) {
@@ -291,7 +292,7 @@ function StaticTriggerRow({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <button type="button" className={rowButtonClass} aria-label={`Change ${title}`}>
+        <button type="button" className={rowButtonClass} aria-label={t("routinePage.changeAria", { title, defaultValue: "Change {{title}}" })}>
           {content}
         </button>
       </PopoverTrigger>
@@ -308,7 +309,7 @@ function StaticTriggerRow({
                 onRemove();
               }}
             >
-              Remove
+              {t("routinePage.remove", { defaultValue: "Remove" })}
             </Button>
           ) : <span />}
           {onSetPaused ? (
@@ -320,7 +321,7 @@ function StaticTriggerRow({
                 onSetPaused(trigger.enabled);
               }}
             >
-              {trigger.enabled ? "Pause" : "Resume"}
+              {trigger.enabled ? t("routinePage.pause", { defaultValue: "Pause" }) : t("routinePage.resume", { defaultValue: "Resume" })}
             </Button>
           ) : null}
         </div>
@@ -333,8 +334,8 @@ function StaticTriggerRow({
 export function triggerTitle(trigger: RoutineTrigger): string {
   if (trigger.kind === "schedule") return describeScheduleTrigger(trigger);
   if (trigger.kind === "webhook") return webhookTitle(trigger);
-  if (trigger.kind === "heartbeat") return "Standing check";
-  return "API trigger";
+  if (trigger.kind === "heartbeat") return t("routinePage.standingCheck", { defaultValue: "Standing check" });
+  return t("routinePage.apiTrigger", { defaultValue: "API trigger" });
 }
 
 function Instructions({
@@ -360,20 +361,20 @@ function Instructions({
 
   return (
     <Field
-      label="Instructions"
+      label={t("routinePage.instructions", { defaultValue: "Instructions" })}
       action={empty ? null : (
         <div className="flex items-center gap-1">
           {commentCount > 0 ? (
             <Button variant="ghost" size="xs" className="text-muted-foreground" onClick={onOpenComments}>
               <MessageSquare />
-              {commentCount} {commentCount === 1 ? "comment" : "comments"}
+              {commentCount} {commentCount === 1 ? t("routinePage.comment", { defaultValue: "comment" }) : t("routinePage.comments", { defaultValue: "comments" })}
             </Button>
           ) : null}
           <Button
             variant="ghost"
             size="icon-xs"
             className="text-muted-foreground"
-            aria-label={copied ? "Instructions copied" : "Copy instructions"}
+            aria-label={copied ? t("routinePage.instructionsCopied", { defaultValue: "Instructions copied" }) : t("routinePage.copyInstructions", { defaultValue: "Copy instructions" })}
             onClick={async () => {
               await copyTextToClipboard(markdown);
               setCopied(true);
@@ -387,8 +388,8 @@ function Instructions({
     >
       {empty ? (
         <div className="flex flex-col items-start gap-2">
-          <p className="text-sm text-muted-foreground">No instructions yet. The agent only gets the title.</p>
-          <Button variant="outline" size="sm" onClick={onEdit}>Add instructions</Button>
+          <p className="text-sm text-muted-foreground">{t("routinePage.noInstructions", { defaultValue: "No instructions yet. The agent only gets the title." })}</p>
+          <Button variant="outline" size="sm" onClick={onEdit}>{t("routinePage.addInstructions", { defaultValue: "Add instructions" })}</Button>
         </div>
       ) : (
         <>
@@ -412,7 +413,7 @@ function Instructions({
               aria-expanded={expanded}
               onClick={() => setExpanded((value) => !value)}
             >
-              {expanded ? "Show less" : "Show all"}
+              {expanded ? t("routinePage.showLess", { defaultValue: "Show less" }) : t("routinePage.showAll", { defaultValue: "Show all" })}
               <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", expanded && "rotate-180")} />
             </Button>
           ) : null}
@@ -473,24 +474,24 @@ export function RoutinePage({
           <h1 className="text-xl font-semibold text-balance">{routine.title}</h1>
           {routine.originKind === ROUTINE_ORIGIN_KIND_CATALOG_TEMPLATE && routine.originId ? (
             <p className="text-xs text-muted-foreground" data-testid="routine-template-provenance">
-              Started from template
+              {t("routinePage.startedFromTemplate", { defaultValue: "Started from template" })}
             </p>
           ) : null}
           {routine.managedByPlugin ? (
             <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-              Managed by {routine.managedByPlugin.pluginDisplayName}
+              {t("routinePage.managedBy", { name: routine.managedByPlugin.pluginDisplayName, defaultValue: "Managed by {{name}}" })}
             </p>
           ) : null}
         </div>
 
-        <Field label="Status">
+        <Field label={t("routinePage.status", { defaultValue: "Status" })}>
           <div className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
             <ToggleSwitch
               checked={state === "active"}
               onCheckedChange={onToggleActive}
               disabled={statusPending || archived || state === "draft"}
-              aria-label={state === "active" ? "Pause this routine" : "Turn this routine on"}
+              aria-label={state === "active" ? t("routinePage.pauseRoutineAria", { defaultValue: "Pause this routine" }) : t("routinePage.turnOnAria", { defaultValue: "Turn this routine on" })}
             />
             <span className={cn("text-sm font-medium", state !== "active" && "text-muted-foreground")}>
               {ROUTINE_STATE_LABELS[state]}
@@ -501,14 +502,14 @@ export function RoutinePage({
           {state === "draft" ? (
             <p className="text-sm text-muted-foreground">
               <button type="button" className="font-medium text-foreground underline-offset-4 hover:underline" onClick={onEdit}>
-                Choose a default agent
+                {t("routinePage.chooseDefaultAgent", { defaultValue: "Choose a default agent" })}
               </button>{" "}
-              to turn this routine on.
+              {t("routinePage.toTurnOn", { defaultValue: "to turn this routine on." })}
             </p>
           ) : null}
         </Field>
 
-        <Field label="Repeats">
+        <Field label={t("routinePage.repeats", { defaultValue: "Repeats" })}>
           <div className="flex min-w-0 flex-col">
             {schedules.map((trigger) => (
               <ScheduleRow
@@ -526,9 +527,9 @@ export function RoutinePage({
             {standingCheck ? (
               <StaticTriggerRow
                 icon={Radar}
-                title="Standing check"
-                detail="Each time the agent wakes up"
-                description="The agent carries out these instructions each time it wakes up and reports what it found. It never creates a task by itself."
+                title={t("routinePage.standingCheck", { defaultValue: "Standing check" })}
+                detail={t("routinePage.standingCheckDetail", { defaultValue: "Each time the agent wakes up" })}
+                description={t("routinePage.standingCheckDesc", { defaultValue: "The agent carries out these instructions each time it wakes up and reports what it found. It never creates a task by itself." })}
                 trigger={standingCheck}
                 routineActive={active}
                 onSetPaused={onSetTriggerPaused ? (paused) => onSetTriggerPaused(standingCheck.id, paused) : undefined}
@@ -538,9 +539,9 @@ export function RoutinePage({
             {apiTrigger ? (
               <StaticTriggerRow
                 icon={Terminal}
-                title="API"
-                detail="Started by an API call"
-                description="Starts this routine when an app or agent calls the routine API."
+                title={t("routinePage.apiTitle", { defaultValue: "API" })}
+                detail={t("routinePage.apiDetail", { defaultValue: "Started by an API call" })}
+                description={t("routinePage.apiDesc", { defaultValue: "Starts this routine when an app or agent calls the routine API." })}
                 trigger={apiTrigger}
                 routineActive={active}
                 onSetPaused={onSetTriggerPaused ? (paused) => onSetTriggerPaused(apiTrigger.id, paused) : undefined}
@@ -549,19 +550,19 @@ export function RoutinePage({
             ) : null}
             {removedTriggers.map((trigger) => (
               <p key={trigger.id} role="status" className="flex min-w-0 items-center gap-2 py-1.5 text-sm text-muted-foreground">
-                <span className="min-w-0 flex-1 truncate">{triggerTitle(trigger)} removed.</span>
+                <span className="min-w-0 flex-1 truncate">{t("routinePage.triggerRemoved", { title: triggerTitle(trigger), defaultValue: "{{title}} removed." })}</span>
                 {onRestoreTrigger ? (
-                  <Button type="button" variant="ghost" size="xs" onClick={() => onRestoreTrigger(trigger)}>Undo</Button>
+                  <Button type="button" variant="ghost" size="xs" onClick={() => onRestoreTrigger(trigger)}>{t("routinePage.undo", { defaultValue: "Undo" })}</Button>
                 ) : null}
               </p>
             ))}
             {routine.triggers.length === 0 && removedTriggers.length === 0 ? (
-              <p className="py-1.5 text-sm text-muted-foreground">Doesn’t repeat. Runs only when you start it.</p>
+              <p className="py-1.5 text-sm text-muted-foreground">{t("routinePage.doesntRepeat", { defaultValue: "Doesn't repeat. Runs only when you start it." })}</p>
             ) : null}
           </div>
         </Field>
 
-        <Field label="Default agent">
+        <Field label={t("routinePage.defaultAgent", { defaultValue: "Default agent" })}>
           {agent ? (
             <Link
               to={`/agents/${agent.urlKey ?? agent.id}`}
@@ -571,22 +572,22 @@ export function RoutinePage({
               <span className="truncate">{agent.name}</span>
             </Link>
           ) : (
-            <Button variant="outline" size="sm" className="w-fit" onClick={onEdit}>Choose an agent</Button>
+            <Button variant="outline" size="sm" className="w-fit" onClick={onEdit}>{t("routinePage.chooseAgent", { defaultValue: "Choose an agent" })}</Button>
           )}
         </Field>
 
-        <Field label="Default responsible user">
+        <Field label={t("routinePage.defaultResponsibleUser", { defaultValue: "Default responsible user" })}>
           {responsibleUser ? (
             <p className="flex min-w-0 items-center gap-2 py-1.5 text-sm font-medium">
               <PersonAvatar person={responsibleUser} />
               <span className="truncate">{responsibleUser.name}</span>
             </p>
           ) : (
-            <p className="py-1.5 text-sm text-muted-foreground">No one yet</p>
+            <p className="py-1.5 text-sm text-muted-foreground">{t("routinePage.noOneYet", { defaultValue: "No one yet" })}</p>
           )}
         </Field>
 
-        <Field label="Project">
+        <Field label={t("routinePage.project", { defaultValue: "Project" })}>
           {project ? (
             <Link
               to={`/projects/${project.id}`}
@@ -596,14 +597,14 @@ export function RoutinePage({
               <span className="truncate">{project.name}</span>
             </Link>
           ) : (
-            <p className="py-1.5 text-sm text-muted-foreground">No project</p>
+            <p className="py-1.5 text-sm text-muted-foreground">{t("routinePage.noProject", { defaultValue: "No project" })}</p>
           )}
         </Field>
 
         {responsibilities ? (
-          <Field label="Responsibility">
+          <Field label={t("routinePage.responsibility", { defaultValue: "Responsibility" })}>
             {responsibilities.length === 0 ? (
-              <p className="py-1.5 text-sm text-muted-foreground">None</p>
+              <p className="py-1.5 text-sm text-muted-foreground">{t("routinePage.none", { defaultValue: "None" })}</p>
             ) : (
               <ul className="flex min-w-0 flex-col">
                 {responsibilities.map((responsibility) => (
@@ -616,7 +617,7 @@ export function RoutinePage({
                     </Link>
                     <span className="shrink-0 text-xs text-muted-foreground">
                       {responsibility.via === "project" && project
-                        ? `Through ${project.name}`
+                        ? t("routinePage.throughProject", { name: project.name, defaultValue: "Through {{name}}" })
                         : responsibility.areaTitle ?? ""}
                     </span>
                   </li>
@@ -627,17 +628,17 @@ export function RoutinePage({
         ) : null}
 
         {routine.variables.length > 0 ? (
-          <Field label="Asks for">
+          <Field label={t("routinePage.asksFor", { defaultValue: "Asks for" })}>
             <ul className="flex min-w-0 flex-col gap-1.5 py-1.5">
               {routine.variables.map((variable) => (
                 <li key={variable.name} className="flex min-w-0 items-baseline gap-2 text-sm">
                   <span className="truncate font-medium">{variable.label || variable.name}</span>
                   <span className="shrink-0 text-xs text-muted-foreground">
                     {variable.defaultValue != null && variable.defaultValue !== ""
-                      ? `Usually ${String(variable.defaultValue)}`
+                      ? t("routinePage.usually", { value: String(variable.defaultValue), defaultValue: "Usually {{value}}" })
                       : variable.required
-                        ? "Required"
-                        : "Optional"}
+                        ? t("routinePage.required", { defaultValue: "Required" })
+                        : t("routinePage.optional", { defaultValue: "Optional" })}
                   </span>
                 </li>
               ))}
@@ -646,7 +647,7 @@ export function RoutinePage({
         ) : null}
 
         {secretNames.length > 0 ? (
-          <Field label="Secrets">
+          <Field label={t("routinePage.secrets", { defaultValue: "Secrets" })}>
             <ul className="flex min-w-0 flex-wrap gap-x-4 gap-y-1.5 py-1.5">
               {secretNames.map((name) => (
                 <li key={name} className="flex min-w-0 items-center gap-1.5 font-mono text-xs">
@@ -659,7 +660,7 @@ export function RoutinePage({
         ) : null}
 
         {runRules.length > 0 ? (
-          <Field label="Run rules">
+          <Field label={t("routinePage.runRules", { defaultValue: "Run rules" })}>
             <ul className="flex flex-col gap-1 py-1.5 text-sm">
               {runRules.map((rule) => <li key={rule}>{rule}</li>)}
             </ul>
@@ -677,19 +678,19 @@ export function RoutinePage({
           renderBody={renderInstructionsBody}
         />
 
-        <Field label="History">
+        <Field label={t("routinePage.history", { defaultValue: "History" })}>
           {historyError && history.length === 0 ? (
             historyError
           ) : historyLoading ? (
-            <p className="py-1.5 text-sm text-muted-foreground" role="status">Loading tasks…</p>
+            <p className="py-1.5 text-sm text-muted-foreground" role="status">{t("routinePage.loadingTasks", { defaultValue: "Loading tasks…" })}</p>
           ) : history.length === 0 ? (
             <p className="py-1.5 text-sm text-muted-foreground">
               {state === "active" && nextRun
-                ? `No tasks yet. The first one starts ${formatNextRun(nextRun)}.`
-                : "No tasks yet. Each run creates a task here."}
+                ? t("routinePage.firstTaskStarts", { time: formatNextRun(nextRun), defaultValue: "No tasks yet. The first one starts {{time}}." })
+                : t("routinePage.noTasksYet", { defaultValue: "No tasks yet. Each run creates a task here." })}
             </p>
           ) : (
-            <TaskSummaryList issues={history} label="Tasks created by this routine" issueLinkState={historyLinkState} />
+            <TaskSummaryList issues={history} label={t("routinePage.tasksCreatedBy", { defaultValue: "Tasks created by this routine" })} issueLinkState={historyLinkState} />
           )}
           {historyError && history.length > 0 ? historyError : null}
           {hasMoreHistory && history.length > 0 ? (
@@ -700,13 +701,12 @@ export function RoutinePage({
               disabled={loadingMoreHistory}
               onClick={onLoadMoreHistory}
             >
-              {loadingMoreHistory ? "Loading…" : "Load more"}
+              {loadingMoreHistory ? t("routinePage.loading", { defaultValue: "Loading…" }) : t("routinePage.loadMore", { defaultValue: "Load more" })}
             </Button>
           ) : null}
           {skippedRunCount > 0 ? (
             <p className="text-xs text-muted-foreground">
-              {skippedRunCount === 1 ? "1 run was" : `${skippedRunCount} runs were`} folded into a task that was still in
-              progress.
+              {t("routinePage.foldedRuns", { n: skippedRunCount, defaultValue: "{{n}} runs were folded into a task that was still in progress." })}
             </p>
           ) : null}
         </Field>
@@ -769,32 +769,32 @@ export function RoutinePageActions({
   return (
     <div className="flex items-center gap-1">
       {archived ? null : (
-        <Button variant="ghost" size="icon-sm" aria-label="Edit routine" onClick={onEdit}>
+        <Button variant="ghost" size="icon-sm" aria-label={t("routinePage.editRoutineAria", { defaultValue: "Edit routine" })} onClick={onEdit}>
           <Pencil />
         </Button>
       )}
       <DropdownMenu defaultOpen={defaultMenuOpen}>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon-sm" aria-label="More routine actions">
+          <Button variant="ghost" size="icon-sm" aria-label={t("routinePage.moreActionsAria", { defaultValue: "More routine actions" })}>
             <MoreHorizontal />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onSelect={onOpenVersionHistory}>
             <History />
-            Version history
+            {t("routinePage.versionHistory", { defaultValue: "Version history" })}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={onOpenAuditLog}>
             <ScrollText />
-            Audit log
+            {t("routinePage.auditLog", { defaultValue: "Audit log" })}
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           {archived && onRestore ? (
-            <DropdownMenuItem onSelect={onRestore}>Restore routine</DropdownMenuItem>
+            <DropdownMenuItem onSelect={onRestore}>{t("routinePage.restoreRoutine", { defaultValue: "Restore routine" })}</DropdownMenuItem>
           ) : (
             <DropdownMenuItem variant="destructive" onSelect={onArchive}>
               <Trash2 />
-              Archive routine
+              {t("routinePage.archiveRoutine", { defaultValue: "Archive routine" })}
             </DropdownMenuItem>
           )}
         </DropdownMenuContent>
