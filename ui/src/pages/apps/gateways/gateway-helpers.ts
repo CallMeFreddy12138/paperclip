@@ -7,6 +7,7 @@ import type {
   ToolProfileWithDetails,
 } from "@paperclipai/shared";
 import { humanizeConnectionDisplayName, isToolConnectionAttentionHealth } from "@paperclipai/shared";
+import { t } from "@/i18n";
 
 /** Days before expiry at which we surface a token as "Expiring". */
 export const TOKEN_EXPIRING_WINDOW_DAYS = 14;
@@ -40,11 +41,11 @@ export function tokenStatus(
 }
 
 export const TOKEN_STATUS_LABEL: Record<TokenStatus, string> = {
-  pending: "Not revealed",
-  active: "Active",
-  expiring: "Expiring",
-  expired: "Expired",
-  revoked: "Revoked",
+  pending: t("gatewayHelpers.statusNotRevealed", { defaultValue: "Not revealed" }),
+  active: t("gatewayHelpers.statusActive", { defaultValue: "Active" }),
+  expiring: t("gatewayHelpers.statusExpiring", { defaultValue: "Expiring" }),
+  expired: t("gatewayHelpers.statusExpired", { defaultValue: "Expired" }),
+  revoked: t("gatewayHelpers.statusRevoked", { defaultValue: "Revoked" }),
 };
 
 /** Count of tokens that can currently authenticate (not revoked, not expired). */
@@ -80,23 +81,23 @@ export function formatScope(
 ): string {
   if (gateway.contextScopeType !== "none" && gateway.contextScopeId) {
     if (gateway.contextScopeType === "project") {
-      return `Project · ${projectNames.get(gateway.contextScopeId) ?? shortId(gateway.contextScopeId)}`;
+      return t("gatewayHelpers.scopeProject", { name: projectNames.get(gateway.contextScopeId) ?? shortId(gateway.contextScopeId), defaultValue: "Project · {{name}}" });
     }
     if (gateway.contextScopeType === "agent") {
-      return `Agent · ${agentNames.get(gateway.contextScopeId) ?? shortId(gateway.contextScopeId)}`;
+      return t("gatewayHelpers.scopeAgent", { name: agentNames.get(gateway.contextScopeId) ?? shortId(gateway.contextScopeId), defaultValue: "Agent · {{name}}" });
     }
     return `${gateway.contextScopeType} · ${shortId(gateway.contextScopeId)}`;
   }
-  if (gateway.projectId) return `Project · ${projectNames.get(gateway.projectId) ?? shortId(gateway.projectId)}`;
-  if (gateway.agentId) return `Agent · ${agentNames.get(gateway.agentId) ?? shortId(gateway.agentId)}`;
-  return "Organization";
+  if (gateway.projectId) return t("gatewayHelpers.scopeProject", { name: projectNames.get(gateway.projectId) ?? shortId(gateway.projectId), defaultValue: "Project · {{name}}" });
+  if (gateway.agentId) return t("gatewayHelpers.scopeAgent", { name: agentNames.get(gateway.agentId) ?? shortId(gateway.agentId), defaultValue: "Agent · {{name}}" });
+  return t("gatewayHelpers.organization", { defaultValue: "Organization" });
 }
 
 export function formatOwner(gateway: ToolMcpGatewayWithTokens, agentNames: Map<string, string>): string {
   if (gateway.createdByAgentId) {
-    return agentNames.get(gateway.createdByAgentId) ?? `Agent ${shortId(gateway.createdByAgentId)}`;
+    return agentNames.get(gateway.createdByAgentId) ?? t("gatewayHelpers.ownerAgent", { id: shortId(gateway.createdByAgentId), defaultValue: "Agent {{id}}" });
   }
-  return "User";
+  return t("gatewayHelpers.ownerUser", { defaultValue: "User" });
 }
 
 /** Whether the gateway is exposing tools to clients right now. */
@@ -106,14 +107,14 @@ export function isGatewayOn(gateway: ToolMcpGatewayWithTokens): boolean {
 
 /** Human summary of how many tools a profile allows. */
 export function allowedToolsLabel(profile: ToolProfileWithDetails | undefined): string {
-  if (!profile) return "Profile unavailable";
+  if (!profile) return t("gatewayHelpers.profileUnavailable", { defaultValue: "Profile unavailable" });
   const { accessMode, allowedToolCount, totalToolCount, excludedToolCount } = profile.summary;
   const count =
     accessMode === "all_except"
       ? Math.max(totalToolCount - excludedToolCount, 0)
       : allowedToolCount;
-  if (count === 0) return "No tools allowed";
-  return `${count} ${count === 1 ? "tool" : "tools"}`;
+  if (count === 0) return t("gatewayHelpers.noToolsAllowed", { defaultValue: "No tools allowed" });
+  return `${count} ${count === 1 ? t("gatewayHelpers.toolSingular", { defaultValue: "tool" }) : t("gatewayHelpers.toolPlural", { defaultValue: "tools" })}`;
 }
 
 export type GatewayAppRow = {
@@ -178,7 +179,7 @@ export function deriveGatewayApps(
       toolCount: toolCountByApp.get(applicationId) ?? 0,
       needsAttention: Boolean(attentionConnection),
       attentionReason: attentionConnection
-        ? "Sign-in expired — reconnect to restore access."
+        ? t("gatewayHelpers.signInExpired", { defaultValue: "Sign-in expired — reconnect to restore access." })
         : null,
     });
   }
