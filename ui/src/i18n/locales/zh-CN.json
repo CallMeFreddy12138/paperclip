@@ -3050,7 +3050,7 @@
     "lastChangedBy": "由 {{name}}",
     "titleOff": "{{title}} 对 {{name}} 已关闭。",
     "wontRunAnywhere": "它不会在这里运行，也不会从任务中运行。",
-    "wantToTest": "想测试它吗？请在",
+    "wantToTest": "想测试它吗？为 {{name}} 开启它，位置在",
     "setAllowedAskFirst": "——将其设为“允许”或“先询问”。",
     "openPermissions": "打开权限 →",
     "noCallMade": "不会发起任何调用——此操作对 {{name}} 已关闭。",
