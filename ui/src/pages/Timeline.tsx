@@ -31,6 +31,7 @@ import {
 } from "@/components/timeline/WorkTimelineChart";
 import { formatDuration, TIMELINE_COLORS } from "@/lib/timeline/layout";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 import { useLocation } from "@/lib/router";
 import { useStreamlinedUiEnabled } from "@/hooks/useStreamlinedUiEnabled";
 import { useScopedRequestSignal } from "@/lib/useScopedRequestSignal";
@@ -413,7 +414,7 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
   if (!selectedCompanyId) {
     return (
       <>
-        <EmptyState icon={GanttChartSquare} message="Select an organization to view its work timeline." />
+        <EmptyState icon={GanttChartSquare} message={t("timeline.selectOrg", { defaultValue: "Select an organization to view its work timeline." })} />
       </>
     );
   }
@@ -489,9 +490,9 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
           setDateRange((prev) => ({ ...prev, fromDate: event.target.value }));
         }}
         className="h-8 w-(--sz-150px) text-xs"
-        aria-label="Timeline start date"
+        aria-label={t("timeline.startDate", { defaultValue: "Timeline start date" })}
       />
-      <span>to</span>
+      <span>{t("timeline.to", { defaultValue: "to" })}</span>
       <Input
         type="date"
         value={dateRange.toDate}
@@ -500,7 +501,7 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
           setDateRange((prev) => ({ ...prev, toDate: event.target.value }));
         }}
         className="h-8 w-(--sz-150px) text-xs"
-        aria-label="Timeline end date"
+        aria-label={t("timeline.endDate", { defaultValue: "Timeline end date" })}
       />
     </label>
   );
@@ -514,8 +515,8 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
           variant="outline"
           size="icon-xs"
           onClick={() => adjustZoom(0.8)}
-          aria-label="Zoom out"
-          title="Zoom out"
+          aria-label={t("timeline.zoomOut", { defaultValue: "Zoom out" })}
+          title={t("timeline.zoomOut", { defaultValue: "Zoom out" })}
         >
           <Minus className="h-3 w-3" />
         </Button>
@@ -524,8 +525,8 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
           variant="outline"
           size="icon-xs"
           onClick={() => adjustZoom(1.25)}
-          aria-label="Zoom in"
-          title="Zoom in"
+          aria-label={t("timeline.zoomIn", { defaultValue: "Zoom in" })}
+          title={t("timeline.zoomIn", { defaultValue: "Zoom in" })}
         >
           <Plus className="h-3 w-3" />
         </Button>
@@ -534,8 +535,8 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
           variant="outline"
           size="icon-xs"
           onClick={resetZoom}
-          aria-label="Reset zoom"
-          title="Reset zoom"
+          aria-label={t("timeline.resetZoom", { defaultValue: "Reset zoom" })}
+          title={t("timeline.resetZoom", { defaultValue: "Reset zoom" })}
         >
           <RotateCcw className="h-3 w-3" />
         </Button>
@@ -565,7 +566,7 @@ export function Timeline({ embedded = false }: { embedded?: boolean } = {}) {
       {error && !data && (
         <EmptyState
           icon={GanttChartSquare}
-          message="Couldn't load the timeline. The aggregation endpoint may be unavailable."
+          message={t("timeline.loadError", { defaultValue: "Couldn't load the timeline. The aggregation endpoint may be unavailable." })}
         />
       )}
 

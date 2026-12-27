@@ -1,4 +1,5 @@
 import { uiRefresh } from "@/lib/ui-refresh";
+import { t } from "@/i18n";
 import { companyAgentsQuery } from "@/lib/company-agents-query";
 import { companyProjectsQuery } from "@/lib/company-projects-query";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -606,7 +607,7 @@ export function Search() {
   return (
     <div className="flex h-full min-h-0 flex-col" data-page="search">
       <div className="border-b border-border px-4 py-3 sm:px-6">
-        <h1 className="sr-only">Search</h1>
+        <h1 className="sr-only">{t("search.title", { defaultValue: "Search" })}</h1>
         <div className={uiRefresh ? "relative design-task-search" : "relative"} data-toolbar-search={uiRefresh || undefined}>
           <SearchIcon aria-hidden className={uiRefresh ? undefined : "pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"} />
           <Input
@@ -626,15 +627,15 @@ export function Search() {
                 }
               }
             }}
-            placeholder="Search tasks, comments, documents, artifacts, agents, projects…"
-            aria-label="Search query"
+            placeholder={t("search.placeholder", { defaultValue: "Search tasks, comments, documents, artifacts, agents, projects…" })}
+            aria-label={t("search.queryAria", { defaultValue: "Search query" })}
             className="h-10 pl-9 pr-20 text-sm"
           />
           {draftQuery.length > 0 ? (
             <button
               type="button"
               onClick={handleClear}
-              aria-label="Clear search"
+              aria-label={t("search.clearAria", { defaultValue: "Clear search" })}
               className="absolute right-12 top-1/2 inline-flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:bg-accent/50"
             >
               <X className="h-3.5 w-3.5" />
@@ -824,9 +825,9 @@ function SearchTabContent({
     return (
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-10 sm:px-6">
         <div>
-          <h2 className="text-lg font-semibold">Type to search organization memory.</h2>
+          <h2 className="text-lg font-semibold">{t("search.typeToSearch", { defaultValue: "Type to search organization memory." })}</h2>
           <p className="mt-1 text-sm text-muted-foreground">
-            Tasks, comments, plan documents, artifacts, agents, projects — same surface, ranked by relevance.
+            {t("search.description", { defaultValue: "Tasks, comments, plan documents, artifacts, agents, projects — same surface, ranked by relevance." })}
           </p>
         </div>
         {recentSearches.length > 0 ? (
@@ -941,11 +942,11 @@ function SearchTabContent({
           </Button>
         </div>
         <ul className="mt-2 space-y-0.5 text-xs text-muted-foreground">
-          <li>Try fewer tokens or a single distinctive term.</li>
+          <li>{t("search.tipFewerTokens", { defaultValue: "Try fewer tokens or a single distinctive term." })}</li>
           <li>
             Use an identifier shortcut like <code className="rounded bg-muted px-1 py-0.5">PAP-123</code>.
           </li>
-          <li>Wrap multi-word phrases in quotes.</li>
+          <li>{t("search.tipQuotes", { defaultValue: "Wrap multi-word phrases in quotes." })}</li>
         </ul>
       </div>
     );
@@ -967,7 +968,7 @@ function SearchTabContent({
             ? ` · ${activeFilterCount} ${activeFilterCount === 1 ? "filter" : "filters"} active`
             : ""}
         </span>
-        {isFetching ? <span aria-live="polite" className="normal-case tracking-normal">Updating…</span> : null}
+        {isFetching ? <span aria-live="polite" className="normal-case tracking-normal">{t("search.updating", { defaultValue: "Updating…" })}</span> : null}
       </div>
       <div className="flex flex-col gap-y-1 pb-10">
         {results.map((result) => (

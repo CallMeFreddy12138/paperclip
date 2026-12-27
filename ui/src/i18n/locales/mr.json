@@ -275,5 +275,30 @@
     "financialUnavailable": "Financial data unavailable",
     "staleNotice": "Showing the last loaded API and subscription usage. Updates will resume automatically.",
     "accountsUnchecked": "Connected accounts could not be checked. Existing subscription estimates are still shown."
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search tasks, comments, documents, artifacts, agents, projects…",
+    "queryAria": "Search query",
+    "clearAria": "Clear search",
+    "typeToSearch": "Type to search organization memory.",
+    "description": "Tasks, comments, plan documents, artifacts, agents, projects — same surface, ranked by relevance.",
+    "tipFewerTokens": "Try fewer tokens or a single distinctive term.",
+    "tipQuotes": "Wrap multi-word phrases in quotes.",
+    "updating": "Updating…"
+  },
+  "timeline": {
+    "selectOrg": "Select an organization to view its work timeline.",
+    "startDate": "Timeline start date",
+    "endDate": "Timeline end date",
+    "to": "to",
+    "zoomOut": "Zoom out",
+    "zoomIn": "Zoom in",
+    "resetZoom": "Reset zoom",
+    "loadError": "Couldn't load the timeline. The aggregation endpoint may be unavailable."
+  },
+  "workspaces": {
+    "title": "Workspaces",
+    "empty": "No workspace activity yet."
   }
 }

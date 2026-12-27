@@ -275,5 +275,30 @@
     "financialUnavailable": "财务数据不可用",
     "staleNotice": "正在显示上次加载的 API 和订阅用量。更新将自动恢复。",
     "accountsUnchecked": "无法检查已连接的账户。仍显示现有的订阅预估。"
+  },
+  "search": {
+    "title": "搜索",
+    "placeholder": "搜索任务、评论、文档、成果、智能体、项目…",
+    "queryAria": "搜索查询",
+    "clearAria": "清除搜索",
+    "typeToSearch": "输入以搜索组织记忆。",
+    "description": "任务、评论、计划文档、成果、智能体、项目——同一界面，按相关性排序。",
+    "tipFewerTokens": "尝试更少的词或单个独特术语。",
+    "tipQuotes": "多词短语用引号包裹。",
+    "updating": "更新中…"
+  },
+  "timeline": {
+    "selectOrg": "选择组织以查看其工作时间线。",
+    "startDate": "时间线开始日期",
+    "endDate": "时间线结束日期",
+    "to": "至",
+    "zoomOut": "缩小",
+    "zoomIn": "放大",
+    "resetZoom": "重置缩放",
+    "loadError": "无法加载时间线。聚合端点可能不可用。"
+  },
+  "workspaces": {
+    "title": "工作区",
+    "empty": "暂无工作区动态。"
   }
 }
