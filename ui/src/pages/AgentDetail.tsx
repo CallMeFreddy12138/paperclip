@@ -105,6 +105,7 @@ import { readSourceResolvedWatchdogFold } from "../lib/source-resolved-watchdog-
 import { indexRecoveredRetryRuns } from "../lib/recovered-retry-runs";
 import { RecoveredAttemptNotice, RecoveredRetryDisclosure } from "../components/RecoveredRetryDisclosure";
 import { formatCents, formatDate, relativeTime, formatTokens, visibleRunCostUsd, visibleRunTokenTotal, hasUnavailableProviderAccounting, supportsRawProviderTrace } from "../lib/utils";
+import { t } from "@/i18n";
 import { cn } from "../lib/utils";
 import { getRunSnapshotIssueId, invocationSourceLabel, runInvocationSource } from "../lib/heartbeat-runs";
 import { ProviderLimitMessage } from "../components/ProviderLimitMessage";
@@ -1017,7 +1018,7 @@ export function AgentDetail() {
           <button
             type="button"
             className={uiStyle("h-6 w-6 shrink-0 text-yellow-900/70 hover:text-yellow-900 dark:text-yellow-100/70 dark:hover:text-yellow-100", "h-6 w-6 shrink-0 text-warning hover:text-foreground")}
-            aria-label="Dismiss agent membership notice"
+            aria-label={t("agentDetail.dismissNotice", { defaultValue: "Dismiss agent membership notice" })}
             onClick={() => setDismissedLeftAgentIds((current) => new Set(current).add(agent.id))}
           >
             ×
@@ -1028,7 +1029,7 @@ export function AgentDetail() {
         <div className={`flex items-start gap-3 border ${uiStyle("border-amber-300/35 bg-amber-300/10 px-3 py-2 text-sm text-amber-900 dark:text-amber-100", "border-warning/30 bg-warning-surface px-3 py-2 text-sm text-warning")}`}>
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <div className="min-w-0 space-y-1">
-            <p className="font-medium">Escalation path is paused</p>
+            <p className="font-medium">{t("agentDetail.escalationPaused", { defaultValue: "Escalation path is paused" })}</p>
             <p className={uiStyle("text-amber-900/90 dark:text-amber-100/90", "text-warning")}>{pausedEscalationWarning}</p>
           </div>
         </div>
@@ -1037,7 +1038,7 @@ export function AgentDetail() {
         <div className={`flex items-start gap-3 border ${uiStyle("border-amber-300/35 bg-amber-300/10 px-3 py-2 text-sm text-amber-900 dark:text-amber-100", "border-warning/30 bg-warning-surface px-3 py-2 text-sm text-warning")}`}>
           <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
           <div className="min-w-0 space-y-1">
-            <p className="font-medium">Invalid reporting chain</p>
+            <p className="font-medium">{t("agents.invalidReportingChain", { defaultValue: "Invalid reporting chain" })}</p>
             <p className={uiStyle("text-amber-900/90 dark:text-amber-100/90", "text-warning")}>
               {agent.name} cannot accept tasks or start runs until its reporting chain is repaired.
             </p>
@@ -1066,7 +1067,7 @@ export function AgentDetail() {
               as="h1"
               value={agent.name}
               fitContent
-              placeholder="Agent name"
+              placeholder={t("agentDetail.agentName", { defaultValue: "Agent name" })}
               className="min-w-0 truncate text-2xl font-semibold leading-8 text-foreground"
               onSave={(name) => saveHeaderField({ name })}
             />
@@ -1160,7 +1161,7 @@ export function AgentDetail() {
                 <span className={`animate-pulse absolute inline-flex h-full w-full rounded-full ${uiStyle("bg-blue-400", "bg-interactive")} opacity-75`} />
                 <span className={uiStyle("relative inline-flex rounded-full h-2 w-2 bg-blue-500", "relative inline-flex rounded-full h-2 w-2 bg-interactive")} />
               </span>
-              <span className={`text-(length:--text-micro) font-medium ${uiStyle("text-blue-600 dark:text-blue-400", "text-info")}`}>Live</span>
+              <span className={`text-(length:--text-micro) font-medium ${uiStyle("text-blue-600 dark:text-blue-400", "text-info")}`}>{t("agentDetail.live", { defaultValue: "Live" })}</span>
             </Link>
           )}
         </AgentActionButtons>}
@@ -1169,13 +1170,13 @@ export function AgentDetail() {
       <AlertDialog open={pendingLeave !== null} onOpenChange={(open) => (open ? undefined : setPendingLeave(null))}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Discard unsaved changes?</AlertDialogTitle>
+            <AlertDialogTitle>{t("agentDetail.discardChanges", { defaultValue: "Discard unsaved changes?" })}</AlertDialogTitle>
             <AlertDialogDescription>
               You have unsaved changes to {agent.name}&rsquo;s {activeView === "runtime" ? "harness settings" : activeView === "secrets" ? "secrets and variables" : activeView === "advanced" ? "configuration" : "instructions"}. If you continue, they&rsquo;ll be lost.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter className="sm:justify-between">
-            <AlertDialogCancel>Keep editing</AlertDialogCancel>
+            <AlertDialogCancel>{t("agentDetail.keepEditing", { defaultValue: "Keep editing" })}</AlertDialogCancel>
             <AlertDialogAction
               className={`bg-destructive ${uiStyle("text-white", "text-destructive-foreground")} hover:bg-destructive/90`}
               onClick={() => {
@@ -1200,7 +1201,7 @@ export function AgentDetail() {
       {builtInState && (
         <InlineBanner
           tone="info"
-          title="Built-in agent"
+          title={t("agentDetail.builtIn", { defaultValue: "Built-in agent" })}
           actions={
             <Button
               variant="outline"
@@ -1249,7 +1250,7 @@ export function AgentDetail() {
       {isNeedsSetup && (
         <InlineBanner
           tone="info"
-          title="Finish agent setup"
+          title={t("agentDetail.finishSetup", { defaultValue: "Finish agent setup" })}
           actions={
             activeView === "runtime" ? (
               <Button
@@ -1273,7 +1274,7 @@ export function AgentDetail() {
       )}
       {isPendingApproval && (
         <div className={`flex flex-wrap items-center gap-3 rounded-md border ${uiStyle("border-amber-300/60 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-400/40 dark:bg-amber-950/30 dark:text-amber-200", "border-warning/30 bg-warning-surface px-3 py-2 text-sm text-warning")}`}>
-          <span>This agent is awaiting approval. It can run once approved.</span>
+          <span>{t("agentDetail.awaitingApproval", { defaultValue: "This agent is awaiting approval. It can run once approved." })}</span>
           <Button
             variant="outline"
             size="sm"
@@ -1281,7 +1282,7 @@ export function AgentDetail() {
             disabled={agentAction.isPending}
           >
             <CheckCircle2 className="h-3.5 w-3.5 sm:mr-1" />
-            <span>Approve agent</span>
+            <span>{t("agentDetail.approveAgent", { defaultValue: "Approve agent" })}</span>
           </Button>
         </div>
       )}
@@ -1411,7 +1412,7 @@ export function AgentDetail() {
       )}
 
       {activeView === "advanced" && (
-        <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">Loading configuration…</p>}>
+        <Suspense fallback={<p role="status" className="text-sm text-muted-foreground">{t("agentDetail.loadingConfig", { defaultValue: "Loading configuration…" })}</p>}>
           <AgentAdvancedTab key={agent.id} agent={agent} onDirtyChange={setConfigDirty} onSavingChange={setConfigSaving}
             onSaved={updated => {
               const nextRef = agentRouteRef(updated);
@@ -1682,32 +1683,32 @@ export function AgentOverview({
         <AgentMetricTile
           icon={ActivityIcon}
           value={activitySummary.isLoading ? "–" : formatWindowCount(activityThisWeek)}
-          label="Activity"
+          label={t("agentDetail.activity", { defaultValue: "Activity" })}
           description="Events this week"
           to={agentDetailHref(agentRef, "activity")}
         />
         <AgentMetricTile
           icon={PlayCircle}
           value={formatWindowCount(runsThisWeek)}
-          label="Runs"
+          label={t("agentDetail.runs", { defaultValue: "Runs" })}
           description={`${formatWindowCount(recentFailures)} failed in the last 2 days`}
           to={agentDetailHref(agentRef, "runs")}
         />
         <AgentMetricTile
           icon={ReceiptText}
           value={formatCents(spent)}
-          label="Costs"
+          label={t("costs.title", { defaultValue: "Costs" })}
           description="Month to date"
           to={agentDetailHref(agentRef, "costs")}
         />
         <AgentMetricTile
           icon={Gauge}
           value={budgetPercent === null ? "–" : `${budgetPercent}%`}
-          label="Budget used"
+          label={t("agentDetail.budgetUsed", { defaultValue: "Budget used" })}
           description={budgetPercent === null ? "No monthly budget set" : `of ${formatCents(budget)} this month`}
           to={agentDetailHref(agentRef, "budgets")}
         />
-        <AgentPanel title="Profile" className="min-h-(--agent-detail-tile-min-h) sm:col-span-2" aria-label="Profile"
+        <AgentPanel title={t("agentDetail.profile", { defaultValue: "Profile" })} className="min-h-(--agent-detail-tile-min-h) sm:col-span-2" aria-label={t("agentDetail.profile", { defaultValue: "Profile" })}
           meta={<span className={creatorFailed ? "text-destructive" : undefined}>
             {creatorFailed ? "Could not load creator" : creatorLabel ? `Created by ${creatorLabel} · ${formatDate(agent.createdAt)}` : `Created ${formatDate(agent.createdAt)}`}
           </span>}>
@@ -1726,33 +1727,33 @@ export function AgentOverview({
           </div>
         </AgentPanel>
         <AgentPanel
-          title="Skills"
-          meta={<span>{skillNames.length} enabled</span>}
+          title={t("nav.skills", { defaultValue: "Skills" })}
+          meta={<span>{t("agentDetail.enabledCount", { count: skillNames.length, defaultValue: `${skillNames.length} enabled` })}</span>}
           className="min-h-(--agent-detail-tile-min-h) sm:col-span-2"
-          aria-label="Skills"
+          aria-label={t("nav.skills", { defaultValue: "Skills" })}
         >
           <div className="flex flex-wrap gap-1.5 px-(--agent-detail-module-inset) pt-1 pb-(--agent-detail-module-inset)">
             {skillNames.map((name) => <AgentChip key={name} className="h-7 px-2">{name}</AgentChip>)}
             <Link to={agentDetailHref(agentRef, "skills")} className="inline-flex h-7 items-center gap-1.5 rounded-md border border-dashed border-border px-2 py-1 text-sm text-muted-foreground no-underline transition-colors hover:bg-accent hover:text-foreground">
-              Explore skills <ArrowUpRight className="size-3.5" aria-hidden />
+              {t("agentDetail.exploreSkills", { defaultValue: "Explore skills" })} <ArrowUpRight className="size-3.5" aria-hidden />
             </Link>
           </div>
         </AgentPanel>
       </div>
 
-      <section className="flex flex-col gap-3" aria-label="Recent tasks">
+      <section className="flex flex-col gap-3" aria-label={t("agentDetail.recentTasks", { defaultValue: "Recent tasks" })}>
         <AgentSectionHeading
-          title="Recent tasks"
+          title={t("agentDetail.recentTasks", { defaultValue: "Recent tasks" })}
           action={
             <Link to={`/issues?participantAgentId=${agent.id}`} className="text-xs text-muted-foreground no-underline transition-colors hover:text-foreground">
-              See all tasks
+              {t("agentDetail.seeAllTasks", { defaultValue: "See all tasks" })}
             </Link>
           }
         />
         {assignedIssues.length === 0 ? (
           <div className="flex flex-col gap-3">
-            <p className="text-sm text-muted-foreground">Start with a suggested task</p>
-            <ul className="overflow-hidden rounded-lg border border-border bg-(--agent-detail-tile) divide-y divide-dashed divide-border" aria-label="Suggested tasks">
+            <p className="text-sm text-muted-foreground">{t("agentDetail.suggestedTask", { defaultValue: "Start with a suggested task" })}</p>
+            <ul className="overflow-hidden rounded-lg border border-border bg-(--agent-detail-tile) divide-y divide-dashed divide-border" aria-label={t("agentDetail.suggestedTasks", { defaultValue: "Suggested tasks" })}>
               {taskSuggestions.map((title) => (
                 <li key={title}>
                   <button
@@ -1809,11 +1810,11 @@ export function AgentRevisionsTab({
   return (
     <div className="max-w-3xl space-y-3">
       <div className="flex items-baseline justify-between gap-3">
-        <h3 className="text-sm font-medium">Configuration Revisions</h3>
-        <span className="text-xs text-muted-foreground">{configRevisions?.length ?? 0} total</span>
+        <h3 className="text-sm font-medium">{t("agentDetail.configRevisions", { defaultValue: "Configuration Revisions" })}</h3>
+        <span className="text-xs text-muted-foreground">{t("agentDetail.totalCount", { count: configRevisions?.length ?? 0, defaultValue: `${configRevisions?.length ?? 0} total` })}</span>
       </div>
       {(configRevisions ?? []).length === 0 ? (
-        <p className="text-sm text-muted-foreground">No configuration revisions yet.</p>
+        <p className="text-sm text-muted-foreground">{t("agentDetail.noConfigRevisions", { defaultValue: "No configuration revisions yet." })}</p>
       ) : (
         <div className="space-y-2">
           {(configRevisions ?? []).map((revision) => (
@@ -2031,11 +2032,11 @@ export function ConfigurationTab({
         />
       ) : null}
 
-      {content === "permissions" ? <AgentPanel title="Capabilities" aria-label="Capabilities">
+      {content === "permissions" ? <AgentPanel title={t("agentDetail.capabilities", { defaultValue: "Capabilities" })} aria-label={t("agentDetail.capabilities", { defaultValue: "Capabilities" })}>
         <div className="flex flex-col pb-3">
           <div className="flex min-h-11 items-center justify-between gap-4 px-(--agent-detail-module-inset) py-2 text-sm">
             <div className="space-y-1">
-              <div>Can create new agents</div>
+              <div>{t("agentDetail.canCreateAgents", { defaultValue: "Can create new agents" })}</div>
               <p className="text-xs text-muted-foreground">
                 Lets this agent create or hire agents. This also grants task assignment authority.
               </p>
@@ -2055,13 +2056,13 @@ export function ConfigurationTab({
           </div>
           <div className="flex min-h-11 items-center justify-between gap-4 px-(--agent-detail-module-inset) py-2 text-sm">
             <div className="space-y-1">
-              <div>Can create/import skills</div>
+              <div>{t("agentDetail.canCreateSkills", { defaultValue: "Can create/import skills" })}</div>
               <p className="text-xs text-muted-foreground">
                 Lets this agent install, import, create, and scan organization skills without creating agents.
               </p>
             </div>
             <ToggleSwitch
-              aria-label={uiRefresh ? "Can create/import skills" : undefined}
+              aria-label={uiRefresh ? t("agentDetail.canCreateSkills", { defaultValue: "Can create/import skills" }) : undefined}
               checked={canCreateSkills}
               onCheckedChange={() =>
                 updatePermissions.mutate({
@@ -2075,7 +2076,7 @@ export function ConfigurationTab({
           </div>
           <div className="flex min-h-11 items-center justify-between gap-4 px-(--agent-detail-module-inset) py-2 text-sm">
             <div className="space-y-1">
-              <div>Can assign tasks</div>
+              <div>{t("agentDetail.canAssignTasks", { defaultValue: "Can assign tasks" })}</div>
               <p className="text-xs text-muted-foreground">
                 {taskAssignHint}
               </p>
@@ -2893,14 +2894,14 @@ export function PromptsTab({
           isMobile && !showFilePanel && "hidden",
         )}>
           <div className="flex items-center justify-between">
-            <h4 className="text-sm font-semibold text-foreground">Files</h4>
+            <h4 className="text-sm font-semibold text-foreground">{t("agentDetail.files", { defaultValue: "Files" })}</h4>
             <div className="flex items-center gap-1">
               {(
                 <Button
                   type="button"
                   size="icon-xs"
                   variant="ghost"
-                  aria-label="Add agent file"
+                  aria-label={t("agentDetail.addFile", { defaultValue: "Add agent file" })}
                   disabled={isSaving}
                   onClick={() => {
                     if (isDirty && !window.confirm(DISCARD_AGENT_CONFIG_CHANGES_MESSAGE)) return;
@@ -3017,7 +3018,7 @@ export function PromptsTab({
                 <div className="agent-identity-file-heading flex min-w-0 items-center gap-2">
                   {editingFileName ? (
                     <div className="agent-identity-preview-title flex min-w-0 items-baseline font-mono text-(length:--agent-identity-preview-title-size)">
-                      <input ref={fileNameInputRef} aria-label="Markdown file name" autoFocus
+                      <input ref={fileNameInputRef} aria-label={t("agentDetail.fileName", { defaultValue: "Markdown file name" })} autoFocus
                         value={fileNameDraft === null && pendingFiles.includes(selectedOrEntryFile) ? "" : namingPrefix}
                         placeholder={selectedOrEntryFile.replace(/\.md$/i, "")}
                         aria-invalid={fileNameInvalid || undefined}
@@ -3080,7 +3081,7 @@ export function PromptsTab({
                   className={cn("size-8", instructionMode === "source" && "bg-(--agent-detail-tile-chip) text-foreground")}
                   aria-pressed={instructionMode === "source"}
                   aria-label={`Edit source for ${selectedOrEntryFile}`}
-                  title="Edit Markdown source"
+                  title={t("agentDetail.editMarkdown", { defaultValue: "Edit Markdown source" })}
                   onClick={() => changeInstructionMode(instructionMode === "source" ? "raw" : "source")}
                 >
                   <CodeXml className="size-4" />
@@ -3088,7 +3089,7 @@ export function PromptsTab({
               )}
               {!fileLoading && canEditSelectedFile && (
                 <Button type="button" variant="ghost" size="icon-xs" className="size-8"
-                  aria-label="Copy instructions file as markdown" title="Copy as markdown"
+                  aria-label={t("agentDetail.copyAsMarkdown", { defaultValue: "Copy instructions file as markdown" })} title={t("agentDetail.copyAsMarkdown", { defaultValue: "Copy as markdown" })}
                   onClick={async () => {
                     clearTimeout(copyTimer.current);
                     setCopyVisible(true);
@@ -3102,11 +3103,11 @@ export function PromptsTab({
               {selectedOrEntryFile === currentEntryFile && (
                 <Tooltip>
                   <TooltipTrigger asChild>
-                    <span tabIndex={0} aria-label="This file is required" className="inline-flex">
+                    <span tabIndex={0} aria-label={t("agentDetail.fileRequired", { defaultValue: "This file is required" })} className="inline-flex">
                       <Button type="button" variant="ghost" size="icon-xs" className="size-8" aria-label={`Delete ${selectedOrEntryFile}`} disabled><Trash2 className="size-4" /></Button>
                     </span>
                   </TooltipTrigger>
-                  <TooltipContent>This file is required</TooltipContent>
+                  <TooltipContent>{t("agentDetail.fileRequired", { defaultValue: "This file is required" })}</TooltipContent>
                 </Tooltip>
               )}
               {selectedFileExists && !selectedFileSummary?.deprecated && selectedOrEntryFile !== currentEntryFile && (
@@ -3116,7 +3117,7 @@ export function PromptsTab({
                   variant="ghost"
                   className="size-8"
                   aria-label={`Delete ${selectedOrEntryFile}`}
-                  title="Delete file"
+                  title={t("agentDetail.deleteFile", { defaultValue: "Delete file" })}
                   onClick={() => {
                     if (confirm(`Delete ${selectedOrEntryFile}?`)) {
                       deleteFile.mutate(selectedOrEntryFile, {
@@ -3139,8 +3140,8 @@ export function PromptsTab({
           <div className="space-y-3 px-(--agent-identity-panel-gap) pt-4 empty:hidden">
           {currentMode === "managed" && preservedCandidates.length > 0 && (
             <div className="space-y-3">
-              <p className="text-sm font-medium">Preserved instruction edits</p>
-              <p className="text-sm text-muted-foreground">Older instruction-only sessions have edits to review.</p>
+              <p className="text-sm font-medium">{t("agentDetail.preservedEdits", { defaultValue: "Preserved instruction edits" })}</p>
+              <p className="text-sm text-muted-foreground">{t("agentDetail.preservedEditsDesc", { defaultValue: "Older instruction-only sessions have edits to review." })}</p>
               {preservedCandidates.map((candidate) => (
                 <div key={candidate.runId} className="flex flex-wrap items-center gap-3">
                   <span className="font-mono text-xs text-muted-foreground">{candidate.runId.slice(0, 8)}</span>
@@ -3154,9 +3155,9 @@ export function PromptsTab({
                       } else {
                         loadCandidate.mutate(candidate);
                       }
-                    }}>Review preserved edits</Button>
+                    }}>{t("agentDetail.reviewPreserved", { defaultValue: "Review preserved edits" })}</Button>
                   {candidate.errorMessage && <p className="text-sm text-muted-foreground">{candidate.errorMessage}</p>}
-                  {candidate.entryFile !== currentEntryFile && <p className="text-sm text-muted-foreground">The instruction entry changed. These edits remain preserved for the original file.</p>}
+                  {candidate.entryFile !== currentEntryFile && <p className="text-sm text-muted-foreground">{t("agentDetail.preservedEditsNote", { defaultValue: "The instruction entry changed. These edits remain preserved for the original file." })}</p>}
                   {candidate.entryFile !== currentEntryFile && candidate.content !== null && readOnlyCandidateRunId === candidate.runId && (
                     <div role="region" aria-label={`Preserved edits for ${candidate.entryFile}`} className="w-full space-y-3">
                       <p className="text-sm text-muted-foreground">Read only: {candidate.entryFile}. To keep any of these edits in {currentEntryFile}, copy them and edit the current entry explicitly.</p>
@@ -3172,12 +3173,12 @@ export function PromptsTab({
             </div>
           )}
           {candidateRunId && <div role="status" className="space-y-3">
-            <p className="text-sm text-muted-foreground">Reviewing preserved edits. Save to apply your resolved draft and close this preserved edit.</p>
-            <details><summary className="cursor-pointer text-sm text-muted-foreground">Compare current instructions</summary>
+            <p className="text-sm text-muted-foreground">{t("agentDetail.reviewingPreserved", { defaultValue: "Reviewing preserved edits. Save to apply your resolved draft and close this preserved edit." })}</p>
+            <details><summary className="cursor-pointer text-sm text-muted-foreground">{t("agentDetail.compareInstructions", { defaultValue: "Compare current instructions" })}</summary>
               <pre className={cn("whitespace-pre-wrap break-words rounded-md border border-border p-3 font-mono text-sm", ANALYTICS_MASK_CLASS)}>{currentContent}</pre>
             </details>
-            {draftBaseRevisionRef.current !== (selectedFileDetail?.revision?.id ?? null) && <p className="text-sm text-destructive">The current instructions changed after this draft was loaded. Refresh the current revision, compare the instructions, and save your resolved draft again.</p>}
-            {(resolveCandidate.error || draftBaseRevisionRef.current !== (selectedFileDetail?.revision?.id ?? null)) && <Button type="button" variant="outline" size="sm" disabled={isSaving} onClick={() => refreshCandidateBase.mutate()}>Refresh current revision</Button>}
+            {draftBaseRevisionRef.current !== (selectedFileDetail?.revision?.id ?? null) && <p className="text-sm text-destructive">{t("agentDetail.refreshInstructions", { defaultValue: "The current instructions changed after this draft was loaded. Refresh the current revision, compare the instructions, and save your resolved draft again." })}</p>}
+            {(resolveCandidate.error || draftBaseRevisionRef.current !== (selectedFileDetail?.revision?.id ?? null)) && <Button type="button" variant="outline" size="sm" disabled={isSaving} onClick={() => refreshCandidateBase.mutate()}>{t("agentDetail.refreshRevision", { defaultValue: "Refresh current revision" })}</Button>}
           </div>}
           {(candidates.error || loadCandidate.error || resolveCandidate.error || refreshCandidateBase.error) && <p role="alert" className="text-sm text-destructive">{(candidates.error ?? loadCandidate.error ?? resolveCandidate.error ?? refreshCandidateBase.error)?.message} Your preserved edits remain available.</p>}
           {(fileNameError || (editingFileName && fileNameInvalid)) && <p role="alert" className="text-sm text-destructive">{fileNameError ?? (nameConflict ? "A file with this name already exists." : "Use letters, numbers, hyphens or underscores.")}</p>}
@@ -3211,7 +3212,7 @@ export function PromptsTab({
             </div>
           )}
           {!deletedFileConflict && (saveFile.error || (selectedFileExists ? fileError : null) || updateBundle.error) && <p role="alert" className="text-sm text-destructive">{(saveFile.error ?? (selectedFileExists ? fileError : null) ?? updateBundle.error)?.message} Your unsaved edits are retained.</p>}
-          {selectedFileDetail?.receipt?.materialization === "pending" && <p role="status" className="text-sm text-muted-foreground">Revision saved. The instruction file still needs to be rebuilt from the saved revision.</p>}
+          {selectedFileDetail?.receipt?.materialization === "pending" && <p role="status" className="text-sm text-muted-foreground">{t("agentDetail.revisionSaved", { defaultValue: "Revision saved. The instruction file still needs to be rebuilt from the saved revision." })}</p>}
           {selectedFileDetail?.revision && currentMode === "managed" && bundle?.persistence !== "agent_files" && <InstructionHistory
             key={selectedOrEntryFile} agentId={agent.id} companyId={companyId} path={selectedOrEntryFile}
             currentRevisionId={selectedFileDetail.revision.id} disabled={isDirty || isSaving}
@@ -3390,7 +3391,7 @@ function RunListItem({
       )}
       {(metrics.usageUnavailable || (metrics.totalTokens ?? 0) > 0 || (metrics.cost ?? 0) > 0) && (
         <div className="flex items-center gap-2 pl-5.5 text-(length:--text-micro) text-muted-foreground tabular-nums">
-          {metrics.usageUnavailable && <span>Usage and cost unavailable</span>}
+          {metrics.usageUnavailable && <span>{t("agentDetail.usageUnavailable", { defaultValue: "Usage and cost unavailable" })}</span>}
           {metrics.totalTokens !== null && metrics.totalTokens > 0 && <span>{formatTokens(metrics.totalTokens)} tok</span>}
           {metrics.cost !== null && metrics.cost > 0 && <span>${metrics.cost.toFixed(3)}</span>}
         </div>
@@ -3447,13 +3448,13 @@ export function RunsTab({
   const selectedRun = selection.run;
   const selectedRecoveredByRunId = selectedRun ? (recoveryIndex.recoveredByRunId.get(selectedRun.id) ?? null) : null;
   if (selectedRunId && !selectedRun) {
-    if (selection.loading) return <p className="text-sm text-muted-foreground">Loading run…</p>;
+    if (selection.loading) return <p className="text-sm text-muted-foreground">{t("agentDetail.loadingRun", { defaultValue: "Loading run…" })}</p>;
     return <div role="alert">
-      <p className="text-sm text-destructive">{selection.error instanceof Error ? selection.error.message : "This run is unavailable for this agent."}</p>
-      {selection.error && <Button variant="outline" onClick={() => { void selection.retry(); }}>Try again</Button>}
+      <p className="text-sm text-destructive">{selection.error instanceof Error ? selection.error.message : t("agentDetail.runUnavailable", { defaultValue: "This run is unavailable for this agent." })}</p>
+      {selection.error && <Button variant="outline" onClick={() => { void selection.retry(); }}>{t("companyMenu.tryAgain", { defaultValue: "Try again" })}</Button>}
     </div>;
   }
-  if (runs.length === 0 && !selectedRun) return <p className="text-sm text-muted-foreground">No runs yet.</p>;
+  if (runs.length === 0 && !selectedRun) return <p className="text-sm text-muted-foreground">{t("agentDetail.noRuns", { defaultValue: "No runs yet." })}</p>;
 
   const renderRunRows = (highlightSelection: boolean) =>
     topLevelRuns.map((run) => {
@@ -3540,8 +3541,8 @@ export function AgentFileRunNotice({ resultJson }: { resultJson: HeartbeatRun["r
   // I/O failure must stay visible even when storage was full at run start.
   const showSyncFailure = syncFailure && (!storageWarning || save?.errorCode !== "AGENT_FILES_LIMIT_EXCEEDED");
   return <>
-    {storageWarning && <InlineBanner tone="warning" title="Agent storage warning" compact>{storageWarning}</InlineBanner>}
-    {showSyncFailure && <InlineBanner tone="warning" title="Agent file sync failed for this run" compact>{error}</InlineBanner>}
+    {storageWarning && <InlineBanner tone="warning" title={t("agentDetail.storageWarning", { defaultValue: "Agent storage warning" })} compact>{storageWarning}</InlineBanner>}
+    {showSyncFailure && <InlineBanner tone="warning" title={t("agentDetail.fileSyncFailed", { defaultValue: "Agent file sync failed for this run" })} compact>{error}</InlineBanner>}
   </>;
 }
 
@@ -3940,7 +3941,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
             )}
             {Boolean(run.identityHistory?.length) && (
               <details className="text-xs text-muted-foreground" data-testid="run-identity-history">
-                <summary className="cursor-pointer">GitHub identity history</summary>
+                <summary className="cursor-pointer">{t("agentDetail.githubHistory", { defaultValue: "GitHub identity history" })}</summary>
                 <ol className={cn("mt-2 space-y-2", ANALYTICS_MASK_CLASS)}>
                   {run.identityHistory!.map((identity) => {
                     const person = userDirectory?.users.find((entry) => entry.principalId === identity.responsibleUserId);
@@ -3954,7 +3955,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
                             {identity.github.source ? `${identity.github.source} · ` : ""}
                             {identity.github.status}{identity.github.reason ? `: ${identity.github.reason}` : ""}
                           </span>
-                        ) : <span className="block">No GitHub operation recorded</span>}
+                        ) : <span className="block">{t("agentDetail.noGithubOp", { defaultValue: "No GitHub operation recorded" })}</span>}
                       </li>
                     );
                   })}
@@ -4089,7 +4090,7 @@ export function RunDetail({ run: initialRun, agentRouteId, adapterType, adapterC
                 )}
                 {sessionChanged && run.sessionIdAfter && (
                   <div className="flex items-center gap-2">
-                    <span className="text-muted-foreground w-12">After</span>
+                    <span className="text-muted-foreground w-12">{t("agentDetail.after", { defaultValue: "After" })}</span>
                     <CopyText text={run.sessionIdAfter} className="font-mono" />
                   </div>
                 )}
