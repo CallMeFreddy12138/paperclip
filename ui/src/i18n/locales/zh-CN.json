@@ -1286,5 +1286,25 @@
     "copyAccountLinkingUrl": "复制账户关联 URL",
     "githubUsername": "GitHub 用户名",
     "sponsor": "赞助方"
+  },
+  "issuesList": {
+    "subtasksProgress": "子任务完成进度",
+    "noActiveSubtasks": "无活跃子任务",
+    "allSubtasksDone": "所有子任务已完成",
+    "noActionableSubtasks": "无可执行的子任务",
+    "viewMode": "视图模式",
+    "listView": "列表视图",
+    "boardView": "看板视图",
+    "cardsPerColumn": "每列卡片数",
+    "resetBoardDensity": "重置看板密度",
+    "chooseColumns": "选择保持可见的任务列",
+    "sort": "排序",
+    "group": "分组",
+    "retryExternalStatuses": "重试外部状态",
+    "retryHierarchy": "重试层级",
+    "noTasksMatch": "没有符合当前过滤器或搜索的任务。",
+    "paused": "已暂停",
+    "needsNextStep": "此任务需要下一步",
+    "searchResponsible": "搜索负责人..."
   }
 }

@@ -1286,5 +1286,25 @@
     "copyAccountLinkingUrl": "Copy account linking URL",
     "githubUsername": "GitHub username",
     "sponsor": "Sponsor"
+  },
+  "issuesList": {
+    "subtasksProgress": "Sub-tasks completion progress",
+    "noActiveSubtasks": "No active sub-tasks",
+    "allSubtasksDone": "All sub-tasks done",
+    "noActionableSubtasks": "No actionable sub-tasks",
+    "viewMode": "View mode",
+    "listView": "List view",
+    "boardView": "Board view",
+    "cardsPerColumn": "Cards per column",
+    "resetBoardDensity": "Reset board density",
+    "chooseColumns": "Choose which task columns stay visible",
+    "sort": "Sort",
+    "group": "Group",
+    "retryExternalStatuses": "Retry external statuses",
+    "retryHierarchy": "Retry hierarchy",
+    "noTasksMatch": "No tasks match the current filters or search.",
+    "paused": "Paused",
+    "needsNextStep": "This task needs a next step",
+    "searchResponsible": "Search responsible..."
   }
 }
