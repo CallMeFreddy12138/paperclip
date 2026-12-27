@@ -38,7 +38,8 @@
     "section": {
       "work": "工作",
       "org": "组织",
-      "organization": "组织"
+      "organization": "组织",
+      "company": "公司"
     }
   },
   "companyMenu": {

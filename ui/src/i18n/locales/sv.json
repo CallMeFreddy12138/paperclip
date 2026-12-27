@@ -38,7 +38,8 @@
     "section": {
       "work": "Work",
       "org": "Org",
-      "organization": "Organization"
+      "organization": "Organization",
+      "company": "Company"
     }
   },
   "companyMenu": {
