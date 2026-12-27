@@ -82,6 +82,7 @@ import {
 } from "../components/agent-config-primitives";
 import { ANALYTICS_NO_CAPTURE_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 type EnvironmentFormState = {
   name: string;
@@ -773,7 +774,7 @@ function EnvironmentCustomImageBrowserTerminal({
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/60 px-3 py-2">
         <div className="flex min-w-0 items-center gap-2 text-xs">
           <Terminal className="h-3.5 w-3.5 text-muted-foreground" />
-          <span className="font-medium">Browser terminal</span>
+          <span className="font-medium">{t("companyEnv.browserTerminal", { defaultValue: "Browser terminal" })}</span>
           <span className="text-muted-foreground">{customImageTerminalStatusCopy(connectionState)}</span>
         </div>
         <div className="flex items-center gap-2">
@@ -798,7 +799,7 @@ function EnvironmentCustomImageBrowserTerminal({
         <div
           ref={terminalElementRef}
           data-testid={`custom-image-terminal-screen-${sessionId}`}
-          aria-label="Custom image browser terminal"
+          aria-label={t("companyEnv.customImageBrowserTerminal", { defaultValue: "Custom image browser terminal" })}
           role="application"
           tabIndex={0}
           onFocus={() => xtermRef.current?.focus()}
@@ -1237,7 +1238,7 @@ function EnvironmentImageTemplatePanel({
       <div className="mt-3 border-t border-border/60 pt-3" data-testid={`custom-image-template-state-${environment.id}`}>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div className="min-w-0 space-y-1">
-            <div className="text-xs font-medium">Active template</div>
+            <div className="text-xs font-medium">{t("companyEnv.activeTemplate", { defaultValue: "Active template" })}</div>
             <div className="text-xs text-muted-foreground">
               {providerDisplayName} · {activeTemplate.templateKind}
               {" · "}
@@ -1311,7 +1312,7 @@ function EnvironmentImageTemplatePanel({
     <div className="mt-3 border-t border-border/60 pt-3" data-testid={`custom-image-template-state-${environment.id}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="space-y-1">
-          <div className="text-xs font-medium">Not configured</div>
+          <div className="text-xs font-medium">{t("companyEnv.notConfigured", { defaultValue: "Not configured" })}</div>
           <div className="text-xs text-muted-foreground">
             {latestSession
               ? sessionStatusCopy(latestSession.status)
@@ -2006,7 +2007,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
   })();
 
   if (!selectedCompanyId) {
-    return <div className="text-sm text-muted-foreground">Select an organization context to manage environment secrets and bindings.</div>;
+    return <div className="text-sm text-muted-foreground">{t("companyEnv.selectOrg", { defaultValue: "Select an organization context to manage environment secrets and bindings." })}</div>;
   }
 
   return (
@@ -2015,10 +2016,10 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <label className="flex flex-wrap items-center gap-3 text-sm font-medium">
-            <span>Default</span>
+            <span>{t("secrets.default", { defaultValue: "Default" })}</span>
             <span>
               <select
-                aria-label="Default environment"
+                aria-label={t("companyEnv.defaultEnvironment", { defaultValue: "Default environment" })}
                 className={`min-w-(--sz-12rem) max-w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm font-normal outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm font-normal")}`}
                 value={instanceDefaultEnvironmentId}
                 onChange={(event) =>
@@ -2035,7 +2036,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                     </option>
                   ) : null
                 ) : (
-                  <option value="">Local</option>
+                  <option value="">{t("companyEnv.local", { defaultValue: "Local" })}</option>
                 )}
                 {nonLocalEnvironments.map((environment) => (
                   <option key={environment.id} value={environment.id}>
@@ -2046,14 +2047,14 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
             </span>
           </label>
           <Button size="icon-sm" variant="ghost" asChild>
-            <Link to={`${ENVIRONMENTS_PATH}/new`} aria-label="Add environment" title="Add environment">
+            <Link to={`${ENVIRONMENTS_PATH}/new`} aria-label={t("companyEnv.addEnvironment", { defaultValue: "Add environment" })} title={t("companyEnv.addEnvironment", { defaultValue: "Add environment" })}>
               <Plus className="h-4 w-4" />
             </Link>
           </Button>
         </div>
 
         {environmentsQuery.isLoading || environmentsView.kind === "reconnecting" ? (
-          <QueryPlaceholder label="Loading environments" />
+          <QueryPlaceholder label={t("companyEnv.loadingEnvironments", { defaultValue: "Loading environments" })} />
         ) : environmentsView.kind === "error" ? (
           <QueryErrorState
             error={environmentsQuery.error}
@@ -2121,7 +2122,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                       </Button>
                     ) : null}
                     <Button size="sm" variant="ghost" asChild>
-                      <Link to={environmentEditPath(environment.id)}>Edit</Link>
+                      <Link to={environmentEditPath(environment.id)}>{t("companyMenu.edit", { defaultValue: "Edit" })}</Link>
                     </Button>
                   </div>
                 </div>
@@ -2164,10 +2165,10 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
 
       {isEnvironmentFormPage && mode === "edit" && environments !== undefined && !editingEnvironment ? (
         <div className="space-y-3 text-sm">
-          <div className="font-medium">Environment not found</div>
-          <div className="text-muted-foreground">The environment may have been removed or is not available in this organization.</div>
+          <div className="font-medium">{t("companyEnv.notFound", { defaultValue: "Environment not found" })}</div>
+          <div className="text-muted-foreground">{t("companyEnv.notFoundDesc", { defaultValue: "The environment may have been removed or is not available in this organization." })}</div>
           <Button size="sm" variant="outline" asChild>
-            <Link to={ENVIRONMENTS_PATH}>Back to environments</Link>
+            <Link to={ENVIRONMENTS_PATH}>{t("companyEnv.backToEnvironments", { defaultValue: "Back to environments" })}</Link>
           </Button>
         </div>
       ) : null}
@@ -2201,7 +2202,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
           </div>
           <div className="py-4">
             <Field
-              label="Environment variables"
+              label={t("agentConfig.environmentVariables", { defaultValue: "Environment variables" })}
               hint="Injected into runs that resolve through this environment. Use plain values or organization secrets."
             >
               <EnvironmentVariablesEditor
@@ -2262,7 +2263,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                   variant="ghost"
                   className="text-muted-foreground hover:text-destructive"
                   aria-label={`Delete ${editingEnvironment.name}`}
-                  title="Delete environment"
+                  title={t("companyEnv.deleteEnvironment", { defaultValue: "Delete environment" })}
                   data-testid="environment-delete-button"
                   onClick={() => {
                     setReassignEnvironmentTargetId("");
@@ -2278,7 +2279,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
 
           <div className="py-4">
             <div className="space-y-4">
-              <Field label="Name" hint="Operator-facing name for this execution target.">
+              <Field label={t("companyEnv.name", { defaultValue: "Name" })} hint={t("companyEnv.nameHint", { defaultValue: "Operator-facing name for this execution target." })}>
                 <input
                   className={`w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm")}`}
                   type="text"
@@ -2286,7 +2287,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                   onChange={(e) => setEnvironmentForm((current) => ({ ...current, name: e.target.value }))}
                 />
               </Field>
-              <Field label="Description" hint="Optional note about what this machine is for.">
+              <Field label={t("companyEnv.description", { defaultValue: "Description" })} hint={t("companyEnv.descriptionHint", { defaultValue: "Optional note about what this machine is for." })}>
                 <input
                   className={`w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm")}`}
                   type="text"
@@ -2294,7 +2295,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                   onChange={(e) => setEnvironmentForm((current) => ({ ...current, description: e.target.value }))}
                 />
               </Field>
-              <Field label="Driver" hint="Choose where agent tasks run. SSH connects to a machine you own.">
+              <Field label={t("companyEnv.driver", { defaultValue: "Driver" })} hint={t("companyEnv.driverHint", { defaultValue: "Choose where agent tasks run. SSH connects to a machine you own." })}>
                 <select
                   className={`w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm")}`}
                   value={environmentForm.driver}
@@ -2319,11 +2320,11 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                     }))}
                 >
                   {sandboxCreationEnabled || environmentForm.driver === "sandbox" ? (
-                    <option value="sandbox">Sandbox</option>
+                    <option value="sandbox">{t("companyEnv.sandbox", { defaultValue: "Sandbox" })}</option>
                   ) : null}
                   <option value="ssh">SSH</option>
                   {environmentForm.driver === "local" ? (
-                    <option value="local">Local</option>
+                    <option value="local">{t("companyEnv.local", { defaultValue: "Local" })}</option>
                   ) : null}
                 </select>
               </Field>
@@ -2331,17 +2332,17 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
               {environmentForm.driver === "ssh" ? (
                 <div className="grid gap-3 md:grid-cols-2">
                   <div className="md:col-span-2">
-                    {environmentForm.sshNetwork === "tailscale" || hasConnectedTailnet ? <Field label="Network" hint="Choose how Paperclip reaches this SSH server.">
-                      <select aria-label="SSH network" className={`w-full rounded-md border ${uiStyle("border-border", "field-outline")} bg-transparent px-2.5 py-1.5 text-sm`} value={environmentForm.sshNetwork}
+                    {environmentForm.sshNetwork === "tailscale" || hasConnectedTailnet ? <Field label={t("companyEnv.network", { defaultValue: "Network" })} hint={t("companyEnv.networkHint", { defaultValue: "Choose how Paperclip reaches this SSH server." })}>
+                      <select aria-label={t("companyEnv.sshNetwork", { defaultValue: "SSH network" })} className={`w-full rounded-md border ${uiStyle("border-border", "field-outline")} bg-transparent px-2.5 py-1.5 text-sm`} value={environmentForm.sshNetwork}
                         onChange={event => setEnvironmentForm(current => ({ ...current, sshNetwork: event.target.value === "tailscale" ? "tailscale" : "direct",
                           tailscaleConnectionId: "", tailscaleDeviceId: "", tailscaleAuthKeySecretId: "", sshHost: "", sshPrivateKey: "", sshPrivateKeySecretId: "", sshKnownHosts: "" }))}>
-                        <option value="direct">Direct connection</option>
+                        <option value="direct">{t("companyEnv.directConnection", { defaultValue: "Direct connection" })}</option>
                         <option value="tailscale">Tailscale</option>
                       </select>
                     </Field> : null}
                     {tailscaleConnections.error ? <p role="alert" className="text-sm text-destructive">{describeError(tailscaleConnections.error, { action: "load Tailscale connections" }).body}</p> : null}
                     {tailscaleConnections.data !== undefined && !hasConnectedTailnet && environmentForm.sshNetwork === "direct" ?
-                      <p className="text-sm text-muted-foreground"><Link className="underline" to="/apps/tailscale">Connect Tailscale Network</Link> to choose machines from your tailnet.</p> : null}
+                      <p className="text-sm text-muted-foreground"><Link className="underline" to="/apps/tailscale">{t("companyEnv.connectTailscale", { defaultValue: "Connect Tailscale Network" })}</Link> to choose machines from your tailnet.</p> : null}
                   </div>
                   {environmentForm.sshNetwork === "tailscale" && selectedCompanyId ? (
                     <div className="md:col-span-2">
@@ -2353,7 +2354,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                         onChange={selection => setEnvironmentForm(current => ({ ...current, tailscaleConnectionId: selection.connectionId, tailscaleDeviceId: selection.deviceId, sshHost: selection.host, sshPrivateKey: "", sshPrivateKeySecretId: "", sshKnownHosts: "" }))} />
                     </div>
                   ) : null}
-                  <Field label="Host" hint={environmentForm.sshNetwork === "tailscale" ? "Tailscale IP address or MagicDNS name of your machine." : "DNS name or IP address for the remote machine."}>
+                  <Field label={t("companyEnv.host", { defaultValue: "Host" })} hint={environmentForm.sshNetwork === "tailscale" ? t("companyEnv.hostHintTailscale", { defaultValue: "Tailscale IP address or MagicDNS name of your machine." }) : t("companyEnv.hostHint", { defaultValue: "DNS name or IP address for the remote machine." })}>
                     <input
                       className={`w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm")}`}
                       type="text"
@@ -2362,7 +2363,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                       onChange={(e) => setEnvironmentForm((current) => ({ ...current, sshHost: e.target.value }))}
                     />
                   </Field>
-                  <Field label="Port" hint="Defaults to 22.">
+                  <Field label={t("companyEnv.port", { defaultValue: "Port" })} hint={t("companyEnv.portHint", { defaultValue: "Defaults to 22." })}>
                     <input
                       className={`w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm")}`}
                       type="number"
@@ -2372,7 +2373,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                       onChange={(e) => setEnvironmentForm((current) => ({ ...current, sshPort: e.target.value }))}
                     />
                   </Field>
-                  <Field label="Username" hint="SSH username.">
+                  <Field label={t("companyEnv.username", { defaultValue: "Username" })} hint={t("companyEnv.usernameHint", { defaultValue: "SSH username." })}>
                     <input
                       className={`w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm")}`}
                       type="text"
@@ -2387,7 +2388,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                     the platform-managed environment owns; an SSH environment the
                     user configured is outside that contract.
                   */}
-                  <Field label="Remote workspace path" hint="Absolute path that Paperclip will verify during SSH connection tests.">
+                  <Field label={t("companyEnv.remoteWorkspacePath", { defaultValue: "Remote workspace path" })} hint={t("companyEnv.remoteWorkspacePathHint", { defaultValue: "Absolute path that Paperclip will verify during SSH connection tests." })}>
                     <input
                       className={`w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm")}`}
                       type="text"
@@ -2397,7 +2398,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                         setEnvironmentForm((current) => ({ ...current, sshRemoteWorkspacePath: e.target.value }))}
                     />
                   </Field>
-                  <Field label="Private key" hint="Optional PEM private key. Leave blank to rely on the server's SSH agent or default keychain.">
+                  <Field label={t("companyEnv.privateKey", { defaultValue: "Private key" })} hint={t("companyEnv.privateKeyHint", { defaultValue: "Optional PEM private key. Leave blank to rely on the server's SSH agent or default keychain." })}>
                     <div className="space-y-2">
                       <select
                         className={`w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm")}`}
@@ -2409,7 +2410,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                             sshPrivateKey: e.target.value ? "" : current.sshPrivateKey,
                           }))}
                       >
-                        <option value="">No saved secret</option>
+                        <option value="">{t("companyEnv.noSavedSecret", { defaultValue: "No saved secret" })}</option>
                         {(secrets ?? []).map((secret) => (
                           <option key={secret.id} value={secret.id}>{secret.name}</option>
                         ))}
@@ -2422,7 +2423,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                       />
                     </div>
                   </Field>
-                  <Field label="Known hosts" hint="Optional known_hosts block used when strict host key checking is enabled.">
+                  <Field label={t("companyEnv.knownHosts", { defaultValue: "Known hosts" })} hint={t("companyEnv.knownHostsHint", { defaultValue: "Optional known_hosts block used when strict host key checking is enabled." })}>
                     <textarea
                       className={`h-32 w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-xs font-mono outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-xs font-mono")}`}
                       value={environmentForm.sshKnownHosts}
@@ -2430,10 +2431,10 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                     />
                   </Field>
                   <details className="md:col-span-2">
-                    <summary className="cursor-pointer text-sm font-medium">Advanced</summary>
+                    <summary className="cursor-pointer text-sm font-medium">{t("companyEnv.advanced", { defaultValue: "Advanced" })}</summary>
                     <div className="pt-3">
                       <ToggleField
-                        label="Use authentication configured on the remote machine"
+                        label={t("companyEnv.useRemoteAuth", { defaultValue: "Use authentication configured on the remote machine" })}
                         hint="Use the remote user's provider login instead of the agent's Paperclip AI account."
                         checked={environmentForm.sshUseHostAuth}
                         onChange={(checked) => setEnvironmentForm((current) => ({ ...current, sshUseHostAuth: checked }))}
@@ -2442,7 +2443,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                   </details>
                   <div className="md:col-span-2">
                     <ToggleField
-                      label="Strict host key checking"
+                      label={t("companyEnv.strictHostKey", { defaultValue: "Strict host key checking" })}
                       hint="Keep this on unless you deliberately want probe-time host key acceptance disabled."
                       checked={environmentForm.sshStrictHostKeyChecking}
                       onChange={(checked) =>
@@ -2454,7 +2455,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
 
               {environmentForm.driver === "sandbox" ? (
                 <div className="space-y-3">
-                  <Field label="Provider" hint="Installed run-capable sandbox provider plugins appear here.">
+                  <Field label={t("companyEnv.provider", { defaultValue: "Provider" })} hint={t("companyEnv.providerHint", { defaultValue: "Installed run-capable sandbox provider plugins appear here." })}>
                     <select
                       className={`w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm")}`}
                       value={environmentForm.sandboxProvider}
@@ -2512,7 +2513,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                           </span>
                         </div>
                         <Field
-                          label="Saved Microsoft Foundry Connection"
+                          label={t("companyEnv.savedFoundryConnection", { defaultValue: "Saved Microsoft Foundry Connection" })}
                           hint="Select a connected Microsoft Foundry project to supply Project Endpoint, Entra credentials, Blob snapshot storage, and BYO AKS settings automatically."
                         >
                           <Select
@@ -2556,7 +2557,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                               });
                             }}
                           >
-                            <SelectTrigger aria-label="Saved Microsoft Foundry Connection" className="w-full">
+                            <SelectTrigger aria-label={t("companyEnv.savedFoundryConnection", { defaultValue: "Saved Microsoft Foundry Connection" })} className="w-full">
                               <SelectValue
                                 placeholder={
                                   foundryConns.length > 0
@@ -2601,7 +2602,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                     </div>
                   )}
                   <ToggleField
-                    label="Stream run logs"
+                    label={t("companyEnv.streamRunLogs", { defaultValue: "Stream run logs" })}
                     hint="Stream the agent CLI's output live while runs execute (recommended). Turn off to deliver output only when the run finishes."
                     checked={environmentForm.sandboxConfig.streamRunLogs !== false}
                     onChange={(checked) =>
@@ -2618,7 +2619,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
               environmentForm.driver === "sandbox" &&
               selectedCompanyId ? (
                 <div className="space-y-2 py-3">
-                  <div className="text-sm font-medium">Custom image</div>
+                  <div className="text-sm font-medium">{t("companyEnv.customImage", { defaultValue: "Custom image" })}</div>
                   <div className="text-xs text-muted-foreground">
                     Start a setup sandbox, SSH in to customize the instance, then capture the
                     running machine as a reusable image for future runs.
@@ -2633,7 +2634,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
               ) : null}
 
               <Field
-                label="Environment variables"
+                label={t("agentConfig.environmentVariables", { defaultValue: "Environment variables" })}
                 hint="Injected into runs that resolve through this environment. Use plain values or organization secrets."
               >
                 <EnvironmentVariablesEditor
@@ -2735,7 +2736,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                 </AlertDialogHeader>
                 {reusableLeaseHolderGroups.length > 0 ? (
                   <div className="space-y-1.5" data-testid="environment-delete-lease-holders">
-                    <div className="text-xs font-medium text-muted-foreground">Sandbox leases held by</div>
+                    <div className="text-xs font-medium text-muted-foreground">{t("companyEnv.sandboxLeasesHeldBy", { defaultValue: "Sandbox leases held by" })}</div>
                     <ul className="space-y-1">
                       {reusableLeaseHolderGroups.map((group) => (
                         <li key={group.workspaceId ?? group.label} className="text-sm">
@@ -2772,7 +2773,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                           Reassign {agentsUsingEnvironment.length === 1 ? "agent" : "agents"} to
                         </span>
                         <select
-                          aria-label="Reassign agents to environment"
+                          aria-label={t("companyEnv.reassignAgents", { defaultValue: "Reassign agents to environment" })}
                           data-testid="environment-delete-reassign-select"
                           className={`w-full rounded-md border ${uiStyle("border-border bg-transparent px-2.5 py-1.5 text-sm font-normal outline-none", "field-outline bg-transparent px-2.5 py-1.5 text-sm font-normal")}`}
                           value={reassignEnvironmentTargetId}
@@ -2804,7 +2805,7 @@ export function CompanyEnvironments({ mode = "list" }: CompanyEnvironmentsProps)
                   </div>
                 ) : null}
                 <AlertDialogFooter>
-                  <AlertDialogCancel disabled={deleteEnvironmentMutation.isPending}>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel disabled={deleteEnvironmentMutation.isPending}>{t("plugins.cancel", { defaultValue: "Cancel" })}</AlertDialogCancel>
                   <AlertDialogAction
                     className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                     data-testid="environment-delete-confirm"
