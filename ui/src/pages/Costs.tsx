@@ -46,6 +46,7 @@ import { costsByAgentModelQueryOptions, costsByAgentQueryOptions } from "../lib/
 import { retainQuotaWindows } from "../lib/quota-refresh";
 import { costReportQueryCompanyId, queryKeys } from "../lib/queryKeys";
 import { billingTypeDisplayName, cn, formatCents, formatTokens, providerDisplayName } from "../lib/utils";
+import { t } from "@/i18n";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -175,34 +176,34 @@ function FinanceSummaryCard({
   return (
     <Card>
       <CardHeader className="px-5 pt-5 pb-2">
-        <CardTitle className="text-base">Finance ledger</CardTitle>
+        <CardTitle className="text-base">{t("costs.financeLedger", { defaultValue: "Finance ledger" })}</CardTitle>
         <CardDescription>
-          Account-level charges that do not map to a single inference request.
+          {t("costs.financeLedgerDesc", { defaultValue: "Account-level charges that do not map to a single inference request." })}
         </CardDescription>
       </CardHeader>
       <CardContent className="grid gap-3 px-5 pb-5 pt-2 sm:grid-cols-2 xl:grid-cols-4">
         <MetricTile
-          label="Debits"
+          label={t("costs.debits", { defaultValue: "Debits" })}
           value={formatCents(debitCents)}
-          subtitle={`${eventCount} total event${eventCount === 1 ? "" : "s"} in range`}
+          subtitle={t("costs.totalEvents", { count: eventCount, defaultValue: `${eventCount} total event${eventCount === 1 ? "" : "s"} in range` })}
           icon={ArrowUpRight}
         />
         <MetricTile
-          label="Credits"
+          label={t("costs.credits", { defaultValue: "Credits" })}
           value={formatCents(creditCents)}
-          subtitle="Refunds, offsets, and credit returns"
+          subtitle={t("costs.refundsOffsets", { defaultValue: "Refunds, offsets, and credit returns" })}
           icon={ArrowDownLeft}
         />
         <MetricTile
-          label="Net"
+          label={t("costs.net", { defaultValue: "Net" })}
           value={formatCents(netCents)}
-          subtitle="Debit minus credit for the selected period"
+          subtitle={t("costs.netDesc", { defaultValue: "Debit minus credit for the selected period" })}
           icon={ReceiptText}
         />
         <MetricTile
-          label="Estimated"
+          label={t("costs.estimated", { defaultValue: "Estimated" })}
           value={formatCents(estimatedDebitCents)}
-          subtitle="Estimated debits that are not yet invoice-authoritative"
+          subtitle={t("costs.estimatedDesc", { defaultValue: "Estimated debits that are not yet invoice-authoritative" })}
           icon={Coins}
         />
       </CardContent>
@@ -735,7 +736,7 @@ export function Costs({
         value: "all",
         label: (
           <span className="flex items-center gap-1.5">
-            <span>All providers</span>
+            <span>{t("costs.allProviders", { defaultValue: "All providers" })}</span>
             {providerKeys.length > 0 ? (
               <>
                 <span className="font-mono text-xs text-muted-foreground">{formatTokens(allTokens)}</span>
@@ -767,7 +768,7 @@ export function Costs({
         value: "all",
         label: (
           <span className="flex items-center gap-1.5">
-            <span>All billers</span>
+            <span>{t("costs.allBillers", { defaultValue: "All billers" })}</span>
             {billerKeys.length > 0 ? (
               <>
                 <span className="font-mono text-xs text-muted-foreground">{formatTokens(allTokens)}</span>
@@ -829,7 +830,7 @@ export function Costs({
       (activeMainTab === "billers" && (providerPlaceholder || billerPlaceholder)));
 
   if (!selectedCompanyId) {
-    return <EmptyState icon={DollarSign} message="Select an organization to view costs." />;
+    return <EmptyState icon={DollarSign} message={t("costs.selectOrg", { defaultValue: "Select an organization to view costs." })} />;
   }
 
   const showOverviewLoading = (costSummaryLoading || costOverviewLoading) && customReady;
@@ -846,7 +847,7 @@ export function Costs({
   return (
     <div className="min-w-0 max-w-full space-y-6">
       {scopedAgentError && (
-        <p role="alert" className="text-sm text-destructive">Could not load agent details. Totals below show recorded organization costs.</p>
+        <p role="alert" className="text-sm text-destructive">{t("costs.agentDetailsError", { defaultValue: "Could not load agent details. Totals below show recorded organization costs." })}</p>
       )}
       {museUsageUnavailable && (
         <p role="status" className="text-sm text-muted-foreground">
@@ -858,13 +859,13 @@ export function Costs({
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div>
               {embedded ? (
-                <h2 className="text-lg font-semibold text-foreground">Costs</h2>
+                <h2 className="text-lg font-semibold text-foreground">{t("costs.title", { defaultValue: "Costs" })}</h2>
               ) : (
-                <h1 className="text-3xl font-semibold tracking-tight">Costs</h1>
+                <h1 className="text-3xl font-semibold tracking-tight">{t("costs.title", { defaultValue: "Costs" })}</h1>
               )}
             </div>
 
-            <div data-canonical-toolbar="cost-range" role="toolbar" aria-label="Cost date range" className="flex flex-wrap items-center gap-2">
+            <div data-canonical-toolbar="cost-range" role="toolbar" aria-label={t("costs.dateRange", { defaultValue: "Cost date range" })} className="flex flex-wrap items-center gap-2">
               {PRESET_KEYS.map((key) => (
                 <Button
                   key={key}
@@ -912,7 +913,7 @@ export function Costs({
             className={cn("grid gap-3 sm:grid-cols-2 xl:grid-cols-5 transition-opacity", isUpdatingPeriod && "opacity-70")}
           >
             <MetricTile
-              label="API spend"
+              label={t("costs.apiSpend", { defaultValue: "API spend" })}
               value={subscriptions ? subscriptions.api.unpricedEventCount === subscriptions.api.eventCount && subscriptions.api.eventCount > 0 ? "—" : formatCents(Number(subscriptions.api.costCents)) : "—"}
               subtitle={subscriptions ? <div className="space-y-1">
                 <CostEstimateLabel eventCount={subscriptions.api.eventCount} estimatedEventCount={subscriptions.api.estimatedEventCount} />
@@ -922,7 +923,7 @@ export function Costs({
             />
             <SubscriptionCostCard key={companyId} companyId={companyId} report={subscriptions} error={subscriptionError} onChanged={invalidateSubscriptions} />
             <MetricTile
-              label="Budget"
+              label={t("costs.budget", { defaultValue: "Budget" })}
               value={activeBudgetIncidents.length > 0 ? String(activeBudgetIncidents.length) : (
                 costSummary?.budgetCents && costSummary.budgetCents > 0
                   ? preset === "mtd" ? `${costSummary.utilizationPercent}%` : formatCents(costSummary.budgetCents)
@@ -938,7 +939,7 @@ export function Costs({
               icon={Coins}
             />
             <MetricTile
-              label="Recorded charges"
+              label={t("costs.recordedCharges", { defaultValue: "Recorded charges" })}
               value={financeSummary ? formatCents(financeSummary.netCents) : "—"}
               subtitle={financeSummary ? (
                 <>
@@ -949,17 +950,17 @@ export function Costs({
               icon={ReceiptText}
             />
             <MetricTile
-              label="Finance events"
+              label={t("costs.financeEvents", { defaultValue: "Finance events" })}
               value={financeSummary ? String(financeSummary.eventCount) : "—"}
-              subtitle={financeSummary ? `${formatCents(financeSummary.estimatedDebitCents)} estimated in range` : "Financial data unavailable"}
+              subtitle={financeSummary ? t("costs.estimatedInRange", { amount: formatCents(financeSummary.estimatedDebitCents), defaultValue: `${formatCents(financeSummary.estimatedDebitCents)} estimated in range` }) : t("costs.financialUnavailable", { defaultValue: "Financial data unavailable" })}
               icon={ArrowUpRight}
             />
           </div>
           {subscriptions && Number(subscriptions.subscription.costCents) > 0 && <p className="text-sm text-muted-foreground">Subscription accounts also have {formatCents(Number(subscriptions.subscription.costCents))} in recorded usage charges for this period, separate from monthly fees.</p>}
           {subscriptions && subscriptions.unknown.eventCount > 0 && <p className="text-sm text-muted-foreground">Other billing usage: {formatTokens(subscriptions.unknown.inputTokens + subscriptions.unknown.cachedInputTokens + subscriptions.unknown.outputTokens)} tokens{Number(subscriptions.unknown.costCents) > 0 ? ` · ${formatCents(Number(subscriptions.unknown.costCents))} in recorded charges` : ""}, included in the inference ledger.</p>}
-          {subscriptionError && subscriptions && <p role="status" className="text-sm text-muted-foreground">Showing the last loaded API and subscription usage. Updates will resume automatically.</p>}
+          {subscriptionError && subscriptions && <p role="status" className="text-sm text-muted-foreground">{t("costs.staleNotice", { defaultValue: "Showing the last loaded API and subscription usage. Updates will resume automatically." })}</p>}
           {discoverSubscriptions.error && <div role="status" className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            <p>Connected accounts could not be checked. Existing subscription estimates are still shown.</p>
+            <p>{t("costs.accountsUnchecked", { defaultValue: "Connected accounts could not be checked. Existing subscription estimates are still shown." })}</p>
             {subscriptions?.canRefresh && <Button variant="outline" size="sm" disabled={discoverSubscriptions.isPending}
               onClick={() => {
                 subscriptionRefreshCooldownByCompany.set(companyId, Date.now());

@@ -249,5 +249,31 @@
     "grokDesc": "允许此实例上的组织连接现有的 Grok Bot。需要已认证的公共 HTTPS。Grok 不报告用量或成本。关闭后会停止新的分配并阻止来自已连接 Bot 的调用。",
     "managedByOperator": "由你的托管运营方管理。",
     "allowGrokBot": "允许 Grok Bot 智能体"
+  },
+  "costs": {
+    "title": "成本",
+    "financeLedger": "财务台账",
+    "financeLedgerDesc": "不归属于单次推理请求的账户级费用。",
+    "debits": "支出",
+    "totalEvents": "范围内共 {{count}} 个事件",
+    "credits": "抵扣",
+    "refundsOffsets": "退款、冲抵与信用返还",
+    "net": "净额",
+    "netDesc": "所选期间支出减去抵扣",
+    "estimated": "预估",
+    "estimatedDesc": "尚未具备发票权威性的预估支出",
+    "allProviders": "全部供应商",
+    "allBillers": "全部计费方",
+    "selectOrg": "选择组织以查看成本。",
+    "agentDetailsError": "无法加载智能体详情。下方总计显示已记录的组织成本。",
+    "dateRange": "成本日期范围",
+    "apiSpend": "API 支出",
+    "budget": "预算",
+    "recordedCharges": "已记录费用",
+    "financeEvents": "财务事件",
+    "estimatedInRange": "范围内预估 {{amount}}",
+    "financialUnavailable": "财务数据不可用",
+    "staleNotice": "正在显示上次加载的 API 和订阅用量。更新将自动恢复。",
+    "accountsUnchecked": "无法检查已连接的账户。仍显示现有的订阅预估。"
   }
 }

@@ -249,5 +249,31 @@
     "grokDesc": "Allow organizations on this instance to connect an existing Grok Bot. Requires authenticated public HTTPS. Grok does not report usage or costs. Turning this off stops new assignments and blocks calls from connected Bots.",
     "managedByOperator": "Managed by your hosting operator.",
     "allowGrokBot": "Allow Grok Bot agents"
+  },
+  "costs": {
+    "title": "Costs",
+    "financeLedger": "Finance ledger",
+    "financeLedgerDesc": "Account-level charges that do not map to a single inference request.",
+    "debits": "Debits",
+    "totalEvents": "{{count}} total events in range",
+    "credits": "Credits",
+    "refundsOffsets": "Refunds, offsets, and credit returns",
+    "net": "Net",
+    "netDesc": "Debit minus credit for the selected period",
+    "estimated": "Estimated",
+    "estimatedDesc": "Estimated debits that are not yet invoice-authoritative",
+    "allProviders": "All providers",
+    "allBillers": "All billers",
+    "selectOrg": "Select an organization to view costs.",
+    "agentDetailsError": "Could not load agent details. Totals below show recorded organization costs.",
+    "dateRange": "Cost date range",
+    "apiSpend": "API spend",
+    "budget": "Budget",
+    "recordedCharges": "Recorded charges",
+    "financeEvents": "Finance events",
+    "estimatedInRange": "{{amount}} estimated in range",
+    "financialUnavailable": "Financial data unavailable",
+    "staleNotice": "Showing the last loaded API and subscription usage. Updates will resume automatically.",
+    "accountsUnchecked": "Connected accounts could not be checked. Existing subscription estimates are still shown."
   }
 }
