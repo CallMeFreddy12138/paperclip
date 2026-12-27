@@ -26,6 +26,7 @@ import { useManagedSandboxOnly } from "../hooks/useManagedSandboxOnly";
 import { queryKeys } from "../lib/queryKeys";
 import { projectRouteRef, projectWorkspaceUrl } from "../lib/utils";
 import { safeExternalHttpUrl } from "@/lib/safe-url";
+import { t } from "@/i18n";
 
 type WorkspaceFormState = {
   name: string;
@@ -56,7 +57,7 @@ type OrderedProjectWorkspaceTabItem = {
 
 const DEFAULT_PLUGIN_DETAIL_TAB_ORDER = 100;
 const PROJECT_WORKSPACE_BASE_TAB_ITEMS: OrderedProjectWorkspaceTabItem[] = [
-  { value: "configuration", label: "Configuration", order: 30 },
+  { value: "configuration", label: t("projectWs.tabConfiguration", { defaultValue: "Configuration" }), order: 30 },
 ];
 
 function isProjectWorkspacePluginTab(value: string | null): value is ProjectWorkspacePluginTab {
@@ -77,15 +78,15 @@ function orderProjectWorkspaceTabItems(items: OrderedProjectWorkspaceTabItem[]) 
 }
 
 const SOURCE_TYPE_OPTIONS: Array<{ value: ProjectWorkspaceSourceType; label: string; description: string }> = [
-  { value: "local_path", label: "Local git checkout", description: "A local path Paperclip can use directly." },
-  { value: "non_git_path", label: "Local non-git path", description: "A local folder without git semantics." },
-  { value: "git_repo", label: "Remote git repo", description: "A repo URL with optional refs and local checkout." },
-  { value: "remote_managed", label: "Remote-managed workspace", description: "A hosted workspace tracked by external reference." },
+  { value: "local_path", label: t("projectWs.srcLocalGit", { defaultValue: "Local git checkout" }), description: t("projectWs.srcLocalGitDesc", { defaultValue: "A local path Paperclip can use directly." }) },
+  { value: "non_git_path", label: t("projectWs.srcNonGit", { defaultValue: "Local non-git path" }), description: t("projectWs.srcNonGitDesc", { defaultValue: "A local folder without git semantics." }) },
+  { value: "git_repo", label: t("projectWs.srcRemoteRepo", { defaultValue: "Remote git repo" }), description: t("projectWs.srcRemoteRepoDesc", { defaultValue: "A repo URL with optional refs and local checkout." }) },
+  { value: "remote_managed", label: t("projectWs.srcRemoteManaged", { defaultValue: "Remote-managed workspace" }), description: t("projectWs.srcRemoteManagedDesc", { defaultValue: "A hosted workspace tracked by external reference." }) },
 ];
 
 const VISIBILITY_OPTIONS: Array<{ value: ProjectWorkspaceVisibility; label: string }> = [
-  { value: "default", label: "Default" },
-  { value: "advanced", label: "Advanced" },
+  { value: "default", label: t("projectWs.visDefault", { defaultValue: "Default" }) },
+  { value: "advanced", label: t("projectWs.visAdvanced", { defaultValue: "Advanced" }) },
 ];
 
 function isAbsolutePath(value: string) {
@@ -133,14 +134,14 @@ function parseRuntimeConfigJson(value: string) {
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       return {
         ok: false as const,
-        error: "Workspace commands JSON must be a JSON object.",
+        error: t("projectWs.jsonMustBeObject", { defaultValue: "Workspace commands JSON must be a JSON object." }),
       };
     }
     return { ok: true as const, value: parsed as Record<string, unknown> };
   } catch (error) {
     return {
       ok: false as const,
-      error: error instanceof Error ? error.message : "Invalid JSON.",
+      error: error instanceof Error ? error.message : t("projectWs.invalidJson", { defaultValue: "Invalid JSON." }),
     };
   }
 }
@@ -184,21 +185,21 @@ function validateWorkspaceForm(form: WorkspaceFormState) {
 
   if (form.sourceType === "remote_managed") {
     if (!remoteWorkspaceRef && !repoUrl) {
-      return "Remote-managed workspaces require a remote workspace ref or repo URL.";
+      return t("projectWs.remoteManagedRequire", { defaultValue: "Remote-managed workspaces require a remote workspace ref or repo URL." });
     }
   } else if (!cwd && !repoUrl) {
-    return "Workspace requires at least one local path or repo URL.";
+    return t("projectWs.workspaceRequire", { defaultValue: "Workspace requires at least one local path or repo URL." });
   }
 
   if (cwd && (form.sourceType === "local_path" || form.sourceType === "non_git_path") && !isAbsolutePath(cwd)) {
-    return "Local workspace path must be absolute.";
+    return t("projectWs.localPathAbsolute", { defaultValue: "Local workspace path must be absolute." });
   }
 
   if (repoUrl) {
     try {
       new URL(repoUrl);
     } catch {
-      return "Repo URL must be a valid URL.";
+      return t("projectWs.repoUrlValid", { defaultValue: "Repo URL must be a valid URL." });
     }
   }
 
@@ -332,9 +333,9 @@ export function ProjectWorkspaceDetail() {
   useEffect(() => {
     if (!project) return;
     setBreadcrumbs([
-      { label: "Projects", href: "/projects" },
+      { label: t("projectWs.projects", { defaultValue: "Projects" }), href: "/projects" },
       { label: project.name, href: `/projects/${canonicalProjectRef}` },
-      { label: "Workspaces", href: `/projects/${canonicalProjectRef}/workspaces` },
+      { label: t("projectWs.workspaces", { defaultValue: "Workspaces" }), href: `/projects/${canonicalProjectRef}/workspaces` },
       { label: workspace?.name ?? routeWorkspaceId },
     ]);
   }, [setBreadcrumbs, project, canonicalProjectRef, workspace?.name, routeWorkspaceId]);
@@ -362,7 +363,7 @@ export function ProjectWorkspaceDetail() {
       setErrorMessage(null);
     },
     onError: (error) => {
-      setErrorMessage(error instanceof Error ? error.message : "Failed to save workspace.");
+      setErrorMessage(error instanceof Error ? error.message : t("projectWs.failedSaveWorkspace", { defaultValue: "Failed to save workspace." }));
     },
   });
 
@@ -373,7 +374,7 @@ export function ProjectWorkspaceDetail() {
       setErrorMessage(null);
     },
     onError: (error) => {
-      setErrorMessage(error instanceof Error ? error.message : "Failed to update workspace.");
+      setErrorMessage(error instanceof Error ? error.message : t("projectWs.failedUpdateWorkspace", { defaultValue: "Failed to update workspace." }));
     },
   });
 
@@ -385,36 +386,36 @@ export function ProjectWorkspaceDetail() {
       setErrorMessage(null);
       setRuntimeActionMessage(
         request.action === "run"
-          ? "Workspace job completed."
+          ? t("projectWs.jobCompleted", { defaultValue: "Workspace job completed." })
           : request.action === "stop"
-            ? "Workspace service stopped. Task execution is not paused."
+            ? t("projectWs.serviceStopped", { defaultValue: "Workspace service stopped. Task execution is not paused." })
             : request.action === "restart"
-              ? "Workspace service restarted. Task execution is not paused."
-              : "Workspace service started.",
+              ? t("projectWs.serviceRestarted", { defaultValue: "Workspace service restarted. Task execution is not paused." })
+              : t("projectWs.serviceStarted", { defaultValue: "Workspace service started." }),
       );
     },
     onError: (error) => {
       setRuntimeActionMessage(null);
-      setErrorMessage(error instanceof Error ? error.message : "Failed to control workspace commands.");
+      setErrorMessage(error instanceof Error ? error.message : t("projectWs.failedControlCommands", { defaultValue: "Failed to control workspace commands." }));
     },
   });
 
   if (projectQuery.isLoading || projectView.kind === "reconnecting") {
-    return <p className="text-sm text-muted-foreground">Loading workspace…</p>;
+    return <p className="text-sm text-muted-foreground">{t("projectWs.loadingWorkspace", { defaultValue: "Loading workspace…" })}</p>;
   }
   if (projectView.kind === "error") {
     return (
       <QueryErrorState
         size="page"
         error={projectView.error}
-        action="load this workspace"
+        action={t("projectWs.actionLoadWorkspace", { defaultValue: "load this workspace" })}
         onRetry={projectView.retry}
         retrying={projectView.isFetching}
       />
     );
   }
   if (!project || !workspace || !form || !initialState) {
-    return <p className="text-sm text-muted-foreground">Workspace not found for this project.</p>;
+    return <p className="text-sm text-muted-foreground">{t("projectWs.workspaceNotFound", { defaultValue: "Workspace not found for this project." })}</p>;
   }
 
   const canRunWorkspaceCommands = Boolean(workspace.cwd);
@@ -454,7 +455,7 @@ export function ProjectWorkspaceDetail() {
         <Button variant="ghost" size="sm" asChild>
           <Link to={`/projects/${canonicalProjectRef}/workspaces`}>
             <ArrowLeft className="mr-1 h-4 w-4" />
-            Back to workspaces
+            {t("projectWs.backToWorkspaces", { defaultValue: "Back to workspaces" })}
           </Link>
         </Button>
       </div>
@@ -462,7 +463,7 @@ export function ProjectWorkspaceDetail() {
       <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0 space-y-2">
           <div className="text-xs font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">
-            Project workspace
+            {t("projectWs.projectWorkspace", { defaultValue: "Project workspace" })}
           </div>
           <h1 className="truncate text-xl font-semibold sm:text-2xl">{workspace.name}</h1>
         </div>
@@ -476,12 +477,12 @@ export function ProjectWorkspaceDetail() {
             {setPrimaryWorkspace.isPending
               ? <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               : <Check className="mr-2 h-4 w-4" />}
-            Make primary
+            {t("projectWs.makePrimary", { defaultValue: "Make primary" })}
           </Button>
         ) : (
           <div className={`inline-flex items-center gap-2 rounded-xl border ${uiStyle("border-emerald-500/25 bg-emerald-500/10 px-3 py-2 text-sm text-emerald-700 dark:text-emerald-300", "border-success/30 bg-success-surface px-3 py-2 text-sm text-success")} sm:max-w-sm`}>
             <Sparkles className="h-4 w-4" />
-            This is the project’s primary codebase workspace.
+            {t("projectWs.primaryNote", { defaultValue: "This is the project's primary codebase workspace." })}
           </div>
         )}
       </div>
@@ -500,24 +501,22 @@ export function ProjectWorkspaceDetail() {
         <div className="space-y-6">
           <Card className="block p-5">
             <p className="max-w-2xl text-sm text-muted-foreground">
-              Configure the concrete workspace Paperclip attaches to this project. These values drive per-workspace
-              checkout behavior, default runtime services for child execution workspaces, and let you override setup
-              or cleanup commands when one workspace needs special handling.
+              {t("projectWs.configIntro", { defaultValue: "Configure the concrete workspace Paperclip attaches to this project. These values drive per-workspace checkout behavior, default runtime services for child execution workspaces, and let you override setup or cleanup commands when one workspace needs special handling." })}
             </p>
 
             <Separator className="my-5" />
 
             <div className="grid gap-4 md:grid-cols-2">
-              <Field label="Workspace name">
+              <Field label={t("projectWs.workspaceName", { defaultValue: "Workspace name" })}>
                 <input
                   className={`w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 text-sm outline-none", "field-outline bg-background px-3 py-2 text-sm")}`}
                   value={form.name}
                   onChange={(event) => setForm((current) => current ? { ...current, name: event.target.value } : current)}
-                  placeholder="Workspace name"
+                  placeholder={t("projectWs.workspaceName", { defaultValue: "Workspace name" })}
                 />
               </Field>
 
-              <Field label="Visibility">
+              <Field label={t("projectWs.visibility", { defaultValue: "Visibility" })}>
                 <select
                   className={`w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 text-sm outline-none", "field-outline bg-background px-3 py-2 text-sm")}`}
                   value={form.visibility}
@@ -533,7 +532,7 @@ export function ProjectWorkspaceDetail() {
             </div>
 
             <div className="mt-4 grid gap-4">
-              <Field label="Source type" hint={sourceTypeDescription ?? undefined}>
+              <Field label={t("projectWs.sourceType", { defaultValue: "Source type" })} hint={sourceTypeDescription ?? undefined}>
                 <select
                   className={`w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 text-sm outline-none", "field-outline bg-background px-3 py-2 text-sm")}`}
                   value={form.sourceType}
@@ -555,7 +554,7 @@ export function ProjectWorkspaceDetail() {
               */}
               {!hideHostPaths && (
                 <div className="grid gap-4 md:grid-cols-(--gtc-13)">
-                  <Field label="Local path">
+                  <Field label={t("projectWs.localPath", { defaultValue: "Local path" })}>
                     <input
                       className={`w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 font-mono text-sm outline-none", "field-outline bg-background px-3 py-2 font-mono text-sm")}`}
                       value={form.cwd}
@@ -570,7 +569,7 @@ export function ProjectWorkspaceDetail() {
               )}
 
               <div className="grid gap-4 md:grid-cols-2">
-                <Field label="Repo URL">
+                <Field label={t("projectWs.repoUrl", { defaultValue: "Repo URL" })}>
                   <input
                     className={`w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 text-sm outline-none", "field-outline bg-background px-3 py-2 text-sm")}`}
                     value={form.repoUrl}
@@ -578,7 +577,7 @@ export function ProjectWorkspaceDetail() {
                     placeholder="https://github.com/org/repo"
                   />
                 </Field>
-                <Field label="Repo ref">
+                <Field label={t("projectWs.repoRef", { defaultValue: "Repo ref" })}>
                   <input
                     className={`w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 font-mono text-sm outline-none", "field-outline bg-background px-3 py-2 font-mono text-sm")}`}
                     value={form.repoRef}
@@ -589,7 +588,7 @@ export function ProjectWorkspaceDetail() {
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
-                <Field label="Default ref">
+                <Field label={t("projectWs.defaultRef", { defaultValue: "Default ref" })}>
                   <input
                     className={`w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 font-mono text-sm outline-none", "field-outline bg-background px-3 py-2 font-mono text-sm")}`}
                     value={form.defaultRef}
@@ -597,7 +596,7 @@ export function ProjectWorkspaceDetail() {
                     placeholder="origin/main"
                   />
                 </Field>
-                <Field label="Shared workspace key">
+                <Field label={t("projectWs.sharedWorkspaceKey", { defaultValue: "Shared workspace key" })}>
                   <input
                     className={`w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 font-mono text-sm outline-none", "field-outline bg-background px-3 py-2 font-mono text-sm")}`}
                     value={form.sharedWorkspaceKey}
@@ -608,7 +607,7 @@ export function ProjectWorkspaceDetail() {
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
-                <Field label="Remote provider">
+                <Field label={t("projectWs.remoteProvider", { defaultValue: "Remote provider" })}>
                   <input
                     className={`w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 text-sm outline-none", "field-outline bg-background px-3 py-2 text-sm")}`}
                     value={form.remoteProvider}
@@ -616,7 +615,7 @@ export function ProjectWorkspaceDetail() {
                     placeholder="codespaces"
                   />
                 </Field>
-                <Field label="Remote workspace ref">
+                <Field label={t("projectWs.remoteWorkspaceRef", { defaultValue: "Remote workspace ref" })}>
                   <input
                     className={`w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 font-mono text-sm outline-none", "field-outline bg-background px-3 py-2 font-mono text-sm")}`}
                     value={form.remoteWorkspaceRef}
@@ -627,7 +626,7 @@ export function ProjectWorkspaceDetail() {
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
-                <Field label="Setup command" hint="Runs when this workspace needs custom bootstrap">
+                <Field label={t("projectWs.setupCommand", { defaultValue: "Setup command" })} hint={t("projectWs.setupCommandHint", { defaultValue: "Runs when this workspace needs custom bootstrap" })}>
                   <textarea
                     className={`min-h-28 w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 font-mono text-sm outline-none", "field-outline bg-background px-3 py-2 font-mono text-sm")}`}
                     value={form.setupCommand}
@@ -635,7 +634,7 @@ export function ProjectWorkspaceDetail() {
                     placeholder="pnpm install && pnpm dev"
                   />
                 </Field>
-                <Field label="Cleanup command" hint="Runs before project-level execution workspace teardown">
+                <Field label={t("projectWs.cleanupCommand", { defaultValue: "Cleanup command" })} hint={t("projectWs.cleanupCommandHint", { defaultValue: "Runs before project-level execution workspace teardown" })}>
                   <textarea
                     className={`min-h-28 w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 font-mono text-sm outline-none", "field-outline bg-background px-3 py-2 font-mono text-sm")}`}
                     value={form.cleanupCommand}
@@ -646,12 +645,12 @@ export function ProjectWorkspaceDetail() {
               </div>
 
               <details className="rounded-xl border border-dashed border-border/70 bg-background px-3 py-3">
-                <summary className="cursor-pointer text-sm font-medium">Advanced runtime JSON</summary>
+                <summary className="cursor-pointer text-sm font-medium">{t("projectWs.advancedRuntimeJson", { defaultValue: "Advanced runtime JSON" })}</summary>
                 <p className="mt-2 text-sm text-muted-foreground">
-                  Paperclip derives Services and Jobs from this JSON. Prefer editing named commands first; use raw JSON for advanced lifecycle, port, readiness, or environment settings.
+                  {t("projectWs.runtimeJsonIntro", { defaultValue: "Paperclip derives Services and Jobs from this JSON. Prefer editing named commands first; use raw JSON for advanced lifecycle, port, readiness, or environment settings." })}
                 </p>
                 <div className="mt-3">
-                  <Field label="Workspace commands JSON" hint="Execution workspaces inherit this config unless they override it. Legacy `services` arrays still work, but `commands` supports both services and jobs.">
+                  <Field label={t("projectWs.workspaceCommandsJson", { defaultValue: "Workspace commands JSON" })} hint={t("projectWs.workspaceCommandsJsonHint", { defaultValue: "Execution workspaces inherit this config unless they override it. Legacy `services` arrays still work, but `commands` supports both services and jobs." })}>
                     <textarea
                       className={`min-h-96 w-full rounded-lg border ${uiStyle("border-border bg-background px-3 py-2 font-mono text-sm outline-none", "field-outline bg-background px-3 py-2 font-mono text-sm")}`}
                       value={form.runtimeConfig}
@@ -666,7 +665,7 @@ export function ProjectWorkspaceDetail() {
             <div className="mt-5 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <Button className="w-full sm:w-auto" disabled={!isDirty || updateWorkspace.isPending} onClick={saveChanges}>
                 {updateWorkspace.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                Save changes
+                {t("projectWs.saveChanges", { defaultValue: "Save changes" })}
               </Button>
               <Button
                 variant="outline"
@@ -677,11 +676,11 @@ export function ProjectWorkspaceDetail() {
                   setErrorMessage(null);
                 }}
               >
-                Reset
+                {t("projectWs.reset", { defaultValue: "Reset" })}
               </Button>
               {errorMessage ? <p className="text-sm text-destructive">{errorMessage}</p> : null}
               {!errorMessage && runtimeActionMessage ? <p className="text-sm text-muted-foreground">{runtimeActionMessage}</p> : null}
-              {!errorMessage && !isDirty ? <p className="text-sm text-muted-foreground">No unsaved changes.</p> : null}
+              {!errorMessage && !isDirty ? <p className="text-sm text-muted-foreground">{t("projectWs.noUnsaved", { defaultValue: "No unsaved changes." })}</p> : null}
             </div>
           </Card>
         </div>
@@ -689,22 +688,22 @@ export function ProjectWorkspaceDetail() {
         <div className="space-y-6">
           <Card className="block p-5">
             <div className="space-y-1">
-              <div className="text-xs font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">Workspace facts</div>
-              <h2 className="text-lg font-semibold">Current state</h2>
+              <div className="text-xs font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">{t("projectWs.workspaceFacts", { defaultValue: "Workspace facts" })}</div>
+              <h2 className="text-lg font-semibold">{t("projectWs.currentState", { defaultValue: "Current state" })}</h2>
             </div>
             <Separator className="my-4" />
-            <DetailRow label="Project">
+            <DetailRow label={t("projectWs.project", { defaultValue: "Project" })}>
               <Link to={`/projects/${canonicalProjectRef}`} className="hover:underline">{project.name}</Link>
             </DetailRow>
-            <DetailRow label="Workspace ID">
+            <DetailRow label={t("projectWs.workspaceId", { defaultValue: "Workspace ID" })}>
               <span className="break-all font-mono text-xs">{workspace.id}</span>
             </DetailRow>
             {hideHostPaths ? null : (
-              <DetailRow label="Local path">
-                <span className="break-all font-mono text-xs">{workspace.cwd ?? "None"}</span>
+              <DetailRow label={t("projectWs.localPath", { defaultValue: "Local path" })}>
+                <span className="break-all font-mono text-xs">{workspace.cwd ?? t("projectWs.none", { defaultValue: "None" })}</span>
               </DetailRow>
             )}
-            <DetailRow label="Repo">
+            <DetailRow label={t("projectWs.repo", { defaultValue: "Repo" })}>
               {workspace.repoUrl && safeExternalHttpUrl(workspace.repoUrl) ? (
                 <a href={workspace.repoUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 hover:underline">
                   {workspace.repoUrl}
@@ -712,19 +711,19 @@ export function ProjectWorkspaceDetail() {
                 </a>
               ) : workspace.repoUrl ? (
                 <span className="break-all font-mono text-xs">{workspace.repoUrl}</span>
-              ) : "None"}
+              ) : t("projectWs.none", { defaultValue: "None" })}
             </DetailRow>
-            <DetailRow label="Default ref">{workspace.defaultRef ?? "None"}</DetailRow>
-            <DetailRow label="Updated">{new Date(workspace.updatedAt).toLocaleString()}</DetailRow>
+            <DetailRow label={t("projectWs.defaultRef", { defaultValue: "Default ref" })}>{workspace.defaultRef ?? t("projectWs.none", { defaultValue: "None" })}</DetailRow>
+            <DetailRow label={t("projectWs.updated", { defaultValue: "Updated" })}>{new Date(workspace.updatedAt).toLocaleString()}</DetailRow>
           </Card>
 
           <Card className="block p-5">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="space-y-1">
-                <div className="text-xs font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">Workspace commands</div>
-                <h2 className="text-lg font-semibold">Services and jobs</h2>
+                <div className="text-xs font-medium uppercase tracking-(--tracking-eyebrow) text-muted-foreground">{t("projectWs.workspaceCommands", { defaultValue: "Workspace commands" })}</div>
+                <h2 className="text-lg font-semibold">{t("projectWs.servicesAndJobs", { defaultValue: "Services and jobs" })}</h2>
                 <p className="text-sm text-muted-foreground">
-                  Long-running services stay supervised here, while one-shot jobs run on demand against this workspace. Execution workspaces inherit this config unless they override it.
+                  {t("projectWs.servicesIntro", { defaultValue: "Long-running services stay supervised here, while one-shot jobs run on demand against this workspace. Execution workspaces inherit this config unless they override it." })}
                 </p>
               </div>
             </div>
@@ -735,11 +734,11 @@ export function ProjectWorkspaceDetail() {
               pendingRequest={pendingRuntimeAction}
               serviceEmptyMessage={
                 workspace.runtimeConfig?.workspaceRuntime
-                  ? "No services have been started for this workspace yet."
-                  : "No workspace command config is defined for this workspace yet."
+                  ? t("projectWs.noServicesStarted", { defaultValue: "No services have been started for this workspace yet." })
+                  : t("projectWs.noCommandConfig", { defaultValue: "No workspace command config is defined for this workspace yet." })
               }
-              jobEmptyMessage="No one-shot jobs are configured for this workspace yet."
-              disabledHint="Project workspaces need a working directory before local commands can run, and services also need runtime config."
+              jobEmptyMessage={t("projectWs.noJobsConfigured", { defaultValue: "No one-shot jobs are configured for this workspace yet." })}
+              disabledHint={t("projectWs.disabledHint", { defaultValue: "Project workspaces need a working directory before local commands can run, and services also need runtime config." })}
               onAction={(request) => controlRuntimeServices.mutate(request)}
             />
           </Card>
@@ -762,12 +761,12 @@ export function ProjectWorkspaceDetail() {
           />
         ) : pluginDetailSlotsDiscoveryLoading || pluginDetailSlotsError ? (
           <div className="rounded-lg border border-dashed border-border bg-background px-4 py-8 text-sm text-muted-foreground">
-            {pluginDetailSlotsError ? pluginDetailSlotsError : "Loading workspace plugin..."}
+            {pluginDetailSlotsError ? pluginDetailSlotsError : t("projectWs.loadingPlugin", { defaultValue: "Loading workspace plugin..." })}
           </div>
         ) : (
           <MissingPluginTabPlaceholder
             defaultTabHref={`${projectWorkspaceUrl(project, routeWorkspaceId)}?tab=configuration`}
-            defaultTabLabel="Back to configuration"
+            defaultTabLabel={t("projectWs.backToConfiguration", { defaultValue: "Back to configuration" })}
           />
         )
       ) : null}
