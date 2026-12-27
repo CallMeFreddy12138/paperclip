@@ -959,5 +959,24 @@
     "loadingOperations": "Loading workspace operations…",
     "noOperations": "No workspace operations have been recorded yet.",
     "loadingPlugin": "Loading workspace plugin..."
+  },
+  "inviteLanding": {
+    "approvalPage": "Approval page",
+    "claimSecret": "Claim secret",
+    "invalidToken": "Invalid invite token.",
+    "loadingInvite": "Loading invite...",
+    "checkingAccess": "Checking your access...",
+    "inviteNotAvailable": "Invite not available",
+    "openingOrg": "Opening organization...",
+    "bootstrapComplete": "Bootstrap complete",
+    "openPaperclip": "Open Paperclip",
+    "joinedOrg": "You joined the organization",
+    "invitedBy": "Invited by",
+    "requestedAccess": "Requested access",
+    "inviteExpires": "Invite expires",
+    "messageFromInviter": "Message from inviter",
+    "submitAgentDetails": "Submit agent details",
+    "adapterType": "Adapter type",
+    "noAdapter": "No available adapter"
   }
 }

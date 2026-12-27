@@ -959,5 +959,24 @@
     "loadingOperations": "正在加载工作区操作…",
     "noOperations": "尚未记录任何工作区操作。",
     "loadingPlugin": "正在加载工作区插件..."
+  },
+  "inviteLanding": {
+    "approvalPage": "审批页",
+    "claimSecret": "领取密钥",
+    "invalidToken": "邀请令牌无效。",
+    "loadingInvite": "正在加载邀请...",
+    "checkingAccess": "正在检查你的访问权限...",
+    "inviteNotAvailable": "邀请不可用",
+    "openingOrg": "正在打开组织...",
+    "bootstrapComplete": "引导完成",
+    "openPaperclip": "打开 Paperclip",
+    "joinedOrg": "你已加入组织",
+    "invitedBy": "邀请人",
+    "requestedAccess": "申请的访问权限",
+    "inviteExpires": "邀请过期时间",
+    "messageFromInviter": "邀请人留言",
+    "submitAgentDetails": "提交智能体详情",
+    "adapterType": "适配器类型",
+    "noAdapter": "无可用的适配器"
   }
 }
