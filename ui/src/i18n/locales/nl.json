@@ -1479,5 +1479,29 @@
     "nonePerformed": "None performed",
     "someCompleted": "Some completed and some not performed",
     "ownerReviewRequired": "A company owner, company administrator, or instance administrator must review this original-host execution."
+  },
+  "githubRecovery": {
+    "needsRepair": "GitHub connection needs repair",
+    "reconnectGithub": "Reconnect GitHub",
+    "connectionDetails": "Connection details",
+    "restoreApp": "Restore {{name}} using its saved credentials. Paperclip will check the App and its installation, then repair event delivery.",
+    "rotateWebhookSecret": "Rotate the webhook secret",
+    "secretUnconfirmed": "The active secret is not confirmed. Check its saved status before using an earlier value.",
+    "checkSecretStatus": "Check saved secret status",
+    "newWebhookSecret": "New webhook secret",
+    "copyWebhookSecret": "Copy webhook secret",
+    "enterCredentials": "Enter the requested credentials below. Other saved credentials stay in place.",
+    "appId": "App ID",
+    "appIdHelp": "The numeric App ID on the GitHub App’s settings page. This is different from its Client ID or installation ID.",
+    "appIdInvalid": "Use the numeric App ID, not the Client ID.",
+    "privateKey": "Private key",
+    "privateKeyHelp": "Upload the .pem file downloaded from this GitHub App, or paste its entire contents, including the BEGIN and END lines.",
+    "reusePem": "You can reuse a .pem file you already saved. GitHub cannot show an old private key again. Creating a new key for the same App keeps its installation.",
+    "uploadPrivateKey": "Upload private key PEM file",
+    "privateKeyLoaded": "Private key loaded. Paste or upload another key to replace it.",
+    "webhookSecret": "Webhook secret",
+    "webhookSecretHelp": "The secret configured for this App’s webhook. It must match GitHub exactly.",
+    "clientSecret": "Client secret",
+    "clientSecretHelp": "The client secret for this GitHub App’s user authentication. Leave the saved private key in place."
   }
 }

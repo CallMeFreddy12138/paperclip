@@ -1479,5 +1479,29 @@
     "nonePerformed": "均未执行",
     "someCompleted": "部分已完成、部分未执行",
     "ownerReviewRequired": "公司所有者、公司管理员或实例管理员必须审阅此原始主机执行。"
+  },
+  "githubRecovery": {
+    "needsRepair": "GitHub 连接需要修复",
+    "reconnectGithub": "重新连接 GitHub",
+    "connectionDetails": "连接详情",
+    "restoreApp": "使用已保存的凭据恢复 {{name}}。Paperclip 将检查该 App 及其安装，然后修复事件投递。",
+    "rotateWebhookSecret": "轮换 Webhook 密钥",
+    "secretUnconfirmed": "当前密钥未确认。使用较早的值前请检查其保存状态。",
+    "checkSecretStatus": "检查已保存的密钥状态",
+    "newWebhookSecret": "新的 Webhook 密钥",
+    "copyWebhookSecret": "复制 Webhook 密钥",
+    "enterCredentials": "在下方输入所需的凭据。其他已保存的凭据保持不变。",
+    "appId": "App ID",
+    "appIdHelp": "GitHub App 设置页上的数字 App ID。它与 Client ID 或安装 ID 不同。",
+    "appIdInvalid": "请使用数字 App ID，而不是 Client ID。",
+    "privateKey": "私钥",
+    "privateKeyHelp": "上传从此 GitHub App 下载的 .pem 文件，或粘贴其全部内容，包括 BEGIN 和 END 行。",
+    "reusePem": "你可以复用已保存的 .pem 文件。GitHub 无法再次显示旧私钥。为同一 App 创建新密钥会保留其安装。",
+    "uploadPrivateKey": "上传私钥 PEM 文件",
+    "privateKeyLoaded": "私钥已加载。粘贴或上传另一个密钥以替换它。",
+    "webhookSecret": "Webhook 密钥",
+    "webhookSecretHelp": "为此 App 的 Webhook 配置的密钥。它必须与 GitHub 完全一致。",
+    "clientSecret": "Client Secret",
+    "clientSecretHelp": "此 GitHub App 用户认证的 Client Secret。保留已保存的私钥。"
   }
 }
