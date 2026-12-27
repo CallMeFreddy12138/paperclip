@@ -1190,5 +1190,27 @@
     "worksAs": "Works as",
     "configureAgents": "Configure agents, projects and skills",
     "revokeConnection": "Revoke connection"
+  },
+  "chatEndpoint": {
+    "assignedAgent": "Assigned agent",
+    "chooseAgent": "Choose an active agent",
+    "useOwnApp": "Use your own app",
+    "couldntLoadSlack": "Couldn't load Slack setup.",
+    "loadingSlack": "Loading Slack…",
+    "connectionFailed": "Connection failed",
+    "testSpeko": "Test your Speko voice connection",
+    "testSpekoDesc": "Ask the agent to do some work, add a spoken follow-up, and listen for its result. Accepted work stays in Paperclip when you end the call.",
+    "verifyTestConversation": "Verify test conversation",
+    "privateKey": "Private key (PEM)",
+    "choosePrivateKeyFile": "Choose GitHub App private key file",
+    "webhookSecret": "Webhook secret",
+    "generatedWebhookSecret": "Generated webhook secret",
+    "slackConfirm": "Slack needs to confirm that it can reach your Paperclip instance.",
+    "requestUrlHelp": "If the Request URL is missing or different, paste this URL into Event Subscriptions. If verification fails, check that your public HTTPS server is reachable and your Signing Secret is correct.",
+    "publicHttpsRequired": "Public HTTPS URL required",
+    "slackManifest": "Slack app manifest",
+    "credentialsSaved": "Your credentials are saved. Leave the fields blank to keep them, or enter replacements.",
+    "botOAuthToken": "Bot User OAuth Token",
+    "signingSecret": "Signing Secret"
   }
 }

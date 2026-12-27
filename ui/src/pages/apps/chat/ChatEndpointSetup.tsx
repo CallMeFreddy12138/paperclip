@@ -60,6 +60,7 @@ import {
 import { describeError } from "@/api/errors";
 import { ANALYTICS_MASK_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 
 const providerNames: Record<ChatProvider, string> = {
   speko: "Speko",
@@ -511,12 +512,12 @@ function ChatSdkEndpointSetup() {
               </p>
             </div>
             {endpoint ? (
-              <Input aria-label="Assigned agent" value={endpoint.assignedAgentName ?? selectedAgent?.name ?? agentId} readOnly />
+              <Input aria-label={t("chatEndpoint.assignedAgent", { defaultValue: "Assigned agent" })} value={endpoint.assignedAgentName ?? selectedAgent?.name ?? agentId} readOnly />
             ) : <AgentSelect
               agents={activeAgents}
               value={agentId}
               onChange={setAgentId}
-              placeholder="Choose an active agent"
+              placeholder={t("chatEndpoint.chooseAgent", { defaultValue: "Choose an active agent" })}
               emptyMessage="No active agents are available."
             />}
             {isSlack && (selectedAgent || endpoint) && <SlackSetupAdvanced>
@@ -528,11 +529,11 @@ function ChatSdkEndpointSetup() {
                 variant="link" className="h-auto p-0 text-muted-foreground"
                 disabled={agentStepBusy || !slackDetailsValidation.success}
                 onClick={() => useOwnSlackApp.mutate()}
-              >Use your own app</Button>}
+              >{t("chatEndpoint.useOwnApp", { defaultValue: "Use your own app" })}</Button>}
             </SlackSetupAdvanced>}
             {isSlack && !endpoint && !slackChoices.data && ((slackChoicesView.kind === "error")
-              ? <div role="alert" className="text-sm text-destructive">Couldn&apos;t load Slack setup. <Button variant="link" disabled={slackChoices.isFetching} onClick={() => void slackChoices.refetch()}>Retry</Button></div>
-              : <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Loading Slack…</p>)}
+              ? <div role="alert" className="text-sm text-destructive">{t("chatEndpoint.couldntLoadSlack", { defaultValue: "Couldn't load Slack setup." })} <Button variant="link" disabled={slackChoices.isFetching} onClick={() => void slackChoices.refetch()}>{t("common.retry", { defaultValue: "Retry" })}</Button></div>
+              : <p role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{t("chatEndpoint.loadingSlack", { defaultValue: "Loading Slack…" })}</p>)}
             {provider === "github" && <GitHubAgentTrustWarning agent={selectedAgent} />}
             <SetupWizardFooter disabled={agentStepBusy || isSlack && !endpoint && Boolean(agentId) && !slackChoices.data} onSaveExit={() => void continueFromAgent(true)}>
               <Button
@@ -554,7 +555,7 @@ function ChatSdkEndpointSetup() {
                 role="alert"
                 className="rounded-lg border border-destructive/30 bg-destructive/10 p-4 text-sm text-destructive"
               >
-                <p className="font-medium">Connection failed</p>
+                <p className="font-medium">{t("chatEndpoint.connectionFailed", { defaultValue: "Connection failed" })}</p>
                 <p className="mt-1">{setupError}</p>
               </div>
             ) : null}
@@ -606,12 +607,12 @@ function ChatSdkEndpointSetup() {
         )}
         {endpoint && step === tryStep && provider === "speko" && (
           <div className="space-y-5">
-            <h1 className="text-xl font-bold">Test your Speko voice connection</h1>
-            <p className="text-sm text-muted-foreground">Ask the agent to do some work, add a spoken follow-up, and listen for its result. Accepted work stays in Paperclip when you end the call.</p>
+            <h1 className="text-xl font-bold">{t("chatEndpoint.testSpeko", { defaultValue: "Test your Speko voice connection" })}</h1>
+            <p className="text-sm text-muted-foreground">{t("chatEndpoint.testSpekoDesc", { defaultValue: "Ask the agent to do some work, add a spoken follow-up, and listen for its result. Accepted work stays in Paperclip when you end the call." })}</p>
             <NativeVoiceConversation companyId={endpoint.companyId} endpointId={endpoint.id} agentName={selectedAgent?.name ?? endpoint.assignedAgentName} />
             <SetupWizardFooter onSaveExit={() => navigate("/apps")}>
               <Button variant="outline" disabled={testConnection.isPending || finishSpekoWithoutTest.isPending} onClick={() => finishSpekoWithoutTest.mutate()}>{finishSpekoWithoutTest.isPending ? "Finishing…" : "Skip test & finish"}</Button>
-              <Button disabled={testConnection.isPending || finishSpekoWithoutTest.isPending} onClick={() => testConnection.mutate()}>Verify test conversation</Button>
+              <Button disabled={testConnection.isPending || finishSpekoWithoutTest.isPending} onClick={() => testConnection.mutate()}>{t("chatEndpoint.verifyTestConversation", { defaultValue: "Verify test conversation" })}</Button>
             </SetupWizardFooter>
           </div>
         )}
@@ -1050,7 +1051,7 @@ function ProviderConnectStep({
         </Button>
         {field("appId", "GitHub App ID", "text")}
         <div className="grid gap-2 text-sm font-medium">
-          <label htmlFor="github-private-key">Private key (PEM)</label>
+          <label htmlFor="github-private-key">{t("chatEndpoint.privateKey", { defaultValue: "Private key (PEM)" })}</label>
           <div className="relative">
             {privateKeyVisible ? (
               <Textarea
@@ -1090,7 +1091,7 @@ function ProviderConnectStep({
             type="file"
             accept=".pem,.key,application/x-pem-file,application/pkcs8,text/plain"
             className="hidden"
-            aria-label="Choose GitHub App private key file"
+            aria-label={t("chatEndpoint.choosePrivateKeyFile", { defaultValue: "Choose GitHub App private key file" })}
             onChange={loadPrivateKeyFile}
           />
           <div>
@@ -1126,11 +1127,11 @@ function ProviderConnectStep({
           ) : null}
         </div>
         <div className="grid gap-2">
-          <p className="text-sm font-medium">Webhook secret</p>
+          <p className="text-sm font-medium">{t("chatEndpoint.webhookSecret", { defaultValue: "Webhook secret" })}</p>
           {generatedWebhookSecret ? (
             <>
               <Input
-                aria-label="Generated webhook secret"
+                aria-label={t("chatEndpoint.generatedWebhookSecret", { defaultValue: "Generated webhook secret" })}
                 className="font-mono text-xs"
                 readOnly
                 value={generatedWebhookSecret}
@@ -1238,7 +1239,7 @@ function ProviderConnectStep({
       <div className="space-y-5">
         <div>
           <h1 className="text-xl font-bold">{automaticSlack ? "Send a message to your agent" : "Verify Slack connection"}</h1>
-          {!automaticSlack && <p className="mt-1 text-sm text-muted-foreground">Slack needs to confirm that it can reach your Paperclip instance.</p>}
+          {!automaticSlack && <p className="mt-1 text-sm text-muted-foreground">{t("chatEndpoint.slackConfirm", { defaultValue: "Slack needs to confirm that it can reach your Paperclip instance." })}</p>}
         </div>
         {automaticSlack ? <Button asChild variant="outline"><a href={slackConversationUrl(endpoint, identitySettled ? userId : null)} target="_blank" rel="noopener noreferrer">Open Slack <ExternalLink className="size-4" /></a></Button> : slackRequestUrlInstructions}
         {endpoint.setup?.webhookVerifiedAt ? (
@@ -1255,7 +1256,7 @@ function ProviderConnectStep({
         )}
         <SlackSetupAdvanced label={automaticSlack ? "Didn’t work?" : "Troubleshooting"}>
           {automaticSlack && slackRequestUrlInstructions}
-          <p className="text-muted-foreground">If the Request URL is missing or different, paste this URL into Event Subscriptions. If verification fails, check that your public HTTPS server is reachable and your Signing Secret is correct.</p>
+          <p className="text-muted-foreground">{t("chatEndpoint.requestUrlHelp", { defaultValue: "If the Request URL is missing or different, paste this URL into Event Subscriptions. If verification fails, check that your public HTTPS server is reachable and your Signing Secret is correct." })}</p>
           {endpointValue("Paperclip webhook URL", endpoint.setup?.webhookUrl)}
         </SlackSetupAdvanced>
         <div className="flex items-center justify-between gap-3">
@@ -1276,7 +1277,7 @@ function ProviderConnectStep({
         <div role="alert" className="flex items-start gap-3 rounded-lg border border-destructive/30 bg-destructive/10 p-4">
           <AlertTriangle className="size-5 shrink-0 text-destructive" />
           <div className="space-y-1">
-            <p className="text-sm font-semibold">Public HTTPS URL required</p>
+            <p className="text-sm font-semibold">{t("chatEndpoint.publicHttpsRequired", { defaultValue: "Public HTTPS URL required" })}</p>
             <p className="text-sm">
               Slack needs a public HTTPS URL to send messages to Paperclip.
               Configure one for this instance before creating or connecting your Slack app.
@@ -1311,13 +1312,13 @@ function ProviderConnectStep({
               </DialogTrigger>
               <DialogContent className={cn("sm:max-w-2xl", ANALYTICS_MASK_CLASS)}>
                 <DialogHeader>
-                  <DialogTitle>Slack app manifest</DialogTitle>
+                  <DialogTitle>{t("chatEndpoint.slackManifest", { defaultValue: "Slack app manifest" })}</DialogTitle>
                   <DialogDescription>
                     Generated from your app name, bot name, and slash command. Edit those fields to update the manifest.
                   </DialogDescription>
                 </DialogHeader>
                 <Textarea
-                  aria-label="Slack app manifest"
+                  aria-label={t("chatEndpoint.slackManifest", { defaultValue: "Slack app manifest" })}
                   className="h-80 font-mono text-xs"
                   readOnly
                   value={slackManifest}
@@ -1387,10 +1388,10 @@ function ProviderConnectStep({
           Now you need to find two secrets. They are in two different screens on Slack.
         </p>
         {slackCredentialsSaved && !repairing && (
-          <p className="text-sm text-muted-foreground">Your credentials are saved. Leave the fields blank to keep them, or enter replacements.</p>
+          <p className="text-sm text-muted-foreground">{t("chatEndpoint.credentialsSaved", { defaultValue: "Your credentials are saved. Leave the fields blank to keep them, or enter replacements." })}</p>
         )}
         <section className="space-y-3">
-          <h2 className="text-sm font-semibold"><label htmlFor="slack-bot-token">Bot User OAuth Token</label></h2>
+          <h2 className="text-sm font-semibold"><label htmlFor="slack-bot-token">{t("chatEndpoint.botOAuthToken", { defaultValue: "Bot User OAuth Token" })}</label></h2>
           <ul id="slack-bot-token-help" className="list-disc space-y-1 pl-5 text-sm">
             <li>
               <a href="https://api.slack.com/apps" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
@@ -1416,7 +1417,7 @@ function ProviderConnectStep({
           )}
         </section>
         <section className="space-y-3">
-          <h2 className="text-sm font-semibold"><label htmlFor="slack-signing-secret">Signing Secret</label></h2>
+          <h2 className="text-sm font-semibold"><label htmlFor="slack-signing-secret">{t("chatEndpoint.signingSecret", { defaultValue: "Signing Secret" })}</label></h2>
           <ul id="slack-signing-secret-help" className="list-disc space-y-1 pl-5 text-sm">
             <li>
               <a href="https://api.slack.com/apps" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
