@@ -1527,5 +1527,24 @@
     "addRoutine": "Add a routine",
     "addProject": "Add a project",
     "addTask": "Add a task"
+  },
+  "recordReq": {
+    "requirementTitle": "Requirement title",
+    "openRequirementPage": "Open full requirement page",
+    "onDatabase": "On database",
+    "policyLevel": "Policy level",
+    "requirementPolicyLevel": "Requirement policy level",
+    "askAgentChange": "Ask agent to change stages, relations, or conditions…",
+    "guidance": "Guidance",
+    "planRequirements": "Plan & requirements",
+    "whatNeedsChange": "What needs to change?",
+    "changesRequestedNote": "Changes requested note",
+    "requirementNotFound": "Requirement not found",
+    "backToRecords": "Back to records",
+    "guidancePlaceholder": "Write human and agent guidance for satisfying or reviewing this requirement…",
+    "editWithAgent": "Edit with agent",
+    "askAgentUpdate": "Ask agent to update this requirement, its rule, reviewer, or guidance…",
+    "enforcedRule": "Enforced rule",
+    "skillsReferenced": "Skills referenced"
   }
 }

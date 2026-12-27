@@ -23,6 +23,7 @@ import { queryKeys } from "@/lib/queryKeys";
 import { Link, useParams } from "@/lib/router";
 import { ANALYTICS_WORK_CONTENT_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 import {
   AskPrimaryAgentInput,
   ChecklistStatusGlyph,
@@ -97,15 +98,15 @@ export function RequirementInspectPopover({
               onKeyDown={(event) => {
                 if (event.key === "Enter") event.currentTarget.blur();
               }}
-              aria-label="Requirement title"
+              aria-label={t("recordReq.requirementTitle", { defaultValue: "Requirement title" })}
               className="h-8 text-base font-medium md:text-sm"
             />
           </div>
           <Button asChild variant="ghost" size="icon-xs">
             <Link
               to={`/requirements/${encodeURIComponent(requirement.id)}`}
-              aria-label="Open requirement page"
-              title="Open full requirement page"
+              aria-label={t("recordReq.openRequirementPage", { defaultValue: "Open requirement page" })}
+              title={t("recordReq.openRequirementPage", { defaultValue: "Open full requirement page" })}
               onClick={() => setOpen(false)}
             >
               <Maximize2 className="h-3.5 w-3.5" />
@@ -116,7 +117,7 @@ export function RequirementInspectPopover({
         <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto px-4 py-3.5">
           {requirement.ownerDatabaseId || requirement.ownerDatabasePath ? (
             <div className="flex items-center justify-between gap-3 rounded-md bg-muted/40 px-2.5 py-2 text-xs">
-              <span className="shrink-0 text-muted-foreground">On database</span>
+              <span className="shrink-0 text-muted-foreground">{t("recordReq.onDatabase", { defaultValue: "On database" })}</span>
               {onOpenDatabase && requirement.ownerDatabaseId ? (
                 <button
                   type="button"
@@ -149,9 +150,9 @@ export function RequirementInspectPopover({
           ) : null}
 
           <div className="flex items-center justify-between gap-3">
-            <span className="text-xs text-muted-foreground">Policy level</span>
+            <span className="text-xs text-muted-foreground">{t("recordReq.policyLevel", { defaultValue: "Policy level" })}</span>
             <SelectPopover
-              aria-label="Requirement policy level"
+              aria-label={t("recordReq.requirementPolicyLevel", { defaultValue: "Requirement policy level" })}
               value={strength}
               onValueChange={(val) => {
                 const next = val as RequirementStrength;
@@ -171,7 +172,7 @@ export function RequirementInspectPopover({
             <AskPrimaryAgentInput
               companyId={companyId}
               compact
-              placeholder="Ask agent to change stages, relations, or conditions…"
+              placeholder={t("recordReq.askAgentChange", { defaultValue: "Ask agent to change stages, relations, or conditions…" })}
               ariaLabel="Ask Primary Agent to change requirement condition"
               contextLines={[
                 `target_type: requirement`,
@@ -190,7 +191,7 @@ export function RequirementInspectPopover({
 
           <div className="flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-xs text-muted-foreground">Guidance</span>
+              <span className="text-xs text-muted-foreground">{t("recordReq.guidance", { defaultValue: "Guidance" })}</span>
               {!editingGuidance ? (
                 <Button
                   type="button"
@@ -327,7 +328,7 @@ export function RecordRequirementsSection({
   if (requirementsView.kind === "error" && items.length === 0) {
     return (
       <section
-        aria-label="Plan & requirements"
+        aria-label={t("recordReq.planRequirements", { defaultValue: "Plan & requirements" })}
         className={cn("flex flex-col gap-2.5 rounded-lg border border-border/70 bg-muted/15 p-3.5", className)}
       >
         <QueryErrorState
@@ -346,7 +347,7 @@ export function RecordRequirementsSection({
 
   return (
     <section
-      aria-label="Plan & requirements"
+      aria-label={t("recordReq.planRequirements", { defaultValue: "Plan & requirements" })}
       className={cn("flex flex-col gap-2.5 rounded-lg border border-border/70 bg-muted/15 p-3.5", className)}
     >
       <div className="flex items-center justify-between gap-2">
@@ -511,8 +512,8 @@ export function RecordRequirementsSection({
                   <Input
                     value={reviewNoteText}
                     onChange={(event) => setReviewNoteText(event.target.value)}
-                    placeholder="What needs to change?"
-                    aria-label="Changes requested note"
+                    placeholder={t("recordReq.whatNeedsChange", { defaultValue: "What needs to change?" })}
+                    aria-label={t("recordReq.changesRequestedNote", { defaultValue: "Changes requested note" })}
                     className="h-7 text-xs"
                   />
                   <Button type="submit" size="xs" variant="outline" disabled={decideReviewMutation.isPending}>
@@ -624,9 +625,9 @@ export function RequirementDetail() {
       loading={<PageSkeleton variant="detail" />}
       notFound={
         <div className="mx-auto flex max-w-xl flex-col items-start gap-3 py-10">
-          <h1 className="text-xl font-semibold text-foreground">Requirement not found</h1>
+          <h1 className="text-xl font-semibold text-foreground">{t("recordReq.requirementNotFound", { defaultValue: "Requirement not found" })}</h1>
           <Button asChild variant="outline">
-            <Link to="/records">Back to records</Link>
+            <Link to="/records">{t("recordReq.backToRecords", { defaultValue: "Back to records" })}</Link>
           </Button>
         </div>
       }
@@ -660,7 +661,7 @@ export function RequirementDetail() {
                   if (event.key === "Enter") event.currentTarget.blur();
                   if (event.key === "Escape") setEditingTitle(false);
                 }}
-                aria-label="Requirement title"
+                aria-label={t("recordReq.requirementTitle", { defaultValue: "Requirement title" })}
                 className="h-10 text-xl font-semibold"
               />
             ) : (
@@ -681,7 +682,7 @@ export function RequirementDetail() {
               <div className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-background px-3.5 py-2.5">
                 <span className="text-xs font-medium text-muted-foreground">Policy level</span>
                 <SelectPopover
-                  aria-label="Requirement policy level"
+                  aria-label={t("recordReq.requirementPolicyLevel", { defaultValue: "Requirement policy level" })}
                   value={req.strength}
                   onValueChange={(val) =>
                     updateMutation.mutate({ strength: val as RequirementStrength })
@@ -697,7 +698,7 @@ export function RequirementDetail() {
 
               <section className="flex flex-col gap-2">
                 <div className="flex items-center justify-between gap-2">
-                  <h2 className="text-sm font-semibold text-foreground">Guidance</h2>
+                  <h2 className="text-sm font-semibold text-foreground">{t("recordReq.guidance", { defaultValue: "Guidance" })}</h2>
                   {!editingGuidance ? (
                     <Button
                       type="button"
@@ -714,7 +715,7 @@ export function RequirementDetail() {
 
                 <CoordinationMarkdownSection
                   value={req.description ?? ""}
-                  placeholder="Write human and agent guidance for satisfying or reviewing this requirement…"
+                  placeholder={t("recordReq.guidancePlaceholder", { defaultValue: "Write human and agent guidance for satisfying or reviewing this requirement…" })}
                   ariaLabel="Requirement guidance Markdown"
                   saveLabel="Save guidance"
                   editing={editingGuidance}
@@ -735,10 +736,10 @@ export function RequirementDetail() {
 
             <aside className="flex flex-col gap-4 lg:col-span-5">
               <section className="flex flex-col gap-2 rounded-xl border border-border/80 bg-muted/20 p-3.5">
-                <h2 className="text-xs font-medium text-foreground">Edit with agent</h2>
+                <h2 className="text-xs font-medium text-foreground">{t("recordReq.editWithAgent", { defaultValue: "Edit with agent" })}</h2>
                 <AskPrimaryAgentInput
                   companyId={selectedCompanyId}
-                  placeholder="Ask agent to update this requirement, its rule, reviewer, or guidance…"
+                  placeholder={t("recordReq.askAgentUpdate", { defaultValue: "Ask agent to update this requirement, its rule, reviewer, or guidance…" })}
                   ariaLabel="Ask primary agent to edit this requirement"
                   contextLines={[
                     `target_type: requirement`,
@@ -756,7 +757,7 @@ export function RequirementDetail() {
 
               {req.ownerDatabasePath || req.ownerDatabaseName ? (
                 <div className="flex items-center justify-between gap-3 rounded-lg border border-border/70 bg-background px-3.5 py-2.5 text-xs">
-                  <span className="shrink-0 text-muted-foreground">On database</span>
+                  <span className="shrink-0 text-muted-foreground">{t("recordReq.onDatabase", { defaultValue: "On database" })}</span>
                   {req.ownerDatabasePath ? (
                     <Link
                       to={`/records/${req.ownerDatabasePath}`}
@@ -779,11 +780,11 @@ export function RequirementDetail() {
                 </div>
               ) : null}
 
-              <VisualRuleCard rule={req.structuredRule} title="Enforced rule" />
+              <VisualRuleCard rule={req.structuredRule} title={t("recordReq.enforcedRule", { defaultValue: "Enforced rule" })} />
 
               {referencedSkills.length > 0 ? (
                 <section className="flex flex-col gap-2 rounded-lg border border-border/70 bg-background p-3.5">
-                  <h2 className="text-xs font-medium text-muted-foreground">Skills referenced</h2>
+                  <h2 className="text-xs font-medium text-muted-foreground">{t("recordReq.skillsReferenced", { defaultValue: "Skills referenced" })}</h2>
                   <div className="flex flex-wrap items-center gap-1.5">
                     {referencedSkills.map((slug) => (
                       <SkillNameChip

@@ -1527,5 +1527,24 @@
     "addRoutine": "添加例行任务",
     "addProject": "添加项目",
     "addTask": "添加任务"
+  },
+  "recordReq": {
+    "requirementTitle": "需求标题",
+    "openRequirementPage": "打开完整需求页",
+    "onDatabase": "位于数据库",
+    "policyLevel": "策略级别",
+    "requirementPolicyLevel": "需求策略级别",
+    "askAgentChange": "让智能体更改阶段、关系或条件…",
+    "guidance": "指引",
+    "planRequirements": "计划与需求",
+    "whatNeedsChange": "需要更改什么？",
+    "changesRequestedNote": "请求的更改说明",
+    "requirementNotFound": "未找到需求",
+    "backToRecords": "返回记录",
+    "guidancePlaceholder": "撰写面向人员和智能体的、关于满足或审阅此需求的指引…",
+    "editWithAgent": "与智能体一起编辑",
+    "askAgentUpdate": "让智能体更新此需求、其规则、审阅者或指引…",
+    "enforcedRule": "强制规则",
+    "skillsReferenced": "引用的技能"
   }
 }
