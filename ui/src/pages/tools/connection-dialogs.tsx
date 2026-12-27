@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { t } from "@/i18n";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { KeyRound, Stethoscope, Trash2, Vault } from "lucide-react";
 import type {
@@ -286,7 +287,7 @@ export function AddConnectionDialog({
     <Dialog open onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-xl">
         <DialogHeader>
-          <DialogTitle>Add application</DialogTitle>
+          <DialogTitle>{t("connDialogs.addApplication", { defaultValue: "Add application" })}</DialogTitle>
           <DialogDescription>
             Choose an existing application or create one as part of the same connection flow. Credentials stay as
             vault references and the connection is probed before activation.
@@ -303,24 +304,24 @@ export function AddConnectionDialog({
           {step === 1 && !locked ? (
             <>
               <div className="space-y-1.5">
-                <Label>Application</Label>
+                <Label>{t("connDialogs.application", { defaultValue: "Application" })}</Label>
                 <Select value={applicationMode} onValueChange={(v) => setApplicationMode(v as "existing" | "new")}>
                   <SelectTrigger>
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="existing">Use existing application</SelectItem>
-                    <SelectItem value="new">Create new application</SelectItem>
+                    <SelectItem value="existing">{t("connDialogs.useExistingApp", { defaultValue: "Use existing application" })}</SelectItem>
+                    <SelectItem value="new">{t("connDialogs.createNewApp", { defaultValue: "Create new application" })}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               {applicationMode === "existing" ? (
                 <div className="space-y-1.5">
-                  <Label>Existing application</Label>
+                  <Label>{t("connDialogs.existingApplication", { defaultValue: "Existing application" })}</Label>
                   <Select value={applicationId} onValueChange={setApplicationId}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select an application" />
+                      <SelectValue placeholder={t("connDialogs.selectApplication", { defaultValue: "Select an application" })} />
                     </SelectTrigger>
                     <SelectContent>
                       {(apps.data?.applications ?? []).map((a) => (
@@ -333,7 +334,7 @@ export function AddConnectionDialog({
                 </div>
               ) : (
                 <div className="space-y-1.5">
-                  <Label htmlFor="app-name">New application name</Label>
+                  <Label htmlFor="app-name">{t("connDialogs.newAppName", { defaultValue: "New application name" })}</Label>
                   <Input
                     id="app-name"
                     value={applicationName}
@@ -358,7 +359,7 @@ export function AddConnectionDialog({
               ) : null}
 
               <div className="space-y-1.5">
-                <Label htmlFor="conn-name">Connection name</Label>
+                <Label htmlFor="conn-name">{t("connDialogs.connectionName", { defaultValue: "Connection name" })}</Label>
                 <Input
                   id="conn-name"
                   value={name}
@@ -369,7 +370,7 @@ export function AddConnectionDialog({
               </div>
 
               <div className="space-y-1.5">
-                <Label>Transport</Label>
+                <Label>{t("connDialogs.transport", { defaultValue: "Transport" })}</Label>
                 <Select
                   value={transport}
                   onValueChange={(v) => setTransport(v as "mcp_remote" | "local_stdio")}
@@ -379,15 +380,15 @@ export function AddConnectionDialog({
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="mcp_remote">Remote HTTP (no local process)</SelectItem>
-                    <SelectItem value="local_stdio">Local stdio (approved template)</SelectItem>
+                    <SelectItem value="mcp_remote">{t("connDialogs.remoteHttp", { defaultValue: "Remote HTTP (no local process)" })}</SelectItem>
+                    <SelectItem value="local_stdio">{t("connDialogs.localStdio", { defaultValue: "Local stdio (approved template)" })}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
 
               {transport === "mcp_remote" ? (
                 <div className="space-y-1.5">
-                  <Label htmlFor="conn-url">Endpoint URL</Label>
+                  <Label htmlFor="conn-url">{t("connDialogs.endpointUrl", { defaultValue: "Endpoint URL" })}</Label>
                   <Input
                     id="conn-url"
                     value={endpointUrl}
@@ -398,10 +399,10 @@ export function AddConnectionDialog({
                 </div>
               ) : (
                 <div className="space-y-1.5">
-                  <Label>Command template</Label>
+                  <Label>{t("connDialogs.commandTemplate", { defaultValue: "Command template" })}</Label>
                   <Select value={templateId} onValueChange={setTemplateId} disabled={locked}>
                     <SelectTrigger>
-                      <SelectValue placeholder="Select an approved template" />
+                      <SelectValue placeholder={t("connDialogs.selectTemplate", { defaultValue: "Select an approved template" })} />
                     </SelectTrigger>
                     <SelectContent>
                       {(templates.data?.templates ?? []).map((t) => (
@@ -419,7 +420,7 @@ export function AddConnectionDialog({
 
               {/* Vault-reference credential picker — no free-text token field. */}
               <div className="space-y-1.5">
-                <Label>Credential references</Label>
+                <Label>{t("connDialogs.credentialReferences", { defaultValue: "Credential references" })}</Label>
                 {creds.length > 0 ? (
                   <ul className="space-y-1">
                     {creds.map((c, i) => (
@@ -452,7 +453,7 @@ export function AddConnectionDialog({
                       <div className="flex-1 space-y-1">
                         <Select value={pendingSecretId} onValueChange={setPendingSecretId}>
                           <SelectTrigger>
-                            <SelectValue placeholder="Select a vault secret" />
+                            <SelectValue placeholder={t("connDialogs.selectVaultSecret", { defaultValue: "Select a vault secret" })} />
                           </SelectTrigger>
                           <SelectContent>
                             {(secrets.data ?? []).map((s) => (
@@ -466,9 +467,9 @@ export function AddConnectionDialog({
                       <Input
                         value={pendingHeader}
                         onChange={(e) => setPendingHeader(e.target.value)}
-                        placeholder="Header"
+                        placeholder={t("connDialogs.headerName", { defaultValue: "Header" })}
                         className="w-32"
-                        aria-label="Header name"
+                        aria-label={t("connDialogs.headerName", { defaultValue: "Header name" })}
                       />
                       <Button type="button" size="sm" variant="outline" onClick={addCred} disabled={!pendingSecretId}>
                         Add
@@ -494,7 +495,7 @@ export function AddConnectionDialog({
           {locked ? (
             probe.isPending ? (
               <div className="rounded-md border border-border bg-muted/40 p-3">
-                <LoadingState label="Probing connection…" />
+                <LoadingState label={t("connDialogs.probingConnection", { defaultValue: "Probing connection…" })} />
               </div>
             ) : probe.error ? (
               <QueryErrorState
@@ -505,7 +506,7 @@ export function AddConnectionDialog({
             ) : probeResult ? (
               <div className="rounded-md border border-border bg-muted/40 p-3">
                 <div className="flex items-center gap-2 text-sm">
-                  <span className="font-medium text-foreground">Probe result</span>
+                  <span className="font-medium text-foreground">{t("connDialogs.probeResult", { defaultValue: "Probe result" })}</span>
                   <HealthBadge status={probeResult.connection.healthStatus} />
                 </div>
                 <div className="mt-2 grid grid-cols-3 gap-2">

@@ -1402,5 +1402,26 @@
     "source": "来源",
     "loadingPolicies": "正在加载策略…",
     "checkingTools": "正在检查工具…"
+  },
+  "connDialogs": {
+    "addApplication": "添加应用",
+    "application": "应用",
+    "useExistingApp": "使用现有应用",
+    "createNewApp": "创建新应用",
+    "existingApplication": "现有应用",
+    "selectApplication": "选择一个应用",
+    "newAppName": "新应用名称",
+    "connectionName": "连接名称",
+    "transport": "传输方式",
+    "remoteHttp": "远程 HTTP（无本地进程）",
+    "localStdio": "本地 stdio（已批准模板）",
+    "endpointUrl": "端点 URL",
+    "commandTemplate": "命令模板",
+    "selectTemplate": "选择一个已批准的模板",
+    "credentialReferences": "凭据引用",
+    "selectVaultSecret": "选择一个保险库密钥",
+    "headerName": "Header 名称",
+    "probingConnection": "正在探测连接…",
+    "probeResult": "探测结果"
   }
 }

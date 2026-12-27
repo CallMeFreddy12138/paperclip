@@ -1402,5 +1402,26 @@
     "source": "Source",
     "loadingPolicies": "Loading policies…",
     "checkingTools": "Checking tools…"
+  },
+  "connDialogs": {
+    "addApplication": "Add application",
+    "application": "Application",
+    "useExistingApp": "Use existing application",
+    "createNewApp": "Create new application",
+    "existingApplication": "Existing application",
+    "selectApplication": "Select an application",
+    "newAppName": "New application name",
+    "connectionName": "Connection name",
+    "transport": "Transport",
+    "remoteHttp": "Remote HTTP (no local process)",
+    "localStdio": "Local stdio (approved template)",
+    "endpointUrl": "Endpoint URL",
+    "commandTemplate": "Command template",
+    "selectTemplate": "Select an approved template",
+    "credentialReferences": "Credential references",
+    "selectVaultSecret": "Select a vault secret",
+    "headerName": "Header name",
+    "probingConnection": "Probing connection…",
+    "probeResult": "Probe result"
   }
 }
