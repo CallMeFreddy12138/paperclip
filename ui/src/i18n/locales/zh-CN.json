@@ -1362,5 +1362,24 @@
     "editPrice": "编辑价格",
     "unattributedUsage": "部分订阅用量没有记录账户。它已计入订阅 token 总计。",
     "monthlyFeesNote": "月度费用覆盖整个账户，包括 Paperclip 之外的使用。它们与已记录费用和智能体预算分开。货币单独汇总。"
+  },
+  "recordPrimitives": {
+    "databaseBreadcrumb": "数据库面包屑",
+    "databaseFolders": "数据库文件夹",
+    "allDatabases": "全部数据库",
+    "filter": "筛选",
+    "title": "标题",
+    "hasLinkedTasks": "有关联任务",
+    "true": "是",
+    "false": "否",
+    "value": "值…",
+    "sort": "排序",
+    "sortBy": "按…排序记录",
+    "manualOrder": "手动顺序",
+    "updated": "更新时间",
+    "created": "创建时间",
+    "typeToSearch": "输入以搜索…",
+    "searchRecords": "搜索记录",
+    "search": "搜索"
   }
 }

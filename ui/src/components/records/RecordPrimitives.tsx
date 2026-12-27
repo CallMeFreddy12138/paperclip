@@ -55,6 +55,7 @@ import { NativeSelect } from "@/components/ui/select";
 import { Link } from "@/lib/router";
 import { ANALYTICS_WORK_CONTENT_CLASS } from "@/lib/analytics/privacy";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 import {
   isRecordUuidLike,
   recordOptionChipStyle,
@@ -176,7 +177,7 @@ export function RecordBreadcrumbsNav({
 }) {
   return (
     <div className={cn("flex flex-wrap items-center justify-between gap-2", ANALYTICS_WORK_CONTENT_CLASS)}>
-      <nav aria-label="Database breadcrumb" className="flex flex-wrap items-center gap-1.5 text-sm">
+      <nav aria-label={t("recordPrimitives.databaseBreadcrumb", { defaultValue: "Database breadcrumb" })} className="flex flex-wrap items-center gap-1.5 text-sm">
         {crumbs.map((crumb, idx) => {
           const isLast = idx === crumbs.length - 1;
           const isFolderSegment = idx > 0 && crumb.href?.startsWith("/records/") && !isLast;
@@ -410,7 +411,7 @@ export function RecordFolderTreeRail({
 
   return (
     <aside
-      aria-label="Database folders"
+      aria-label={t("recordPrimitives.databaseFolders", { defaultValue: "Database folders" })}
       className={cn("w-full shrink-0 md:w-(--sz-folder-rail)", ANALYTICS_WORK_CONTENT_CLASS)}
     >
       <ul className="space-y-0.5">
@@ -426,7 +427,7 @@ export function RecordFolderTreeRail({
             )}
           >
             <Database className="size-3.5 shrink-0" aria-hidden="true" />
-            <span className="truncate">All databases</span>
+            <span className="truncate">{t("recordPrimitives.allDatabases", { defaultValue: "All databases" })}</span>
           </Link>
         </li>
         {folders.map(renderFolderNode)}
@@ -547,8 +548,8 @@ export function RecordViewToolbarActions({
             type="button"
             variant="ghost"
             size="icon-xs"
-            aria-label="Filter records"
-            title="Filter"
+            aria-label={t("recordPrimitives.filter", { defaultValue: "Filter records" })}
+            title={t("recordPrimitives.filter", { defaultValue: "Filter" })}
             className={cn(
               "text-muted-foreground hover:text-foreground",
               (filterOpen || filters.length > 0) && "text-primary",
@@ -592,8 +593,8 @@ export function RecordViewToolbarActions({
                 }}
                 className="h-8 text-base md:text-xs"
               >
-                <option value="title">Title</option>
-                <option value="hasLinkedTasks">Has linked tasks</option>
+                <option value="title">{t("recordPrimitives.title", { defaultValue: "Title" })}</option>
+                <option value="hasLinkedTasks">{t("recordPrimitives.hasLinkedTasks", { defaultValue: "Has linked tasks" })}</option>
                 {columns.map((col) => (
                   <option key={col.id} value={col.key}>
                     {col.name}
@@ -632,8 +633,8 @@ export function RecordViewToolbarActions({
                     onChange={(e) => setDraftValue(e.target.value)}
                     className="h-8 text-base md:text-xs"
                   >
-                    <option value="true">True</option>
-                    <option value="false">False</option>
+                    <option value="true">{t("recordPrimitives.true", { defaultValue: "True" })}</option>
+                    <option value="false">{t("recordPrimitives.false", { defaultValue: "False" })}</option>
                   </NativeSelect>
                 ) : selectedColumn?.kind === "select" || selectedColumn?.kind === "status" ? (
                   <NativeSelect
@@ -654,7 +655,7 @@ export function RecordViewToolbarActions({
                     type={selectedColumn?.kind === "number" ? "number" : "text"}
                     value={draftValue}
                     onChange={(e) => setDraftValue(e.target.value)}
-                    placeholder="Value…"
+                    placeholder={t("recordPrimitives.value", { defaultValue: "Value…" })}
                     className="h-8 text-base md:text-xs"
                   />
                 )}
@@ -684,8 +685,8 @@ export function RecordViewToolbarActions({
             type="button"
             variant="ghost"
             size="icon-xs"
-            aria-label="Sort records"
-            title="Sort"
+            aria-label={t("recordPrimitives.sort", { defaultValue: "Sort records" })}
+            title={t("recordPrimitives.sort", { defaultValue: "Sort" })}
             className={cn(
               "text-muted-foreground hover:text-foreground",
               (sortOpen || hasCustomSort) && "text-primary",
@@ -701,20 +702,20 @@ export function RecordViewToolbarActions({
             ANALYTICS_WORK_CONTENT_CLASS,
           )}
         >
-          <div className="text-xs font-medium text-foreground">Sort by</div>
+          <div className="text-xs font-medium text-foreground">{t("recordPrimitives.sortBy", { defaultValue: "Sort by" })}</div>
           <div className="flex items-center gap-1.5">
             <NativeSelect
-              aria-label="Sort records by"
+              aria-label={t("recordPrimitives.sortBy", { defaultValue: "Sort records by" })}
               value={activeSort.field}
               onChange={(e) =>
                 onSortsChange([{ field: e.target.value, direction: activeSort.direction }])
               }
               className="h-8 flex-1 py-1 text-base md:text-xs"
             >
-              <option value="position">Manual order</option>
-              <option value="title">Title</option>
-              <option value="updatedAt">Updated</option>
-              <option value="createdAt">Created</option>
+              <option value="position">{t("recordPrimitives.manualOrder", { defaultValue: "Manual order" })}</option>
+              <option value="title">{t("recordPrimitives.title", { defaultValue: "Title" })}</option>
+              <option value="updatedAt">{t("recordPrimitives.updated", { defaultValue: "Updated" })}</option>
+              <option value="createdAt">{t("recordPrimitives.created", { defaultValue: "Created" })}</option>
               {columns
                 .filter(
                   (c) => c.kind !== "relation" && c.kind !== "json" && c.kind !== "files",
@@ -786,14 +787,14 @@ export function RecordViewToolbarActions({
                 setSearchExpanded(false);
               }
             }}
-            placeholder="Type to search…"
-            aria-label="Search records"
+            placeholder={t("recordPrimitives.typeToSearch", { defaultValue: "Type to search…" })}
+            aria-label={t("recordPrimitives.searchRecords", { defaultValue: "Search records" })}
             className="h-7 w-36 pr-6 pl-7 text-base sm:w-44 md:text-xs"
           />
           {search ? (
             <button
               type="button"
-              aria-label="Clear search"
+              aria-label={t("search.clearAria", { defaultValue: "Clear search" })}
               onClick={() => {
                 onSearchChange("");
                 searchInputRef.current?.focus();
@@ -809,8 +810,8 @@ export function RecordViewToolbarActions({
           type="button"
           variant="ghost"
           size="icon-xs"
-          aria-label="Toggle search records"
-          title="Search"
+          aria-label={t("recordPrimitives.search", { defaultValue: "Toggle search records" })}
+          title={t("recordPrimitives.search", { defaultValue: "Search" })}
           onClick={() => {
             setSearchExpanded(true);
             requestAnimationFrame(() => searchInputRef.current?.focus());

@@ -1362,5 +1362,24 @@
     "editPrice": "Edit price",
     "unattributedUsage": "Some subscription usage has no recorded account. It is included in the subscription token total.",
     "monthlyFeesNote": "Monthly fees cover the whole account, including use outside Paperclip. They are separate from recorded charges and agent budgets. Currencies are totaled separately."
+  },
+  "recordPrimitives": {
+    "databaseBreadcrumb": "Database breadcrumb",
+    "databaseFolders": "Database folders",
+    "allDatabases": "All databases",
+    "filter": "Filter",
+    "title": "Title",
+    "hasLinkedTasks": "Has linked tasks",
+    "true": "True",
+    "false": "False",
+    "value": "Value…",
+    "sort": "Sort",
+    "sortBy": "Sort records by",
+    "manualOrder": "Manual order",
+    "updated": "Updated",
+    "created": "Created",
+    "typeToSearch": "Type to search…",
+    "searchRecords": "Search records",
+    "search": "Search"
   }
 }
