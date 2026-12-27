@@ -43,6 +43,7 @@ import {
 } from "../lib/issue-thread-interactions";
 import { safeNavigableUrl } from "../lib/safe-url";
 import { cn, formatDateTime, formatShortDate } from "../lib/utils";
+import { t } from "@/i18n";
 import { InteractionPreparationNotice } from "./InteractionPreparationNotice";
 import { ConnectedRoutineTemplateOfferCard } from "./routines/ConnectedRoutineTemplateOfferCard";
 import type { RoutineTemplateOfferAcceptedSummary } from "./routines/RoutineTemplateOfferCard";
@@ -805,16 +806,16 @@ function TaskTreeNode({
         {hasMetadata ? (
           <div className="mt-2 flex flex-wrap gap-1.5">
             {hasExplicitAssignee ? (
-              <TaskField label="Responsible" value={assigneeLabel} />
+              <TaskField label={t("filters.responsible", { defaultValue: "Responsible" })} value={assigneeLabel} />
             ) : null}
             {node.task.billingCode ? (
-              <TaskField label="Billing" value={node.task.billingCode} />
+              <TaskField label={t("interaction.billing", { defaultValue: "Billing" })} value={node.task.billingCode} />
             ) : null}
             {node.task.projectId ? (
-              <TaskField label="Project" value={node.task.projectId} tone="subtle" />
+              <TaskField label={t("filters.project", { defaultValue: "Project" })} value={node.task.projectId} tone="subtle" />
             ) : null}
             {labels.map((label) => (
-              <TaskField key={label} label="Label" value={label} tone="subtle" />
+              <TaskField key={label} label={t("interaction.label", { defaultValue: "Label" })} value={label} tone="subtle" />
             ))}
           </div>
         ) : null}
@@ -1030,7 +1031,7 @@ function SuggestTasksCard({
     return (
       <div className="space-y-4">
         <DecisionPanel>
-          <div role="group" aria-label="Suggested tasks" className="flex flex-col gap-2">
+          <div role="group" aria-label={t("agentDetail.suggestedTasks", { defaultValue: "Suggested tasks" })} className="flex flex-col gap-2">
             {rows.map(({ node, depth }) => {
               const task = node.task;
               const owner = task.assigneeAgentId || task.assigneeUserId
@@ -1067,10 +1068,10 @@ function SuggestTasksCard({
         {detailDialog}
         <DecisionCardFooter leading={footerSlot}>
           <Button size="sm" variant="ghost" disabled={!onRejectInteraction || working !== null} onClick={() => void handleReject()}>
-            {working === "reject" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />Declining…</> : "Decline all"}
+            {working === "reject" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{t("interaction.declining", { defaultValue: "Declining…" })}</> : t("interaction.declineAll", { defaultValue: "Decline all" })}
           </Button>
           <Button size="sm" disabled={!onAcceptInteraction || working !== null || selectedCount === 0} onClick={() => void handleAccept()}>
-            {working === "accept" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />Creating…</> : `Create ${selectedCount} ${selectedCount === 1 ? "task" : "tasks"}`}
+            {working === "accept" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{t("interaction.creating", { defaultValue: "Creating…" })}</> : t("interaction.createTasks", { count: selectedCount, defaultValue: `Create ${selectedCount} ${selectedCount === 1 ? "task" : "tasks"}` })}
           </Button>
         </DecisionCardFooter>
         <InteractionActionError message={actionError} />
@@ -1083,7 +1084,7 @@ function SuggestTasksCard({
       <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <span>{totalTasks === 1 ? "1 draft issue" : `${totalTasks} draft issues`}</span>
         {interaction.payload.defaultParentId ? (
-          <TaskField label="Default parent" value={interaction.payload.defaultParentId} tone="subtle" />
+          <TaskField label={t("interaction.defaultParent", { defaultValue: "Default parent" })} value={interaction.payload.defaultParentId} tone="subtle" />
         ) : null}
       </div>
 
@@ -1193,7 +1194,7 @@ function SuggestTasksCard({
               <Textarea
                 value={rejectReason}
                 onChange={(event) => setRejectReason(event.target.value)}
-                placeholder="Add a short reason for rejecting this suggestion"
+                placeholder={t("interaction.rejectReason", { defaultValue: "Add a short reason for rejecting this suggestion" })}
                 className="min-h-24 bg-background text-sm"
               />
               <div className="flex justify-end">
@@ -1408,7 +1409,7 @@ function AskUserQuestionsCard({
       questionAnswer
       ariaLabelledBy={`${interaction.id}-${question.id}-prompt`}
       value={draft.answers[question.id]?.customText ?? ""}
-      placeholder="Type your answer"
+      placeholder={t("interaction.typeAnswer", { defaultValue: "Type your answer" })}
       disabled={!onSubmitInteractionAnswers || working || cancelling}
       onChange={value => editOther(question.id, value)}
       imageUploadHandler={uploadImage && images.stage}
@@ -1595,7 +1596,7 @@ function AskUserQuestionsCard({
                   <QuestionOptionButton
                     compact
                     id={`${interaction.id}-${question.id}-other`}
-                    label="Other"
+                    label={t("interaction.other", { defaultValue: "Other" })}
                     selected={otherActiveQuestions[question.id] === true}
                     selectionMode={question.selectionMode}
                     onClick={() => toggleOption(question.id, OTHER_ANSWER_ID, question.selectionMode)}
@@ -1683,7 +1684,7 @@ function AskUserQuestionsCard({
                   <div className="space-y-2">
                     <QuestionOptionButton
                       id={`${interaction.id}-${question.id}-other`}
-                      label="Other"
+                      label={t("interaction.other", { defaultValue: "Other" })}
                       selected={otherActiveQuestions[question.id] === true}
                       selectionMode={question.selectionMode}
                       onClick={() =>
@@ -1754,7 +1755,7 @@ function AskUserQuestionsCard({
           ) : interaction.result?.reason ? (
             <p className="mt-1">{interaction.result.reason}</p>
           ) : (
-            <p className="mt-1">No answer was recorded.</p>
+            <p className="mt-1">{t("interaction.noAnswerRecorded", { defaultValue: "No answer was recorded." })}</p>
           )}
         </div>
       ) : interaction.status === "expired" ? (
@@ -1926,7 +1927,7 @@ function RequestConfirmationResolution({
       return (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2 text-sm leading-6 text-foreground">
-            <span className="font-medium">Confirmed</span>
+            <span className="font-medium">{t("interaction.confirmed", { defaultValue: "Confirmed" })}</span>
             <RequestConfirmationTargetChip interaction={interaction} target={target} />
           </div>
           <div className={uiStyle("rounded-sm border border-amber-500/60 bg-amber-500/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-100", "rounded-sm border border-warning/40 bg-warning-surface px-4 py-3 text-sm text-warning")}>
@@ -1959,7 +1960,7 @@ function RequestConfirmationResolution({
     return (
       <div className="space-y-2">
         <div className="flex flex-wrap items-center gap-2 text-sm leading-6 text-foreground">
-          <span className="font-medium">Declined</span>
+          <span className="font-medium">{t("interaction.declined", { defaultValue: "Declined" })}</span>
           <RequestConfirmationTargetChip interaction={interaction} target={target} />
         </div>
         {interaction.result?.reason ? (
@@ -1978,7 +1979,7 @@ function RequestConfirmationResolution({
     // and no duplicated reason text.
     return (
       <div className="flex flex-wrap items-center gap-2 text-sm leading-6 text-foreground">
-        <span className="font-medium">Withdrawn</span>
+        <span className="font-medium">{t("interaction.withdrawn", { defaultValue: "Withdrawn" })}</span>
         <RequestConfirmationTargetChip interaction={interaction} target={target} />
       </div>
     );
@@ -2010,7 +2011,7 @@ function RequestConfirmationResolution({
         </p>
         {expiredByComment && interaction.result?.commentId ? (
           <Button asChild size="sm" variant="ghost" className={uiStyle("h-7 px-2 text-amber-950 hover:bg-amber-500/15 dark:text-amber-50", "h-7 px-2 text-warning hover:bg-warning/15")}>
-            <a href={`#comment-${interaction.result.commentId}`}>Jump to comment</a>
+            <a href={`#comment-${interaction.result.commentId}`}>{t("interaction.jumpToComment", { defaultValue: "Jump to comment" })}</a>
           </Button>
         ) : null}
         {expiredByTargetChange ? (
@@ -2075,33 +2076,33 @@ function ToolActionResolution({
     const appName = interaction.payload.toolAction?.appDisplayName || "app";
     return <div role="status" className="space-y-2 text-sm text-muted-foreground">
       <p className="font-medium text-foreground">Approved · Sign-in needed</p>
-      <p>Your approval is saved. Reconnect the app to continue. Paperclip will check the account and action again before it runs.</p>
+      <p>{t("interaction.approvalSaved", { defaultValue: "Your approval is saved. Reconnect the app to continue. Paperclip will check the account and action again before it runs." })}</p>
       {connectionId ? <Button asChild size="sm" variant="outline"><Link to={appTabHref(connectionId, "permissions")}>Reconnect {appName}</Link></Button> : null}
     </div>;
   }
   if (state === "failed" && result?.errorCode === "github_access_denied") {
     const connectionId = interaction.payload.toolAction?.connectionId;
     return <div role="alert" className="space-y-2 rounded-lg bg-destructive/10 p-3 text-sm text-foreground">
-      <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />GitHub access needed</p>
+      <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />{t("interaction.githubAccessNeeded", { defaultValue: "GitHub access needed" })}</p>
       <p>This GitHub connection cannot access the requested account or repository. Check the connected account and Paperclip’s repository access, then ask the agent to continue.</p>
-      {connectionId ? <Button asChild size="sm" variant="outline"><Link to={appTabHref(connectionId, "permissions")}>Manage GitHub access</Link></Button> : null}
-      {detail ? <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Error details</summary><p className="mt-2 break-words">{detail}</p></details> : null}
+      {connectionId ? <Button asChild size="sm" variant="outline"><Link to={appTabHref(connectionId, "permissions")}>{t("interaction.manageGithubAccess", { defaultValue: "Manage GitHub access" })}</Link></Button> : null}
+      {detail ? <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">{t("interaction.errorDetails", { defaultValue: "Error details" })}</summary><p className="mt-2 break-words">{detail}</p></details> : null}
     </div>;
   }
   if (state === "failed" && result?.errorCode === "github_app_installation_suspended") {
     const connectionId = interaction.payload.toolAction?.connectionId;
     return <div role="alert" className="space-y-2 rounded-lg bg-destructive/10 p-3 text-sm text-foreground">
-      <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />GitHub App installation suspended</p>
-      <p>The Paperclip GitHub App installation for this account or organization is suspended. Ask an administrator to unsuspend it on GitHub, refresh access on the Permissions page, then ask the agent to continue.</p>
-      {connectionId ? <Button asChild size="sm" variant="outline"><Link to={appTabHref(connectionId, "permissions")}>Manage GitHub access</Link></Button> : null}
-      {detail ? <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Error details</summary><p className="mt-2 break-words">{detail}</p></details> : null}
+      <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />{t("interaction.githubAppSuspended", { defaultValue: "GitHub App installation suspended" })}</p>
+      <p>{t("interaction.githubSuspendedDesc", { defaultValue: "The Paperclip GitHub App installation for this account or organization is suspended. Ask an administrator to unsuspend it on GitHub, refresh access on the Permissions page, then ask the agent to continue." })}</p>
+      {connectionId ? <Button asChild size="sm" variant="outline"><Link to={appTabHref(connectionId, "permissions")}>{t("interaction.manageGithubAccess", { defaultValue: "Manage GitHub access" })}</Link></Button> : null}
+      {detail ? <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">{t("interaction.errorDetails", { defaultValue: "Error details" })}</summary><p className="mt-2 break-words">{detail}</p></details> : null}
     </div>;
   }
   if (state === "failed" && result?.errorCode === "github_repo_outside_app_installations") {
     return <div role="alert" className="space-y-2 rounded-lg bg-destructive/10 p-3 text-sm text-foreground">
-      <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />Repository outside GitHub App access</p>
+      <p className="flex items-center gap-2 font-medium"><AlertTriangle className="size-4 shrink-0 text-destructive" aria-hidden="true" />{t("interaction.repoOutsideAccess", { defaultValue: "Repository outside GitHub App access" })}</p>
       <p>The Paperclip GitHub App is not installed on this repository’s organization or account, so refreshing access cannot grant write permission here. Post on GitHub directly, use a personal access token connection, or have an administrator of that organization install the Paperclip GitHub App.</p>
-      {detail ? <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">Error details</summary><p className="mt-2 break-words">{detail}</p></details> : null}
+      {detail ? <details className="text-xs text-muted-foreground"><summary className="cursor-pointer">{t("interaction.errorDetails", { defaultValue: "Error details" })}</summary><p className="mt-2 break-words">{detail}</p></details> : null}
     </div>;
   }
   const status = <>
@@ -2125,7 +2126,7 @@ function ToolActionResolution({
       ) : <p className="flex items-center gap-1.5">{status}</p>}
       {detail ? <p className={cn("break-words", state === "failed" && "text-destructive")}>{detail}</p> : null}
       {state === "executed" && safeNavigableUrl(result?.resultHref) ? (
-        <a className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-foreground" href={safeNavigableUrl(result?.resultHref) ?? undefined} target="_blank" rel="noreferrer">View result<ExternalLink className="h-3 w-3" /></a>
+        <a className="inline-flex items-center gap-1 underline underline-offset-4 hover:text-foreground" href={safeNavigableUrl(result?.resultHref) ?? undefined} target="_blank" rel="noreferrer">{t("interaction.viewResult", { defaultValue: "View result" })}<ExternalLink className="h-3 w-3" /></a>
       ) : null}
     </div>
   );
@@ -2221,10 +2222,10 @@ function RequestToolActionCard({
               </div>
             ) : null}
             {isPending ? inspectableArguments ? <details>
-              <summary className="cursor-pointer text-xs font-medium text-muted-foreground">Arguments</summary>
+              <summary className="cursor-pointer text-xs font-medium text-muted-foreground">{t("interaction.arguments", { defaultValue: "Arguments" })}</summary>
               <pre className={cn("mt-2 max-h-72 overflow-auto overscroll-y-contain whitespace-pre-wrap break-words font-mono text-xs text-foreground", ANALYTICS_MASK_CLASS)}>{formatBoundedJsonText(inspectableArguments)}</pre>
               <ToolActionAuditHashCopy hash={payload.argumentsHash} />
-            </details> : <p className="text-xs text-muted-foreground">Request arguments are unavailable.</p> : null}
+            </details> : <p className="text-xs text-muted-foreground">{t("interaction.argumentsUnavailable", { defaultValue: "Request arguments are unavailable." })}</p> : null}
             {isPending ? (
               <NeedsYouPanelNote>
                 {payload.risk === "destructive" ? "Destructive action. " : ""}Runs once when you allow it · {payload.expiresAt ? <>Expires {formatShortDate(payload.expiresAt)}</> : null}
@@ -2237,14 +2238,14 @@ function RequestToolActionCard({
             <Button size="sm" variant="ghost" disabled={!onRejectInteraction || working !== null} onClick={() => void decide("reject")}>
               {working === "reject" ? "Denying…" : "Deny"}
             </Button>
-            <div className="inline-flex" role="group" aria-label="Approve request">
+            <div className="inline-flex" role="group" aria-label={t("interaction.approveRequest", { defaultValue: "Approve request" })}>
               <Button size="sm" variant={isDestructive ? "destructive" : "default"} className={canRememberAction ? "rounded-r-none" : undefined} disabled={!onAcceptInteraction || working !== null} onClick={() => void decide("accept")}>
                 {working === "accept" || working === "always" ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{working === "always" ? "Saving…" : "Allowing…"}</> : "Allow once"}
               </Button>
               {canRememberAction ? (
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button size="icon-sm" variant={isDestructive ? "destructive" : "default"} className="rounded-l-none border-l border-background/30" aria-label="Approval options" disabled={!onAcceptInteraction || working !== null}>
+                    <Button size="icon-sm" variant={isDestructive ? "destructive" : "default"} className="rounded-l-none border-l border-background/30" aria-label={t("interaction.approvalOptions", { defaultValue: "Approval options" })} disabled={!onAcceptInteraction || working !== null}>
                       <ChevronDown className="h-4 w-4" />
                     </Button>
                   </DropdownMenuTrigger>
@@ -2286,7 +2287,7 @@ function RequestToolActionCard({
           </pre>
           <ToolActionAuditHashCopy hash={payload.argumentsHash} />
         </details>
-      ) : <p className="mt-3 text-xs text-muted-foreground">Request arguments are unavailable.</p> : null}
+      ) : <p className="mt-3 text-xs text-muted-foreground">{t("interaction.argumentsUnavailable", { defaultValue: "Request arguments are unavailable." })}</p> : null}
       {isPending ? (
         <DecisionCardFooter leading={footerSlot} className="mt-3">
           <div className={cn(!footerSlot && "mt-3", "flex flex-wrap items-center justify-end gap-2")}>
@@ -2300,7 +2301,7 @@ function RequestToolActionCard({
             {canRememberAction ? (
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button size="icon-sm" variant={variant} className="rounded-l-none border-l border-background/30" aria-label="Approval options" disabled={!onAcceptInteraction || working !== null}>
+                  <Button size="icon-sm" variant={variant} className="rounded-l-none border-l border-background/30" aria-label={t("interaction.approvalOptions", { defaultValue: "Approval options" })} disabled={!onAcceptInteraction || working !== null}>
                     <ChevronDown className="h-4 w-4" />
                   </Button>
                 </DropdownMenuTrigger>
@@ -2487,7 +2488,7 @@ function SecretProposalResolution({
           <XCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <div>
             <div className="font-medium">Rejected by {who}</div>
-            <p className={uiStyle("mt-1 text-red-900/80 dark:text-red-100/80", "mt-1 text-destructive")}>The binding was not created.</p>
+            <p className={uiStyle("mt-1 text-red-900/80 dark:text-red-100/80", "mt-1 text-destructive")}>{t("interaction.bindingNotCreated", { defaultValue: "The binding was not created." })}</p>
           </div>
         </div>
         {reason ? (
@@ -2504,7 +2505,7 @@ function SecretProposalResolution({
       <Clock className="mt-0.5 h-4 w-4 shrink-0" />
       <div>
         <div className="font-medium text-foreground">Proposal expired{when ? ` · ${when}` : ""}</div>
-        <p className="mt-1">The binding was not created. A fresh proposal is required.</p>
+        <p className="mt-1">{t("interaction.bindingNotCreatedDesc", { defaultValue: "The binding was not created. A fresh proposal is required." })}</p>
       </div>
     </div>
   );
@@ -2843,7 +2844,7 @@ function ConfirmationActionRow({
             )}
           />
           {attempted && reasonMissing ? (
-            <p className="text-xs text-destructive">Add a note describing the changes you want.</p>
+            <p className="text-xs text-destructive">{t("interaction.addNoteChanges", { defaultValue: "Add a note describing the changes you want." })}</p>
           ) : null}
           {revisePanelChildren}
           <DecisionCardFooter leading={footerSlot}>
@@ -3045,7 +3046,7 @@ function RequestConnectionAuthorizationCard({
           <DecisionCardFooter leading={footerSlot}>
             <div data-testid="connection-authorization-actions" className="flex flex-wrap items-center justify-end gap-1.5">
               <Button size="sm" variant="ghost" disabled={!onRejectInteraction || working} onClick={() => void handleNotNow()}>
-                {working ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />Saving…</> : "Not now"}
+                {working ? <><Loader2 className="h-3.5 w-3.5 animate-spin" />{t("interaction.saving", { defaultValue: "Saving…" })}</> : t("interaction.notNow", { defaultValue: "Not now" })}
               </Button>
               <Button asChild size="sm">
                 <a href={href} target="_blank" rel="noreferrer">Connect {providerName}<ArrowUpRight className="h-3.5 w-3.5" /></a>
@@ -3497,7 +3498,7 @@ function RequestCheckboxConfirmationResolution({
         {visibleLabels.length > 0 ? (
           <div className="flex flex-wrap gap-1.5">
             {visibleLabels.map((label, index) => (
-              <TaskField key={`${label}-${index}`} label="Selected" value={label} />
+              <TaskField key={`${label}-${index}`} label={t("interaction.selected", { defaultValue: "Selected" })} value={label} />
             ))}
             {hasHiddenLabels ? (
               <button
@@ -3732,7 +3733,7 @@ function RequestCheckboxConfirmationCard({
           {interaction.payload.detailsMarkdown ? (
             <DecisionPanelMarkdown markdown={interaction.payload.detailsMarkdown} lead={false} externalReferences={externalReferences} />
           ) : null}
-          <div role="group" aria-label="Selectable options" className="flex max-h-80 flex-col gap-2 overflow-y-auto">
+          <div role="group" aria-label={t("interaction.selectableOptions", { defaultValue: "Selectable options" })} className="flex max-h-80 flex-col gap-2 overflow-y-auto">
             {options.map((option) => {
               const checked = selectedOptionIds.has(option.id);
               const disabled = working !== null || (!checked && atMax);
@@ -3841,7 +3842,7 @@ function RequestCheckboxConfirmationCard({
 
         <div
           role="group"
-          aria-label="Selectable options"
+          aria-label={t("interaction.selectableOptions", { defaultValue: "Selectable options" })}
           className="max-h-80 overflow-y-auto rounded-sm border border-border/70"
         >
           {options.map((option) => {
@@ -3971,7 +3972,7 @@ function ItemVerdictSegmentedControl({
   return (
     <div
       role="group"
-      aria-label="Choose a verdict"
+      aria-label={t("interaction.chooseVerdict", { defaultValue: "Choose a verdict" })}
       className="flex shrink-0 flex-wrap items-center gap-2"
     >
       {verdicts.map((verdict) => {
@@ -4163,7 +4164,7 @@ function RequestItemVerdictsCard({
           {payload.detailsMarkdown ? (
             <DecisionPanelMarkdown markdown={payload.detailsMarkdown} lead={false} externalReferences={externalReferences} />
           ) : null}
-          <ul className="flex flex-col gap-3" aria-label="Items to review">
+          <ul className="flex flex-col gap-3" aria-label={t("interaction.itemsToReview", { defaultValue: "Items to review" })}>
             {items.map((item) => {
               const resolved = resolvedById.get(item.id);
               const applying = applyingItemIds.has(item.id);
@@ -4180,7 +4181,7 @@ function RequestItemVerdictsCard({
                       {item.description ? <span className="text-xs leading-4.5 text-muted-foreground">{item.description}</span> : null}
                     </span>
                     {resolved ? <VerdictConsequenceChip verdict={resolved.verdict} />
-                      : applying ? <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden />Applying…</span>
+                      : applying ? <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><Loader2 className="h-3.5 w-3.5 motion-safe:animate-spin" aria-hidden />{t("interaction.applying", { defaultValue: "Applying…" })}</span>
                       : <ItemVerdictSegmentedControl compact itemId={item.id} verdicts={enabledVerdicts} value={draft?.verdict ?? null} disabled={working} onSelect={(verdict) => toggleDraft(item.id, verdict)} />}
                   </div>
                   {!resolved && !applying && draft && requireReasonOn.has(draft.verdict) ? (
@@ -4190,7 +4191,7 @@ function RequestItemVerdictsCard({
                         id={`${interaction.id}-${item.id}-reason`}
                         value={draft.reason}
                         onChange={(event) => setDraftReason(item.id, event.target.value)}
-                        placeholder="Give the agent a reason so it can act on this item."
+                        placeholder={t("interaction.reasonForItem", { defaultValue: "Give the agent a reason so it can act on this item." })}
                         aria-invalid={attempted && invalidDraftIds.has(item.id)}
                         className={cn("min-h-16 bg-card text-sm", attempted && invalidDraftIds.has(item.id) && uiStyle("border-rose-500 focus-visible:ring-rose-500/25", "border-destructive/40 focus-visible:ring-destructive/25"))}
                       />
@@ -4215,7 +4216,7 @@ function RequestItemVerdictsCard({
               </Button>
             ) : null}
             <Button type="button" size="sm" aria-disabled={!canApply} disabled={!hasDrafts} onClick={() => void handleApply()}>
-              {working ? <><Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden />Submitting…</> : "Submit verdicts"}
+              {working ? <><Loader2 className="h-4 w-4 motion-safe:animate-spin" aria-hidden />{t("interaction.submitting", { defaultValue: "Submitting…" })}</> : t("interaction.submitVerdicts", { defaultValue: "Submit verdicts" })}
             </Button>
           </DecisionCardFooter>
         ) : null}
@@ -4263,7 +4264,7 @@ function RequestItemVerdictsCard({
       ) : null}
 
       {/* Item list (S1/S2/S3/S4) */}
-      <ul className="space-y-2" aria-label="Items to review">
+      <ul className="space-y-2" aria-label={t("interaction.itemsToReview", { defaultValue: "Items to review" })}>
         {items.map((item) => {
           const resolved = resolvedById.get(item.id);
           const applying = applyingItemIds.has(item.id);
@@ -4729,7 +4730,7 @@ export function IssueThreadInteractionCard({
                 <StatusIcon className={cn("h-3.5 w-3.5", iconSpin && "animate-spin")} />
                 {isSecretProposal ? (
                   <span className="flex flex-col sm:flex-row sm:items-center sm:gap-1">
-                    <span>Secret binding</span>
+                    <span>{t("interaction.secretBinding", { defaultValue: "Secret binding" })}</span>
                     <span className="hidden text-current/60 sm:inline">/</span>
                     <span>{statusText}</span>
                   </span>
