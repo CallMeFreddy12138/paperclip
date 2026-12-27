@@ -978,5 +978,24 @@
     "submitAgentDetails": "提交智能体详情",
     "adapterType": "适配器类型",
     "noAdapter": "无可用的适配器"
+  },
+  "issueChat": {
+    "copy": "复制",
+    "copyMessage": "复制消息",
+    "deleteComment": "删除评论",
+    "deleteCommentTitle": "删除评论？",
+    "moreActions": "更多操作",
+    "helpful": "有帮助",
+    "needsWork": "需要改进",
+    "addNote": "添加简短备注",
+    "saveFeedbackPreference": "保存你的反馈共享偏好",
+    "voteSavedLocally": "此投票始终保存在本地。",
+    "copyLink": "复制链接",
+    "copyLinkToNotice": "复制系统通知的链接",
+    "copyNoticeText": "复制通知文本",
+    "copySystemNotice": "复制系统通知",
+    "reply": "回复",
+    "noResponsibleSelected": "未选择负责人",
+    "legacyRecoveryTask": "旧版恢复任务"
   }
 }

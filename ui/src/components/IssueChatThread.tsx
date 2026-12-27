@@ -236,6 +236,7 @@ import { buildAgentMentionHref } from "@paperclipai/shared";
 import { useComposerStop } from "@/hooks/useComposerStop";
 import { useComposerSubmitKey } from "@/hooks/useComposerSubmitKey";
 import { agentUrl, cn, formatDateTime, formatShortDate } from "../lib/utils";
+import { t } from "@/i18n";
 import { liveBlueBadge } from "../lib/status-colors";
 import {
   nextWorkMode,
@@ -1580,8 +1581,8 @@ function CopyablePreBlock({
           "absolute right-1.5 top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-md bg-background/80 text-muted-foreground opacity-0 backdrop-blur-sm transition-opacity hover:text-foreground group-hover/pre:opacity-100",
           copied && "opacity-100",
         )}
-        title="Copy"
-        aria-label="Copy"
+        title={t("issueChat.copy", { defaultValue: "Copy" })}
+        aria-label={t("issueChat.copy", { defaultValue: "Copy" })}
         onClick={() => {
           void copyTextToClipboard(children)
             .then(() => {
@@ -1887,7 +1888,7 @@ function IssueChatProviderActivity({
             })}
             {effectiveModel ? (
               <div>
-                <span className="text-muted-foreground">Model</span>{" "}
+                <span className="text-muted-foreground">{t("agentConfig.model", { defaultValue: "Model" })}</span>{" "}
                 {requestedModel && requestedModel !== effectiveModel
                   ? `${requestedModel} → `
                   : ""}
@@ -2240,8 +2241,8 @@ function IssueChatUserMessage({
             <button
               type="button"
               className="inline-flex h-6 w-6 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
-              title="Copy message"
-              aria-label="Copy message"
+              title={t("issueChat.copyMessage", { defaultValue: "Copy message" })}
+              aria-label={t("issueChat.copyMessage", { defaultValue: "Copy message" })}
               onClick={() => {
                 const text = message.content
                   .filter(
@@ -2278,8 +2279,8 @@ function IssueChatUserMessage({
             <button
               type="button"
               className="inline-flex h-6 w-6 items-center justify-center text-muted-foreground transition-colors hover:text-destructive"
-              title="Delete comment"
-              aria-label="Delete comment"
+              title={t("issueChat.deleteComment", { defaultValue: "Delete comment" })}
+              aria-label={t("issueChat.deleteComment", { defaultValue: "Delete comment" })}
               onClick={handleDeleteComment}
             >
               <Trash2 className="h-3.5 w-3.5" />
@@ -2315,7 +2316,7 @@ function IssueChatUserMessage({
       <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Delete comment?</DialogTitle>
+            <DialogTitle>{t("issueChat.deleteCommentTitle", { defaultValue: "Delete comment?" })}</DialogTitle>
             <DialogDescription>
               This will replace the comment with a deleted-comment marker.
             </DialogDescription>
@@ -2537,8 +2538,8 @@ function IssueChatAssistantMessage({
             variant="ghost"
             size="icon-xs"
             className="text-muted-foreground hover:text-foreground"
-            title="More actions"
-            aria-label="More actions"
+            title={t("issueChat.moreActions", { defaultValue: "More actions" })}
+            aria-label={t("issueChat.moreActions", { defaultValue: "More actions" })}
           >
             <MoreHorizontal className="h-3.5 w-3.5" />
           </Button>
@@ -2882,8 +2883,8 @@ function IssueChatFeedbackButtons({
             ? uiStyle("text-green-600 dark:text-green-400", "text-success")
             : "text-muted-foreground hover:bg-accent hover:text-foreground",
         )}
-        title="Helpful"
-        aria-label="Helpful"
+        title={t("issueChat.helpful", { defaultValue: "Helpful" })}
+        aria-label={t("issueChat.helpful", { defaultValue: "Helpful" })}
         onClick={handleThumbsUp}
       >
         <ThumbsUp className="h-3.5 w-3.5" />
@@ -2899,8 +2900,8 @@ function IssueChatFeedbackButtons({
                 ? uiStyle("text-amber-600 dark:text-amber-400", "text-warning")
                 : "text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
-            title="Needs work"
-            aria-label="Needs work"
+            title={t("issueChat.needsWork", { defaultValue: "Needs work" })}
+            aria-label={t("issueChat.needsWork", { defaultValue: "Needs work" })}
             onClick={handleThumbsDown}
           >
             <ThumbsDown className="h-3.5 w-3.5" />
@@ -2913,7 +2914,7 @@ function IssueChatFeedbackButtons({
           <Textarea
             value={downvoteReason}
             onChange={(event) => setDownvoteReason(event.target.value)}
-            placeholder="Add a short note"
+            placeholder={t("issueChat.addNote", { defaultValue: "Add a short note" })}
             className="min-h-20 resize-y bg-background text-sm"
             disabled={isSaving}
           />
@@ -2953,7 +2954,7 @@ function IssueChatFeedbackButtons({
       >
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Save your feedback sharing preference</DialogTitle>
+            <DialogTitle>{t("issueChat.saveFeedbackPreference", { defaultValue: "Save your feedback sharing preference" })}</DialogTitle>
             <DialogDescription>
               Choose whether voted AI outputs can be shared with Paperclip Labs.
               This answer becomes the default for future thumbs up and thumbs
@@ -2961,10 +2962,10 @@ function IssueChatFeedbackButtons({
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3 text-sm text-muted-foreground">
-            <p>This vote is always saved locally.</p>
+            <p>{t("issueChat.voteSavedLocally", { defaultValue: "This vote is always saved locally." })}</p>
             <p>
               Choose{" "}
-              <span className="font-medium text-foreground">Always allow</span>{" "}
+              <span className="font-medium text-foreground">{t("instanceSettings.alwaysAllow", { defaultValue: "Always allow" })}</span>{" "}
               to share this vote and future voted AI outputs. Choose{" "}
               <span className="font-medium text-foreground">Don't allow</span>{" "}
               to keep this vote and future votes local.
@@ -3696,8 +3697,8 @@ function SystemNoticeCommentContent({
             <button
               type="button"
               className="inline-flex h-6 w-6 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
-              title="Copy link"
-              aria-label="Copy link to system notice"
+              title={t("issueChat.copyLink", { defaultValue: "Copy link" })}
+              aria-label={t("issueChat.copyLinkToNotice", { defaultValue: "Copy link to system notice" })}
               onClick={handleCopyLink}
             >
               {copiedLink ? (
@@ -3710,8 +3711,8 @@ function SystemNoticeCommentContent({
           <button
             type="button"
             className="inline-flex h-6 w-6 items-center justify-center text-muted-foreground transition-colors hover:text-foreground"
-            title="Copy notice text"
-            aria-label="Copy system notice"
+            title={t("issueChat.copyNoticeText", { defaultValue: "Copy notice text" })}
+            aria-label={t("issueChat.copySystemNotice", { defaultValue: "Copy system notice" })}
             onClick={handleCopy}
           >
             {copied ? (
@@ -5567,7 +5568,7 @@ const IssueChatComposer = forwardRef<
         readOnly={!!uncertainSubmission}
         value={body}
         onChange={changeBody}
-        placeholder="Reply"
+        placeholder={t("issueChat.reply", { defaultValue: "Reply" })}
         mentions={mentions}
         taskMentionCompanyId={companyId}
         currentIssueId={currentIssueId}
@@ -5731,7 +5732,7 @@ const IssueChatComposer = forwardRef<
             ref={reassignTriggerRef}
             value={reassignTarget}
             options={reassignOptions}
-            placeholder="Responsible"
+            placeholder={t("filters.responsible", { defaultValue: "Responsible" })}
             noneLabel="No responsible"
             searchPlaceholder="Search responsible..."
             emptyMessage="No responsible found."
@@ -5740,7 +5741,7 @@ const IssueChatComposer = forwardRef<
             renderTriggerValue={(option) => {
               if (!option)
                 return (
-                  <span className="text-muted-foreground">Responsible</span>
+                  <span className="text-muted-foreground">{t("filters.responsible", { defaultValue: "Responsible" })}</span>
                 );
               const agentId = option.id.startsWith("agent:")
                 ? option.id.slice("agent:".length)
@@ -5821,7 +5822,7 @@ const IssueChatComposer = forwardRef<
           }}
         >
           <AlertDialogHeader>
-            <AlertDialogTitle>No responsible selected</AlertDialogTitle>
+            <AlertDialogTitle>{t("issueChat.noResponsibleSelected", { defaultValue: "No responsible selected" })}</AlertDialogTitle>
             <AlertDialogDescription>
               This comment will be posted without an assignee, so no agent will
               be woken to act on it. Go back to pick a responsible, or send
@@ -6817,7 +6818,7 @@ export function IssueChatThread({
                     {legacyRecoverySourceIssue ? (
                       <SystemNotice
                         tone="info"
-                        label="Legacy recovery task"
+                        label={t("issueChat.legacyRecoveryTask", { defaultValue: "Legacy recovery task" })}
                         body={
                           <span>
                             Legacy recovery task. Newer recovery actions live on

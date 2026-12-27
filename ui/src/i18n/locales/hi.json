@@ -978,5 +978,24 @@
     "submitAgentDetails": "Submit agent details",
     "adapterType": "Adapter type",
     "noAdapter": "No available adapter"
+  },
+  "issueChat": {
+    "copy": "Copy",
+    "copyMessage": "Copy message",
+    "deleteComment": "Delete comment",
+    "deleteCommentTitle": "Delete comment?",
+    "moreActions": "More actions",
+    "helpful": "Helpful",
+    "needsWork": "Needs work",
+    "addNote": "Add a short note",
+    "saveFeedbackPreference": "Save your feedback sharing preference",
+    "voteSavedLocally": "This vote is always saved locally.",
+    "copyLink": "Copy link",
+    "copyLinkToNotice": "Copy link to system notice",
+    "copyNoticeText": "Copy notice text",
+    "copySystemNotice": "Copy system notice",
+    "reply": "Reply",
+    "noResponsibleSelected": "No responsible selected",
+    "legacyRecoveryTask": "Legacy recovery task"
   }
 }
