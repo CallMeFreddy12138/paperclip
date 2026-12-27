@@ -23,6 +23,7 @@ import { useCachedUnreadChatCount } from "@/hooks/useCachedUnreadChatCount";
 import { useCompanyHomePath } from "@/hooks/useCompanyHomePath";
 import { useResponsibilitiesEnabled } from "@/hooks/useResponsibilitiesEnabled";
 import { Badge } from "@/components/ui/badge";
+import { t } from "@/i18n";
 
 interface MobileBottomNavProps {
   visible: boolean;
@@ -48,8 +49,8 @@ type MobileNavItem = MobileNavLinkItem | MobileNavActionItem;
 
 function chatTab(unread: number): MobileNavLinkItem {
   return {
-    type: "link", to: "/chats", label: "Chat", icon: MessageCircle, badge: unread,
-    ariaLabel: unread > 0 ? `Chat, ${unread} unread conversation${unread === 1 ? "" : "s"}` : undefined,
+    type: "link", to: "/chats", label: t("nav.chat", { defaultValue: "Chat" }), icon: MessageCircle, badge: unread,
+    ariaLabel: unread > 0 ? t("nav.chatUnreadAria", { count: unread, defaultValue: "Chat, {{count}} unread conversations" }) : undefined,
   };
 }
 
@@ -76,38 +77,38 @@ export function MobileBottomNav({ visible }: MobileBottomNavProps) {
   const items = useMemo<MobileNavItem[]>(
     () => coordinatorWorkspaceEnabled ? [
       ...(responsibilitiesHome
-        ? [{ type: "link", to: homePath, label: "Home", icon: House } as MobileNavItem]
+        ? [{ type: "link", to: homePath, label: t("nav.home", { defaultValue: "Home" }), icon: House } as MobileNavItem]
         : []),
       chatTab(unreadChats),
-      { type: "link", to: "/issues", label: "Tasks", icon: CircleCheck },
-      { type: "link", to: "/decisions", label: "Inbox", icon: Inbox, badge: attentionCount },
-      { type: "action", label: "New task", icon: SquarePen, onClick: () => openNewIssue() },
+      { type: "link", to: "/issues", label: t("nav.tasks", { defaultValue: "Tasks" }), icon: CircleCheck },
+      { type: "link", to: "/decisions", label: t("nav.inbox", { defaultValue: "Inbox" }), icon: Inbox, badge: attentionCount },
+      { type: "action", label: t("nav.newTask", { defaultValue: "New task" }), icon: SquarePen, onClick: () => openNewIssue() },
     ] : !agentChatEnabled && !combinedInboxTasksEnabled ? [
-      { type: "link", to: homePath, label: "Home", icon: House },
-      { type: "link", to: "/issues", label: "Tasks", icon: CircleCheck },
-      { type: "action", label: "New Task", icon: SquarePen, onClick: () => openNewIssue() },
-      { type: "link", to: "/agents/all", label: "Agents", icon: Users },
+      { type: "link", to: homePath, label: t("nav.home", { defaultValue: "Home" }), icon: House },
+      { type: "link", to: "/issues", label: t("nav.tasks", { defaultValue: "Tasks" }), icon: CircleCheck },
+      { type: "action", label: t("nav.newTask", { defaultValue: "New Task" }), icon: SquarePen, onClick: () => openNewIssue() },
+      { type: "link", to: "/agents/all", label: t("nav.agents", { defaultValue: "Agents" }), icon: Users },
       {
         type: "link",
         to: "/inbox",
-        label: "Inbox",
+        label: t("nav.inbox", { defaultValue: "Inbox" }),
         icon: Inbox,
         badge: inboxBadge.inbox,
       },
     ] : [
-      { type: "link", to: homePath, label: "Home", icon: House },
+      { type: "link", to: homePath, label: t("nav.home", { defaultValue: "Home" }), icon: House },
       ...(agentChatEnabled ? [chatTab(unreadChats)] : []),
-      { type: "action", label: "New Task", icon: SquarePen, onClick: () => openNewIssue() },
+      { type: "action", label: t("nav.newTask", { defaultValue: "New Task" }), icon: SquarePen, onClick: () => openNewIssue() },
       {
         type: "link",
         to: "/issues",
-        label: "Tasks",
+        label: t("nav.tasks", { defaultValue: "Tasks" }),
         icon: CircleCheck,
         badge: combinedInboxTasksEnabled ? inboxBadge.inbox : undefined,
       },
-      { type: "link", to: "/agents/all", label: "Agents", icon: Users },
+      { type: "link", to: "/agents/all", label: t("nav.agents", { defaultValue: "Agents" }), icon: Users },
       ...(!combinedInboxTasksEnabled
-        ? [{ type: "link", to: "/inbox", label: "Inbox", icon: Inbox, badge: inboxBadge.inbox } as MobileNavItem]
+        ? [{ type: "link", to: "/inbox", label: t("nav.inbox", { defaultValue: "Inbox" }), icon: Inbox, badge: inboxBadge.inbox } as MobileNavItem]
         : []),
     ],
     [unreadChats, openNewIssue, inboxBadge.inbox, agentChatEnabled, combinedInboxTasksEnabled, coordinatorWorkspaceEnabled, attentionCount, homePath, responsibilitiesHome],
@@ -150,7 +151,7 @@ export function MobileBottomNav({ visible }: MobileBottomNavProps) {
         className="mobile-bottom-nav fixed bottom-0 left-0 right-0 z-30 bg-muted md:hidden pb-(--sz-safe-bottom)"
         data-visible={visible}
         inert={!visible}
-        aria-label="Mobile navigation"
+        aria-label={t("nav.mobileNavigation", { defaultValue: "Mobile navigation" })}
       >
         <div
           className="grid h-16 px-1"
@@ -216,7 +217,7 @@ export function MobileBottomNav({ visible }: MobileBottomNavProps) {
       className="mobile-bottom-nav fixed inset-x-0 bottom-0 z-30 md:hidden"
       data-visible={visible}
       inert={!visible}
-      aria-label="Mobile navigation"
+      aria-label={t("nav.mobileNavigation", { defaultValue: "Mobile navigation" })}
     >
       <div
         data-slot="mobile-nav-pill"

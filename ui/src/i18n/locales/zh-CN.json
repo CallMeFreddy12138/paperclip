@@ -8,6 +8,7 @@
   },
   "nav": {
     "chat": "聊天",
+    "home": "首页",
     "unreadChats": "未读聊天",
     "tasks": "任务",
     "inbox": "收件箱",
@@ -32,10 +33,28 @@
     "activity": "动态",
     "commentary": "评述",
     "settings": "设置",
+    "mobileNavigation": "移动端导航",
+    "chatUnreadAria": "聊天，{{count}} 条未读会话",
     "section": {
       "work": "工作",
       "org": "组织",
       "organization": "组织"
     }
+  },
+  "companyMenu": {
+    "selectOrganization": "选择组织",
+    "organizations": "组织",
+    "edit": "编辑",
+    "done": "完成",
+    "couldntLoadOrganizations": "无法加载组织",
+    "tryAgain": "重试",
+    "noOrganizations": "暂无组织",
+    "createOrganization": "创建组织",
+    "invitePeople": "邀请成员",
+    "invitePeopleTo": "邀请成员加入 {{name}}",
+    "signOut": "退出登录",
+    "signingOut": "正在退出...",
+    "openSwitcher": "打开 {{name}} 组织切换器",
+    "openSwitcherEmpty": "打开组织切换器"
   }
 }

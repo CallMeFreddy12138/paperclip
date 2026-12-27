@@ -8,6 +8,7 @@
   },
   "nav": {
     "chat": "Chat",
+    "home": "Home",
     "unreadChats": "unread chats",
     "tasks": "Tasks",
     "inbox": "Inbox",
@@ -32,10 +33,28 @@
     "activity": "Activity",
     "commentary": "Commentary",
     "settings": "Settings",
+    "mobileNavigation": "Mobile navigation",
+    "chatUnreadAria": "Chat, {{count}} unread conversations",
     "section": {
       "work": "Work",
       "org": "Org",
       "organization": "Organization"
     }
+  },
+  "companyMenu": {
+    "selectOrganization": "Select organization",
+    "organizations": "Organizations",
+    "edit": "Edit",
+    "done": "Done",
+    "couldntLoadOrganizations": "Couldn't load organizations",
+    "tryAgain": "Try again",
+    "noOrganizations": "No organizations",
+    "createOrganization": "Create organization",
+    "invitePeople": "Invite people",
+    "invitePeopleTo": "Invite people to {{name}}",
+    "signOut": "Sign out",
+    "signingOut": "Signing out...",
+    "openSwitcher": "Open {{name}} organization switcher",
+    "openSwitcherEmpty": "Open organization switcher"
   }
 }
