@@ -187,5 +187,23 @@
     "loadFailed": "加载个人资料失败。",
     "title": "个人资料",
     "displayName": "显示名称"
+  },
+  "companySettings": {
+    "general": "常规",
+    "organizationName": "组织名称",
+    "organizationNameHint": "你的组织的显示名称。",
+    "description": "描述",
+    "descriptionHint": "组织资料中显示的可选描述。",
+    "descriptionPlaceholder": "可选的组织描述",
+    "logo": "标识",
+    "logoHint": "上传 PNG、JPEG、WEBP、GIF 或 SVG 格式的标识图片。",
+    "uploadingLogo": "正在上传标识...",
+    "saved": "已保存",
+    "requireApprovalForHires": "新成员入职需审批",
+    "requireApprovalHint": "每个新成员须经授权用户审批后方可运行智能体。",
+    "defaultDecisionOwner": "默认决策负责人",
+    "defaultDecisionOwnerHint": "当卡片需要负责人但没有明确归属时，会进入此用户的「待你处理」列表。保持「未分配」可让无主卡片留在可认领池中。",
+    "budgetOwner": "预算负责人",
+    "budgetOwnerHint": "预算硬停止也会进入此用户的「待你处理」列表，附带「提高限额」和「保持暂停」。公司视图仍会对每位操作者显示。"
   }
 }

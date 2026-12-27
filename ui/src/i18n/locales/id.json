@@ -187,5 +187,23 @@
     "loadFailed": "Failed to load profile.",
     "title": "Profile",
     "displayName": "Display name"
+  },
+  "companySettings": {
+    "general": "General",
+    "organizationName": "Organization name",
+    "organizationNameHint": "The display name for your organization.",
+    "description": "Description",
+    "descriptionHint": "Optional description shown in the organization profile.",
+    "descriptionPlaceholder": "Optional organization description",
+    "logo": "Logo",
+    "logoHint": "Upload a PNG, JPEG, WEBP, GIF, or SVG logo image.",
+    "uploadingLogo": "Uploading logo...",
+    "saved": "Saved",
+    "requireApprovalForHires": "Require approval for new hires",
+    "requireApprovalHint": "An authorized user must approve each hire before the agent can run.",
+    "defaultDecisionOwner": "Default decision owner",
+    "defaultDecisionOwnerHint": "When a card needs a person but has no explicit owner, it goes to this user's For you list. Leave as Unassigned to keep ownerless cards in the claimable pool.",
+    "budgetOwner": "Budget owner",
+    "budgetOwnerHint": "A budget hard stop also goes to this user's For you list, with Raise limit and Keep paused. The Company view still shows it to every operator."
   }
 }

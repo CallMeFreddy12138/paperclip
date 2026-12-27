@@ -1,4 +1,5 @@
 import { uiRefresh, uiStyle } from "@/lib/ui-refresh";
+import { t } from "@/i18n";
 import { isQueryViewSettled, QueryErrorState, useQueryView } from "@/components/QueryView";
 import { ChangeEvent, type ReactNode, useEffect, useId, useState } from "react";
 import { AgentObservabilitySettingsSection } from "../components/observability/AgentObservabilitySettings";
@@ -317,7 +318,7 @@ export function CompanySettings() {
     <div className="max-w-6xl space-y-8">
       <div className="flex items-center gap-2">
         <SlidersHorizontal className="h-5 w-5 text-muted-foreground" />
-        <h1 className="text-lg font-semibold">General</h1>
+        <h1 className="text-lg font-semibold">{t("companySettings.general", { defaultValue: "General" })}</h1>
       </div>
 
       {/* General */}
@@ -326,9 +327,9 @@ export function CompanySettings() {
           General
         </div>
         <div className="space-y-3">
-          <Field label="Organization name" hint="The display name for your organization.">
+          <Field label={t("companySettings.organizationName", { defaultValue: "Organization name" })} hint={t("companySettings.organizationNameHint", { defaultValue: "The display name for your organization." })}>
             <input
-              aria-label={uiRefresh ? "Organization name" : undefined}
+              aria-label={uiRefresh ? t("companySettings.organizationName", { defaultValue: "Organization name" }) : undefined}
               className={`w-full rounded-md border ${uiStyle("border-border outline-none", "field-outline")} bg-transparent px-2.5 py-1.5 text-sm`}
               type="text"
               value={companyName}
@@ -342,15 +343,15 @@ export function CompanySettings() {
             )}
           </Field>
           <Field
-            label="Description"
-            hint="Optional description shown in the organization profile."
+            label={t("companySettings.description", { defaultValue: "Description" })}
+            hint={t("companySettings.descriptionHint", { defaultValue: "Optional description shown in the organization profile." })}
           >
             <input
               aria-label={uiRefresh ? "Description" : undefined}
               className={`w-full rounded-md border ${uiStyle("border-border outline-none", "field-outline")} bg-transparent px-2.5 py-1.5 text-sm`}
               type="text"
               value={description}
-              placeholder="Optional organization description"
+              placeholder={t("companySettings.descriptionPlaceholder", { defaultValue: "Optional organization description" })}
               onChange={(e) => setDescription(e.target.value)}
             />
           </Field>
@@ -373,8 +374,8 @@ export function CompanySettings() {
             </div>
             <div className="min-w-0 flex-1 space-y-3">
               <Field
-                label="Logo"
-                hint="Upload a PNG, JPEG, WEBP, GIF, or SVG logo image."
+                label={t("companySettings.logo", { defaultValue: "Logo" })}
+                hint={t("companySettings.logoHint", { defaultValue: "Upload a PNG, JPEG, WEBP, GIF, or SVG logo image." })}
               >
                 <div className="space-y-2">
                   <input
@@ -407,7 +408,7 @@ export function CompanySettings() {
                     </span>
                   )}
                   {logoUploadMutation.isPending && (
-                    <span className="text-xs text-muted-foreground">Uploading logo...</span>
+                    <span className="text-xs text-muted-foreground">{t("companySettings.uploadingLogo", { defaultValue: "Uploading logo..." })}</span>
                   )}
                 </div>
               </Field>
@@ -427,7 +428,7 @@ export function CompanySettings() {
             {generalMutation.isPending ? "Saving..." : "Save changes"}
           </Button>
           {generalMutation.isSuccess && (
-            <span className="text-xs text-muted-foreground">Saved</span>
+            <span className="text-xs text-muted-foreground">{t("companySettings.saved", { defaultValue: "Saved" })}</span>
           )}
           {generalMutation.error && (
             <span className="text-xs text-destructive">
@@ -444,8 +445,8 @@ export function CompanySettings() {
         </div>
         <div>
           <ToggleField
-            label="Require approval for new hires"
-            hint="An authorized user must approve each hire before the agent can run."
+            label={t("companySettings.requireApprovalForHires", { defaultValue: "Require approval for new hires" })}
+            hint={t("companySettings.requireApprovalHint", { defaultValue: "An authorized user must approve each hire before the agent can run." })}
             checked={!!selectedCompany.requireBoardApprovalForNewAgents}
             onChange={(v) => settingsMutation.mutate(v)}
             toggleTestId="company-settings-team-approval-toggle"
@@ -465,8 +466,8 @@ export function CompanySettings() {
         </div>
         {membersView.kind === "error" ? <QueryErrorState error={membersView.error} onRetry={membersView.retry} /> : null}
         <DecisionOwnerField
-          label="Default decision owner"
-          hint="When a card needs a person but has no explicit owner, it goes to this user's For you list. Leave as Unassigned to keep ownerless cards in the claimable pool."
+          label={t("companySettings.defaultDecisionOwner", { defaultValue: "Default decision owner" })}
+          hint={t("companySettings.defaultDecisionOwnerHint", { defaultValue: "When a card needs a person but has no explicit owner, it goes to this user's For you list. Leave as Unassigned to keep ownerless cards in the claimable pool." })}
           testId="company-settings-default-decision-owner"
           unsetLabel="Unassigned (no default owner)"
           savedUserId={selectedCompany.defaultDecisionOwnerUserId ?? null}
@@ -476,8 +477,8 @@ export function CompanySettings() {
           save={saveDefaultDecisionOwner}
         />
         <DecisionOwnerField
-          label="Budget owner"
-          hint="A budget hard stop also goes to this user's For you list, with Raise limit and Keep paused. The Company view still shows it to every operator."
+          label={t("companySettings.budgetOwner", { defaultValue: "Budget owner" })}
+          hint={t("companySettings.budgetOwnerHint", { defaultValue: "A budget hard stop also goes to this user's For you list, with Raise limit and Keep paused. The Company view still shows it to every operator." })}
           testId="company-settings-budget-owner"
           unsetLabel="No budget owner (Company view only)"
           savedUserId={selectedCompany.budgetOwnerUserId ?? null}
