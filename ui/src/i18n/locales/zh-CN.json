@@ -73,5 +73,9 @@
     "alreadyHaveAccount": "已有账号？",
     "createOne": "创建一个",
     "signInLink": "登录"
+  },
+  "common": {
+    "close": "关闭",
+    "more": "更多"
   }
 }

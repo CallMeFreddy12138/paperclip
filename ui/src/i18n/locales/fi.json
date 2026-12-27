@@ -73,5 +73,9 @@
     "alreadyHaveAccount": "Already have an account?",
     "createOne": "Create one",
     "signInLink": "Sign in"
+  },
+  "common": {
+    "close": "Close",
+    "more": "More"
   }
 }
