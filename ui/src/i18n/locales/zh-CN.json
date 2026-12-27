@@ -1424,5 +1424,27 @@
     "headerName": "Header 名称",
     "probingConnection": "正在探测连接…",
     "probeResult": "探测结果"
+  },
+  "envRow": {
+    "variableName": "变量名",
+    "valueSource": "值来源",
+    "textValue": "文本值",
+    "textValueDesc": "以内联纯文本形式存储该值。",
+    "orgSecret": "组织密钥",
+    "orgSecretDesc": "在运行时开始时解析已存储的组织密钥。",
+    "userSecret": "用户密钥",
+    "value": "值",
+    "variableValue": "变量值",
+    "sensitiveValue": "此值看起来很敏感——建议将其存储为密钥",
+    "storeAsSecret": "存储为密钥",
+    "dismissSensitive": "忽略敏感值建议",
+    "dismissSensitiveTitle": "忽略——将此值保留为纯文本",
+    "version": "版本",
+    "secretVersion": "密钥版本",
+    "selectUserSecret": "选择用户密钥...",
+    "userSecretKey": "用户密钥键",
+    "requirement": "要求",
+    "required": "必填",
+    "optional": "可选"
   }
 }

@@ -1424,5 +1424,27 @@
     "headerName": "Header name",
     "probingConnection": "Probing connection…",
     "probeResult": "Probe result"
+  },
+  "envRow": {
+    "variableName": "Variable name",
+    "valueSource": "Value source",
+    "textValue": "Text value",
+    "textValueDesc": "Store the value inline as plain text.",
+    "orgSecret": "Organization secret",
+    "orgSecretDesc": "Resolve a stored organization secret at run start.",
+    "userSecret": "User secret",
+    "value": "value",
+    "variableValue": "Variable value",
+    "sensitiveValue": "This value looks sensitive — store it as a secret",
+    "storeAsSecret": "Store as secret",
+    "dismissSensitive": "Dismiss sensitive-value suggestion",
+    "dismissSensitiveTitle": "Dismiss — keep this value as plain text",
+    "version": "Version",
+    "secretVersion": "Secret version",
+    "selectUserSecret": "Select user secret...",
+    "userSecretKey": "User secret key",
+    "requirement": "Requirement",
+    "required": "Required",
+    "optional": "Optional"
   }
 }

@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import type { CompanySecret, UserSecretDefinition } from "@paperclipai/shared";
 import { cn } from "@/lib/utils";
+import { t } from "@/i18n";
 import { ANALYTICS_NO_CAPTURE_CLASS } from "@/lib/analytics/privacy";
 import {
   DropdownMenu,
@@ -255,7 +256,7 @@ export function EnvironmentVariableRow({
           value={row.name}
           spellCheck={false}
           disabled={disabled}
-          aria-label="Variable name"
+          aria-label={t("envRow.variableName", { defaultValue: "Variable name" })}
           aria-invalid={showNameIssue && nameIssue?.level === "error" ? true : undefined}
           aria-describedby={showNameIssue && nameIssue ? nameErrorId : undefined}
           onChange={(event) => onPatch({ name: event.target.value })}
@@ -299,7 +300,7 @@ export function EnvironmentVariableRow({
                     <DropdownMenuTrigger asChild disabled={disabled}>
                       <button
                         type="button"
-                        aria-label="Value source"
+                        aria-label={t("envRow.valueSource", { defaultValue: "Value source" })}
                         className="flex shrink-0 items-center gap-0.5 border-r border-border px-2 text-muted-foreground hover:bg-accent/50 disabled:pointer-events-none"
                       >
                         {row.source === "text" ? (
@@ -317,15 +318,15 @@ export function EnvironmentVariableRow({
                 </Tooltip>
                 <DropdownMenuContent align="start" className="w-56">
                   <DropdownMenuItem className="flex-col items-start gap-0.5" onSelect={() => switchSource("text")}>
-                    <span className="text-sm">Text value</span>
-                    <span className="text-(length:--text-micro) text-muted-foreground">Store the value inline as plain text.</span>
+                    <span className="text-sm">{t("envRow.textValue", { defaultValue: "Text value" })}</span>
+                    <span className="text-(length:--text-micro) text-muted-foreground">{t("envRow.textValueDesc", { defaultValue: "Store the value inline as plain text." })}</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem className="flex-col items-start gap-0.5" onSelect={() => switchSource("secret")}>
-                    <span className="text-sm">Organization secret</span>
-                    <span className="text-(length:--text-micro) text-muted-foreground">Resolve a stored organization secret at run start.</span>
+                    <span className="text-sm">{t("envRow.orgSecret", { defaultValue: "Organization secret" })}</span>
+                    <span className="text-(length:--text-micro) text-muted-foreground">{t("envRow.orgSecretDesc", { defaultValue: "Resolve a stored organization secret at run start." })}</span>
                   </DropdownMenuItem>
                   <DropdownMenuItem className="flex-col items-start gap-0.5" onSelect={() => switchSource("user_secret")}>
-                    <span className="text-sm">User secret</span>
+                    <span className="text-sm">{t("envRow.userSecret", { defaultValue: "User secret" })}</span>
                     <span className="text-(length:--text-micro) text-muted-foreground">
                       Resolve the responsible user&apos;s own value at run start.
                     </span>
@@ -338,12 +339,12 @@ export function EnvironmentVariableRow({
                   <input
                     ref={valueInputRef}
                     className={cn(valueTextInputClass, ANALYTICS_NO_CAPTURE_CLASS)}
-                    placeholder="value"
+                    placeholder={t("envRow.value", { defaultValue: "value" })}
                     value={row.textValue}
                     type={sensitive ? "password" : "text"}
                     spellCheck={false}
                     disabled={disabled}
-                    aria-label="Variable value"
+                    aria-label={t("envRow.variableValue", { defaultValue: "Variable value" })}
                     onChange={(event) => onPatch({ textValue: event.target.value })}
                     onKeyDown={(event) => {
                       if (event.key === "Enter" && isLast) {
@@ -359,17 +360,17 @@ export function EnvironmentVariableRow({
                         onClick={openStoreAsSecret}
                         disabled={disabled}
                         className={`flex items-center gap-1 px-2 text-(length:--text-micro) ${uiStyle("text-amber-700 hover:bg-amber-500/10 dark:text-amber-400", "text-warning hover:bg-warning/15")}`}
-                        title="This value looks sensitive — store it as a secret"
+                        title={t("envRow.sensitiveValue", { defaultValue: "This value looks sensitive — store it as a secret" })}
                       >
                         <ShieldAlert className="size-3.5" />
-                        <span className="hidden @[30rem]/env:inline">Store as secret</span>
+                        <span className="hidden @[30rem]/env:inline">{t("envRow.storeAsSecret", { defaultValue: "Store as secret" })}</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => onPatch({ sensitiveDismissed: true })}
                         disabled={disabled}
-                        aria-label="Dismiss sensitive-value suggestion"
-                        title="Dismiss — keep this value as plain text"
+                        aria-label={t("envRow.dismissSensitive", { defaultValue: "Dismiss sensitive-value suggestion" })}
+                        title={t("envRow.dismissSensitiveTitle", { defaultValue: "Dismiss — keep this value as plain text" })}
                         className={`flex items-center px-1.5 ${uiStyle("text-amber-700/60 hover:bg-amber-500/10 hover:text-amber-700 dark:text-amber-400/60 dark:hover:text-amber-400", "text-warning hover:bg-warning/15 hover:text-foreground")}`}
                       >
                         <X className="size-3" />
@@ -404,7 +405,7 @@ export function EnvironmentVariableRow({
                             event.stopPropagation();
                             setVersionOpen((prev) => !prev);
                           }}
-                          aria-label="Version"
+                          aria-label={t("envRow.version", { defaultValue: "Version" })}
                           className={cn(
                             "absolute right-8 top-1/2 z-10 -translate-y-1/2 rounded px-1.5 py-0.5 text-(length:--text-nano) font-medium",
                             versionPinned
@@ -415,7 +416,7 @@ export function EnvironmentVariableRow({
                           {versionTagLabel}
                         </button>
                       </PopoverAnchor>
-                      <PopoverContent align="end" className="w-44 p-1" role="radiogroup" aria-label="Secret version">
+                      <PopoverContent align="end" className="w-44 p-1" role="radiogroup" aria-label={t("envRow.secretVersion", { defaultValue: "Secret version" })}>
                         <button
                           type="button"
                           role="radio"
@@ -459,7 +460,7 @@ export function EnvironmentVariableRow({
                 <div className="grid min-w-0 flex-1 grid-cols-(--gtc-13)">
                   {userSecretsEnabled ? (
                     <select
-                      aria-label="User secret"
+                      aria-label={t("envRow.userSecret", { defaultValue: "User secret" })}
                       value={row.userSecretKey}
                       disabled={disabled}
                       onChange={(event) => {
@@ -472,7 +473,7 @@ export function EnvironmentVariableRow({
                       }}
                       className="min-w-0 bg-transparent px-2 py-1.5 text-sm font-mono outline-none disabled:pointer-events-none"
                     >
-                      <option value="">Select user secret...</option>
+                      <option value="">{t("envRow.selectUserSecret", { defaultValue: "Select user secret..." })}</option>
                       {row.userSecretKey && !userSecretDefinitions?.some((definition) => definition.key === row.userSecretKey) ? (
                         <option value={row.userSecretKey}>Unknown ({row.userSecretKey})</option>
                       ) : null}
@@ -490,19 +491,19 @@ export function EnvironmentVariableRow({
                       value={row.userSecretKey}
                       spellCheck={false}
                       disabled={disabled}
-                      aria-label="User secret key"
+                      aria-label={t("envRow.userSecretKey", { defaultValue: "User secret key" })}
                       onChange={(event) => onPatch({ userSecretKey: event.target.value })}
                     />
                   )}
                   <select
-                    aria-label="Requirement"
+                    aria-label={t("envRow.requirement", { defaultValue: "Requirement" })}
                     value={row.required ? "required" : "optional"}
                     disabled={disabled}
                     onChange={(event) => onPatch({ required: event.target.value === "required" })}
                     className="border-l border-border bg-transparent px-2 py-1.5 text-xs font-medium text-muted-foreground outline-none disabled:pointer-events-none"
                   >
-                    <option value="required">Required</option>
-                    <option value="optional">Optional</option>
+                    <option value="required">{t("envRow.required", { defaultValue: "Required" })}</option>
+                    <option value="optional">{t("envRow.optional", { defaultValue: "Optional" })}</option>
                   </select>
                 </div>
               )}
@@ -608,7 +609,7 @@ export function EnvironmentVariableRow({
             <DropdownMenuTrigger asChild disabled={disabled}>
               <button
                 type="button"
-                aria-label="More actions"
+                aria-label={t("issueChat.moreActions", { defaultValue: "More actions" })}
                 className="rounded p-1 text-muted-foreground opacity-100 hover:bg-accent hover:text-foreground @[40rem]/env:opacity-0 @[40rem]/env:group-hover/row:opacity-100 @[40rem]/env:group-focus-within/row:opacity-100"
               >
                 <MoreHorizontal className="size-4" />
