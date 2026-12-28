@@ -1,3 +1,4 @@
+import { t } from "@/i18n";
 import { uiStyle } from "@/lib/ui-refresh";
 import { captureClientOnlyConnectionError } from "@/lib/analytics/connection-error-analytics";
 import { connectionIntentsApi } from "@/api/connection-intents";
@@ -329,8 +330,8 @@ type AppAccessSelection = "all_agents" | { agentIds: string[] };
 // PAP-659: identity and agent reach are no longer a step. They are resolved to
 // a default, stated in one line above the primary action, and changed either in
 // the Advanced disclosure on this screen or on the Permissions tab afterwards.
-const STEP_LABELS = ["Pick app", "Connect"];
-const BYO_STEP_LABELS = ["Server URL", "Connect"];
+const STEP_LABELS = [t("connSetup.pickApp", { defaultValue: "Pick app" }), t("connSetup.connect", { defaultValue: "Connect" })];
+const BYO_STEP_LABELS = [t("connSetup.serverUrl", { defaultValue: "Server URL" }), t("connSetup.connect", { defaultValue: "Connect" })];
 const STEP_INDEX: Record<Exclude<Step, "success">, number> = {
   gallery: 0,
   key: 1,
@@ -338,12 +339,12 @@ const STEP_INDEX: Record<Exclude<Step, "success">, number> = {
 const SELECTED_APP_STEP_INDEX: Record<Exclude<Step, "gallery" | "success">, number> = {
   key: 0,
 };
-const ZAPIER_STEP_LABELS = ["Add MCP URL"];
+const ZAPIER_STEP_LABELS = [t("connSetup.addMcpUrl", { defaultValue: "Add MCP URL" })];
 // Waiting for browser sign-in happens *inside* the flow's last step, so the
 // waiting screen reuses the step model of the flow that opened it. It must not
 // append a trailing step the flow never lands on: a stepper that grows from one
 // dot to two the moment you press Connect reads as a step you missed.
-const OAUTH_SIGN_IN_STEP_LABELS = ["Sign in"];
+const OAUTH_SIGN_IN_STEP_LABELS = [t("connSetup.signIn", { defaultValue: "Sign in" })];
 
 /**
  * Which identity a fresh connection should default to (PAP-17835).
@@ -606,13 +607,13 @@ export function ConnectionSetupFlow(props: ConnectionSetupFlowProps = {}) {
   const existingView = useQueryView(existing);
   const provider = source || existing.data?.config?.sourceTemplateKey;
   const method = searchParams.get("method") || existing.data?.config?.connectionMethodKey;
-  if (lookup && (existingView.kind === "loading" || existingView.kind === "reconnecting")) return <p className="p-6 text-sm text-muted-foreground">Loading connection…</p>;
-  if (lookup && existingView.kind === "error") return <div role="alert" className="space-y-3 p-6"><p>Could not load this connection. Your saved access and credentials have not changed.</p><Button variant="outline" onClick={() => void existing.refetch()}>Try again</Button></div>;
+  if (lookup && (existingView.kind === "loading" || existingView.kind === "reconnecting")) return <p className="p-6 text-sm text-muted-foreground">{t("connSetup.loadingConnection", { defaultValue: "Loading connection…" })}</p>;
+  if (lookup && existingView.kind === "error") return <div role="alert" className="space-y-3 p-6"><p>{t("connSetup.couldNotLoadConnection", { defaultValue: "Could not load this connection. Your saved access and credentials have not changed." })}</p><Button variant="outline" onClick={() => void existing.refetch()}>{t("connSetup.tryAgain", { defaultValue: "Try again" })}</Button></div>;
   if (gatedDefinitions.length) {
-    if (!availability.loaded) return <p role="status" className="p-6 text-sm text-muted-foreground">Loading connection settings…</p>;
-    if (availability.failed) return <p role="alert" className="p-6 text-destructive text-sm">Could not load connector availability. Refresh to try again.</p>;
+    if (!availability.loaded) return <p role="status" className="p-6 text-sm text-muted-foreground">{t("connSetup.loadingConnectionSettings", { defaultValue: "Loading connection settings…" })}</p>;
+    if (availability.failed) return <p role="alert" className="p-6 text-destructive text-sm">{t("connSetup.couldNotLoadConnectorAvailability", { defaultValue: "Could not load connector availability. Refresh to try again." })}</p>;
     const disabled = gatedDefinitions.find(app => !availability.enabled(app));
-    if (disabled) return <p role="status" className="p-6 text-sm text-muted-foreground">{disabled.name} is not available on this instance.</p>;
+    if (disabled) return <p role="status" className="p-6 text-sm text-muted-foreground">{t("connSetup.notAvailableOnInstance", { name: disabled.name, defaultValue: "{{name}} is not available on this instance." })}</p>;
   }
   if (!props.byoOnly && (props.credentialSource ?? "paperclip_vault") === "paperclip_vault"
     && isRemoteMcpConnectorId(provider) && (!method || isRemoteMcpConnectorMethod(provider, method))) {
@@ -833,7 +834,7 @@ function StandardConnectionSetupFlow({
     try {
       await toolsApi.cancelFirstSignIn(connectionId);
     } catch (error) {
-      pushToast({ title: "Couldn’t cancel sign-in", body: `${describeError(error).body} Click Cancel to try again.`, tone: "error" });
+      pushToast({ title: t("connSetup.couldntCancelSignIn", { defaultValue: "Couldn’t cancel sign-in" }), body: t("connSetup.errorClickCancelToTryAgain", { error: describeError(error).body, defaultValue: "{{error}} Click Cancel to try again." }), tone: "error" });
       return false;
     } finally {
       setCancellingSignIn(false);
@@ -900,7 +901,7 @@ function StandardConnectionSetupFlow({
     const popup = oauthPopupRef.current;
     if (!popup || popup.closed) {
       setOAuthPhase("error");
-      setOAuthError("Paperclip couldn’t open the sign-in window. Open sign-in in a new tab to continue.");
+      setOAuthError(t("connSetup.couldntOpenSignInWindow", { defaultValue: "Paperclip couldn’t open the sign-in window. Open sign-in in a new tab to continue." }));
       onPhaseChange?.("needs_retry");
       return;
     }
@@ -923,7 +924,7 @@ function StandardConnectionSetupFlow({
     const timer = window.setInterval(() => {
       if (!oauthPopupRef.current?.closed) return;
       setOAuthPhase("error");
-      setOAuthError("The sign-in window closed. If authorization did not finish, try again.");
+      setOAuthError(t("connSetup.signInWindowClosed", { defaultValue: "The sign-in window closed. If authorization did not finish, try again." }));
       setAuthorizationFallbackUrl(null);
       onPhaseChange?.("needs_retry");
     }, 1_000);
@@ -943,7 +944,7 @@ function StandardConnectionSetupFlow({
       if (target.kind === "reauthentication") {
         const destination = oauthPopupRef.current;
         if (!destination || destination.closed || !start.handoff) {
-          throw new Error("Paperclip couldn’t preserve this sign-in while refreshing your account.");
+          throw new Error(t("connSetup.couldntPreserveSignIn", { defaultValue: "Paperclip couldn’t preserve this sign-in while refreshing your account." }));
         }
         savePendingCloudHandoff(start.handoff, destination.sessionStorage);
         clearManualOAuthContext();
@@ -1017,7 +1018,7 @@ function StandardConnectionSetupFlow({
           try {
             const verified = await connectionIntentsApi.setupOptions(connectionIntentId);
             if (disposed || !account.isCurrentScope()) return;
-            if (verified.interaction.status !== "accepted") throw new Error("Authorization has not been confirmed yet. Try again.");
+            if (verified.interaction.status !== "accepted") throw new Error(t("connSetup.authorizationNotConfirmed", { defaultValue: "Authorization has not been confirmed yet. Try again." }));
             navigate(`/issues/${verified.interaction.issueId}`);
           } catch (error) {
             if (disposed || !account.isCurrentScope()) return;
@@ -1034,7 +1035,7 @@ function StandardConnectionSetupFlow({
         setOAuthError(
           providerError && providerError !== "access_denied"
             ? oauthFailureMessage(readConnectionIntentOAuthFailureCode(event.data), providerError)
-            : "Authorization was cancelled. You can try again.",
+            : t("connSetup.authorizationCancelled", { defaultValue: "Authorization was cancelled. You can try again." }),
         );
         onPhaseChange?.("needs_retry");
         return;
@@ -1085,7 +1086,7 @@ function StandardConnectionSetupFlow({
         if (!cancelled && popupToClose) {
           setDialogOAuthConnectionId(null);
           setOAuthPhase("error");
-          setOAuthError("Could not confirm the connection. Try again.");
+          setOAuthError(t("connSetup.couldNotConfirmConnection", { defaultValue: "Could not confirm the connection. Try again." }));
         }
       } finally {
         checking = false;
@@ -1118,7 +1119,7 @@ function StandardConnectionSetupFlow({
         setOAuthError(
           outcome === "denied" || outcome === "failed"
             ? oauthCallbackErrorMessage(outcome, failure?.code ?? null, failure?.providerError ?? null)
-            : "Authorization did not complete. Finish setup in the sign-in window or try again.",
+            : t("connSetup.authorizationDidNotComplete", { defaultValue: "Authorization did not complete. Finish setup in the sign-in window or try again." }),
         );
         return;
       }
@@ -1211,8 +1212,8 @@ function StandardConnectionSetupFlow({
   useEffect(() => {
     if (host !== "page") return;
     setBreadcrumbs([
-      { label: "Plugins", href: "/apps" },
-      { label: vercelConnectMode ? "Vercel Connect" : byoOnly ? "Connect your own tool" : "Connect an app" },
+      { label: t("connSetup.plugins", { defaultValue: "Plugins" }), href: "/apps" },
+      { label: vercelConnectMode ? t("connSetup.vercelConnect", { defaultValue: "Vercel Connect" }) : byoOnly ? t("connSetup.connectYourOwnTool", { defaultValue: "Connect your own tool" }) : t("connSetup.connectAnApp", { defaultValue: "Connect an app" }) },
     ]);
     return () => setBreadcrumbs([]);
   }, [byoOnly, host, setBreadcrumbs, vercelConnectMode]);
@@ -1492,7 +1493,7 @@ function StandardConnectionSetupFlow({
       // Leave the durable selection untouched instead of saving form defaults.
       if (connectionIntentId && !aiConnection && !resumeConnectionId && !reconnectConnection && !resumableOAuthConnection) {
         if (requiredAgentId && installChoice !== "all" && !installAgentIds.has(requiredAgentId)) {
-          throw new Error("Include the requesting agent or choose all agents to continue this task.");
+          throw new Error(t("connSetup.includeRequestingAgent", { defaultValue: "Include the requesting agent or choose all agents to continue this task." }));
         }
         await connectionIntentsApi.setPhase(connectionIntentId, "authorizing", {
           connectionId: connection.id,
@@ -1671,7 +1672,7 @@ function StandardConnectionSetupFlow({
     mutationFn: async (entryOverride?: AppDefinition) => {
       if (requiredAgentId && !resumeConnectionId && !reconnectConnectionId
         && installChoice !== "all" && !installAgentIds.has(requiredAgentId)) {
-        throw new Error("Include the requesting agent or choose all agents to continue this task.");
+        throw new Error(t("connSetup.includeRequestingAgent", { defaultValue: "Include the requesting agent or choose all agents to continue this task." }));
       }
       const connectEntry = entryOverride ?? entry;
       let result: ConnectToolAppResult;
@@ -1737,7 +1738,7 @@ function StandardConnectionSetupFlow({
           oauthClientSecret: linkOAuthClientSecret,
         });
         const connectionName = connectionNameForGrantKind(
-          genericPayload.name ?? defaultGenericMcpName(linkUrl) ?? "Custom app",
+          genericPayload.name ?? defaultGenericMcpName(linkUrl) ?? t("connSetup.customApp", { defaultValue: "Custom app" }),
           effectiveGrantKind,
         );
         const genericResumeId = genericDraftResume.resolve({
@@ -1865,7 +1866,7 @@ function StandardConnectionSetupFlow({
         return;
       }
       pushToast({
-        title: "Couldn’t connect",
+        title: t("connSetup.couldntConnect", { defaultValue: "Couldn’t connect" }),
         body: describeError(error).body,
         tone: "error",
       });
@@ -2024,7 +2025,7 @@ function StandardConnectionSetupFlow({
     if (automaticOAuth && directOAuthRetryingRef.current) return;
     if (automaticOAuth && (applicationsView.kind === "error" || connectionsView.kind === "error")) {
       setOAuthPhase("error");
-      setOAuthError("Paperclip couldn’t check for an existing connection. Try again.");
+      setOAuthError(t("connSetup.couldntCheckExistingConnection", { defaultValue: "Paperclip couldn’t check for an existing connection. Try again." }));
       setStep("key");
       return;
     }
@@ -2276,7 +2277,7 @@ function StandardConnectionSetupFlow({
         (catalogEntryId) => enabledIds.includes(catalogEntryId),
       );
       if (requiredAgentId && installChoice !== "all" && !installAgentIds.has(requiredAgentId)) {
-        throw new Error("Include the requesting agent or choose all agents to continue this task.");
+        throw new Error(t("connSetup.includeRequestingAgent", { defaultValue: "Include the requesting agent or choose all agents to continue this task." }));
       }
       // The Access step asks one question about agent reach, so profile access
       // and installs are committed to the same target set instead of drifting
@@ -2319,7 +2320,7 @@ function StandardConnectionSetupFlow({
       // rather than stranding them on a half-made connection.
       setAppStep("key");
       pushToast({
-        title: "Couldn’t finish setup",
+        title: t("connSetup.couldntFinishSetup", { defaultValue: "Couldn’t finish setup" }),
         body: describeError(error).body,
         tone: "error",
       });
@@ -2327,7 +2328,7 @@ function StandardConnectionSetupFlow({
   });
 
   if (!selectedCompanyId) {
-    return <div className="p-6 text-sm text-muted-foreground">Select an organization to connect apps.</div>;
+    return <div className="p-6 text-sm text-muted-foreground">{t("connSetup.selectOrganization", { defaultValue: "Select an organization to connect apps." })}</div>;
   }
 
   if (
@@ -2336,9 +2337,9 @@ function StandardConnectionSetupFlow({
   ) {
     return (
       <div className="mx-auto max-w-xl rounded-xl border border-border bg-card p-6">
-        <h2 className="text-lg font-semibold text-foreground">Couldn’t load connection setup</h2>
+        <h2 className="text-lg font-semibold text-foreground">{t("connSetup.couldntLoadConnectionSetup", { defaultValue: "Couldn’t load connection setup" })}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Paperclip couldn’t check the retained connection. The retained connection was not changed.
+          {t("connSetup.couldntCheckRetainedConnection", { defaultValue: "Paperclip couldn’t check the retained connection. The retained connection was not changed." })}
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
           <Button
@@ -2354,10 +2355,10 @@ function StandardConnectionSetupFlow({
               }
             }}
           >
-            Try again
+            {t("connSetup.tryAgain", { defaultValue: "Try again" })}
           </Button>
           <Button type="button" variant="outline" onClick={() => navigate("/apps")}>
-            Back to apps
+            {t("connSetup.backToApps", { defaultValue: "Back to apps" })}
           </Button>
         </div>
       </div>
@@ -2371,7 +2372,7 @@ function StandardConnectionSetupFlow({
     && [connectionsView, applicationsView, galleryView].some((view) => view.kind === "reconnecting")
   ) {
     return (
-      <div className="mx-auto max-w-xl space-y-4" aria-label={resumeConnectionId ? "Loading saved connection setup" : "Loading retained connection setup"}>
+      <div className="mx-auto max-w-xl space-y-4" aria-label={resumeConnectionId ? t("connSetup.loadingSavedConnectionSetup", { defaultValue: "Loading saved connection setup" }) : t("connSetup.loadingRetainedConnectionSetup", { defaultValue: "Loading retained connection setup" })}>
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-40 w-full rounded-xl" />
       </div>
@@ -2381,12 +2382,12 @@ function StandardConnectionSetupFlow({
   if (resumeConnectionId && connectionsQuery.isFetchedAfterMount && !resumeConnection) {
     return (
       <div className="mx-auto max-w-xl rounded-xl border border-border bg-card p-6">
-        <h2 className="text-lg font-semibold text-foreground">This setup can’t be resumed</h2>
+        <h2 className="text-lg font-semibold text-foreground">{t("connSetup.setupCantBeResumed", { defaultValue: "This setup can’t be resumed" })}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          The saved connection no longer exists or is not available to this organization.
+          {t("connSetup.savedConnectionGone", { defaultValue: "The saved connection no longer exists or is not available to this organization." })}
         </p>
         <Button type="button" variant="outline" className="mt-5" onClick={() => navigate("/apps")}>
-          Back to apps
+          {t("connSetup.backToApps", { defaultValue: "Back to apps" })}
         </Button>
       </div>
     );
@@ -2401,12 +2402,12 @@ function StandardConnectionSetupFlow({
   ) {
     return (
       <div className="mx-auto max-w-xl rounded-xl border border-border bg-card p-6">
-        <h2 className="text-lg font-semibold text-foreground">This setup can’t be resumed</h2>
+        <h2 className="text-lg font-semibold text-foreground">{t("connSetup.setupCantBeResumed", { defaultValue: "This setup can’t be resumed" })}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          This saved draft does not match the requested provider. The connection was not changed.
+          {t("connSetup.savedDraftMismatch", { defaultValue: "This saved draft does not match the requested provider. The connection was not changed." })}
         </p>
         <Button type="button" variant="outline" className="mt-5" onClick={() => navigate("/apps")}>
-          Back to apps
+          {t("connSetup.backToApps", { defaultValue: "Back to apps" })}
         </Button>
       </div>
     );
@@ -2420,14 +2421,14 @@ function StandardConnectionSetupFlow({
   ) {
     return (
       <div className="mx-auto max-w-xl rounded-xl border border-border bg-card p-6">
-        <h2 className="text-lg font-semibold text-foreground">This connection can’t be reconnected</h2>
+        <h2 className="text-lg font-semibold text-foreground">{t("connSetup.connectionCantBeReconnected", { defaultValue: "This connection can’t be reconnected" })}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
           {!reconnectConnection
-            ? "The retained connection no longer exists or is not available to this organization."
-            : "This reconnect link does not match the retained connection's provider."}
+            ? t("connSetup.retainedConnectionGone", { defaultValue: "The retained connection no longer exists or is not available to this organization." })
+            : t("connSetup.reconnectLinkMismatch", { defaultValue: "This reconnect link does not match the retained connection's provider." })}
         </p>
         <Button type="button" variant="outline" className="mt-5" onClick={() => navigate("/apps")}>
-          Back to apps
+          {t("connSetup.backToApps", { defaultValue: "Back to apps" })}
         </Button>
       </div>
     );
@@ -2436,16 +2437,16 @@ function StandardConnectionSetupFlow({
   if ((resumeConnectionId || reconnectConnectionId) && galleryView.kind === "error") {
     return (
       <div className="mx-auto max-w-xl rounded-xl border border-border bg-card p-6">
-        <h2 className="text-lg font-semibold text-foreground">Couldn’t load connection setup</h2>
+        <h2 className="text-lg font-semibold text-foreground">{t("connSetup.couldntLoadConnectionSetup", { defaultValue: "Couldn’t load connection setup" })}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Paperclip couldn’t load the provider details needed to restore this connection. The retained connection was not changed.
+          {t("connSetup.couldntLoadProviderDetails", { defaultValue: "Paperclip couldn’t load the provider details needed to restore this connection. The retained connection was not changed." })}
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
           <Button type="button" onClick={galleryView.retry} disabled={galleryView.isFetching}>
-            Try again
+            {t("connSetup.tryAgain", { defaultValue: "Try again" })}
           </Button>
           <Button type="button" variant="outline" onClick={() => navigate("/apps")}>
-            Back to apps
+            {t("connSetup.backToApps", { defaultValue: "Back to apps" })}
           </Button>
         </div>
       </div>
@@ -2455,12 +2456,12 @@ function StandardConnectionSetupFlow({
   if (reconnectConnectionId && unavailableReconnectId === reconnectConnectionId) {
     return (
       <div className="mx-auto max-w-xl rounded-xl border border-border bg-card p-6">
-        <h2 className="text-lg font-semibold text-foreground">This connection can’t be reconnected</h2>
+        <h2 className="text-lg font-semibold text-foreground">{t("connSetup.connectionCantBeReconnected", { defaultValue: "This connection can’t be reconnected" })}</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          Paperclip no longer has a supported setup method for this retained connection. The retained connection was not changed.
+          {t("connSetup.noSupportedSetupMethod", { defaultValue: "Paperclip no longer has a supported setup method for this retained connection. The retained connection was not changed." })}
         </p>
         <Button type="button" variant="outline" className="mt-5" onClick={() => navigate("/apps")}>
-          Back to apps
+          {t("connSetup.backToApps", { defaultValue: "Back to apps" })}
         </Button>
       </div>
     );
@@ -2473,7 +2474,7 @@ function StandardConnectionSetupFlow({
     || hydratedResumeConnectionId !== resumeConnection?.id
   )) {
     return (
-      <div className="mx-auto max-w-xl space-y-4" aria-label="Loading saved connection setup">
+      <div className="mx-auto max-w-xl space-y-4" aria-label={t("connSetup.loadingSavedConnectionSetup", { defaultValue: "Loading saved connection setup" })}>
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-40 w-full rounded-xl" />
       </div>
@@ -2487,7 +2488,7 @@ function StandardConnectionSetupFlow({
     || Boolean(requestedAppKey && !entry)
   )) {
     return (
-      <div className="mx-auto max-w-xl space-y-4" aria-label="Loading retained connection setup">
+      <div className="mx-auto max-w-xl space-y-4" aria-label={t("connSetup.loadingRetainedConnectionSetup", { defaultValue: "Loading retained connection setup" })}>
         <Skeleton className="h-8 w-48" />
         <Skeleton className="h-40 w-full rounded-xl" />
       </div>
@@ -2499,16 +2500,16 @@ function StandardConnectionSetupFlow({
       <div className="max-w-5xl" data-testid="connection-existing-choice">
         <div className="mb-6">
           <h1 className="text-2xl font-bold tracking-tight">
-            Use an existing {requestedAppKey ? "connection" : "app connection"}
+            {t("connSetup.useExisting", { noun: requestedAppKey ? t("connSetup.connection", { defaultValue: "connection" }) : t("connSetup.appConnection", { defaultValue: "app connection" }), defaultValue: "Use an existing {{noun}}" })}
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Reuse a connection without changing who already has access, or connect a new one.
+            {t("connSetup.reuseConnection", { defaultValue: "Reuse a connection without changing who already has access, or connect a new one." })}
           </p>
         </div>
         <ConnectionChoiceList
           choices={existingConnections.map((connection) => ({
             id: connection.id, name: connection.name,
-            description: connection.status === "active" && connection.enabled ? "Ready to use" : "Setup needs attention",
+            description: connection.status === "active" && connection.enabled ? t("connSetup.readyToUse", { defaultValue: "Ready to use" }) : t("connSetup.setupNeedsAttention", { defaultValue: "Setup needs attention" }),
           }))}
           pendingId={existingConnectionPendingId}
           onSelect={async (id) => {
@@ -2526,9 +2527,9 @@ function StandardConnectionSetupFlow({
         ) : null}
         <div className="mt-5 flex flex-wrap gap-2">
           <Button type="button" variant="outline" onClick={() => setShowConnectionChoice(false)}>
-            {configuredConnection ? "Review connection setup" : "Connect new"}
+            {configuredConnection ? t("connSetup.reviewConnectionSetup", { defaultValue: "Review connection setup" }) : t("connSetup.connectNew", { defaultValue: "Connect new" })}
           </Button>
-          {onCancel ? <Button type="button" variant="ghost" onClick={onCancel}>Cancel</Button> : null}
+          {onCancel ? <Button type="button" variant="ghost" onClick={onCancel}>{t("connSetup.cancel", { defaultValue: "Cancel" })}</Button> : null}
         </div>
       </div>
     );
@@ -2598,14 +2599,14 @@ function StandardConnectionSetupFlow({
       notice={[
         galleryQuery.data?.capabilities?.canCreateOrganizationGrant === false
           ? galleryQuery.data.capabilities.organizationGrantReason
-            ?? "Only a connection manager can share this credential with the organization."
+            ?? t("connSetup.onlyConnectionManagerCanShare", { defaultValue: "Only a connection manager can share this credential with the organization." })
           : null,
         galleryQuery.data?.capabilities?.canSetCompanyInstall === false
           ? galleryQuery.data.capabilities.companyInstallReason
-            ?? "Only someone who can configure this connection can give every agent access."
+            ?? t("connSetup.onlyConfigurerCanGiveAllAccess", { defaultValue: "Only someone who can configure this connection can give every agent access." })
           : null,
-        requestedAgentId ? "This task grants access only to the agent that asked for it." : null,
-        requiredAgentId ? "Include the requesting agent when choosing specific agents." : null,
+        requestedAgentId ? t("connSetup.taskGrantsAccessOnlyToRequester", { defaultValue: "This task grants access only to the agent that asked for it." }) : null,
+        requiredAgentId ? t("connSetup.includeRequestingAgentWhenChoosing", { defaultValue: "Include the requesting agent when choosing specific agents." }) : null,
       ].filter((reason): reason is string => Boolean(reason))}
       authKind={accessStepAuthKind}
       grantKinds={fixedGrantKind ? [fixedGrantKind] : accessStepMethod?.grantKinds}
@@ -2753,7 +2754,7 @@ function StandardConnectionSetupFlow({
       oauthPopupRef.current?.close();
       oauthPopupRef.current = null;
       setOAuthPhase("error");
-      setOAuthError("Paperclip couldn’t check for an existing connection. Try again.");
+      setOAuthError(t("connSetup.couldntCheckExistingConnection", { defaultValue: "Paperclip couldn’t check for an existing connection. Try again." }));
     } finally {
       if (pendingOAuthLookupRef.current === lookup) {
         if (!isCurrentLookup()) {
@@ -2835,7 +2836,7 @@ function StandardConnectionSetupFlow({
     return (
       <OAuthConnectStateScreen
         identity={{
-          name: linkName.trim() || endpointHost(linkUrl) || "this server",
+          name: linkName.trim() || endpointHost(linkUrl) || t("connSetup.thisServer", { defaultValue: "this server" }),
           unverifiedHost: endpointHost(linkUrl),
         }}
         // A pasted endpoint walks the generic wizard, so keep that model rather
@@ -2885,7 +2886,7 @@ function StandardConnectionSetupFlow({
   const appName =
     connectResult?.application.name ??
     entry?.name ??
-    (linkName.trim() || defaultGenericMcpName(linkUrl) || "this app");
+    (linkName.trim() || defaultGenericMcpName(linkUrl) || t("connSetup.thisApp", { defaultValue: "this app" }));
   const credentialSourceApps = vercelConnectMode
     ? visibleGalleryApps.filter(
         (app) => connectionMethodsForCredentialSource(app, credentialSource).length > 0,
@@ -2953,7 +2954,7 @@ function StandardConnectionSetupFlow({
     defaults={reconnectConnection ? undefined : connectionDefaults}
     companyId={selectedCompanyId} provider={aiMethod.provider} fixedMethod={Boolean(aiConnection && aiConnection.mode !== "responsible_user")} initialMethod={reconnectConnection?.connectionPurpose === "ai" ? (reconnectConnection.config?.ai as { method: "subscription" | "api_key" }).method : aiMethod.method}
     connectionId={reconnectConnection?.connectionPurpose === "ai" ? reconnectConnection.id : undefined}
-    name={reconnectConnection?.connectionPurpose === "ai" ? reconnectConnection.name : galleryName || `My ${entry.name} ${aiMethod.method === "subscription" ? "subscription" : "API"}`}
+    name={reconnectConnection?.connectionPurpose === "ai" ? reconnectConnection.name : galleryName || t("connSetup.myProviderCredential", { name: entry.name, kind: aiMethod.method === "subscription" ? t("connSetup.subscription", { defaultValue: "subscription" }) : "API", defaultValue: "My {{name}} {{kind}}" })}
     ownership={(reconnectConnection?.connectionPurpose === "ai" ? reconnectConnection.credentialPolicy === "shared" : effectiveGrantKind === "organization") ? "shared" : "personal"}
     agentIds={[...installAgentIds]} allAgents={installChoice === "all"}
     onCancel={cancelSetup}
@@ -2961,18 +2962,18 @@ function StandardConnectionSetupFlow({
   /> : undefined);
   // One screen per connector (PAP-659): a selected app has a single step, so
   // its stepper collapses to nothing rather than showing one lonely dot.
-  const stepLabels = reconnectConnection?.connectionPurpose === "ai" ? ["Reconnect account"] : credentialStep !== undefined
-    ? ["Connect account"]
+  const stepLabels = reconnectConnection?.connectionPurpose === "ai" ? [t("connSetup.reconnectAccount", { defaultValue: "Reconnect account" })] : credentialStep !== undefined
+    ? [t("connSetup.connectAccount", { defaultValue: "Connect account" })]
     : zapierSource
     ? ZAPIER_STEP_LABELS
     : entry && setupCredentialSourceMethods.length > 1
-      ? ["Choose connection"]
+      ? [t("connSetup.chooseConnection", { defaultValue: "Choose connection" })]
     : entry && setupCredentialSourceMethods[0]?.auth === "oauth"
-      ? ["Sign in"]
+      ? [t("connSetup.signIn", { defaultValue: "Sign in" })]
     : isGoogleSheetsRobotMethod(entry, connectionMethodKey)
-      ? ["Share sheet"]
+      ? [t("connSetup.shareSheet", { defaultValue: "Share sheet" })]
       : entry
-        ? ["Add your key"]
+        ? [t("connSetup.addYourKey", { defaultValue: "Add your key" })]
       : byo
         ? BYO_STEP_LABELS
       : STEP_LABELS;
@@ -2988,11 +2989,11 @@ function StandardConnectionSetupFlow({
       subtitle={
         step === "gallery"
           ? vercelConnectMode
-            ? "Choose a reviewed app to connect through Vercel."
-            : "Pick the app you want your agents to use."
+            ? t("connSetup.chooseReviewedApp", { defaultValue: "Choose a reviewed app to connect through Vercel." })
+            : t("connSetup.pickAppForAgents", { defaultValue: "Pick the app you want your agents to use." })
           : stepLabels.length <= 1
             ? undefined
-            : `Step ${stepIndex + 1} of ${stepLabels.length}`
+            : t("connSetup.stepXOfY", { current: stepIndex + 1, total: stepLabels.length, defaultValue: "Step {{current}} of {{total}}" })
       }
       step={step}
       activeIndex={stepIndex}
@@ -3050,9 +3051,9 @@ function StandardConnectionSetupFlow({
 
       {managedConnectorUnavailable && entry ? (
         <div className="mx-auto max-w-xl rounded-xl border border-border bg-card p-6">
-          <h2 className="text-lg font-semibold text-foreground">{entry.name} sign-in is unavailable</h2>
+          <h2 className="text-lg font-semibold text-foreground">{t("connSetup.signInUnavailable", { name: entry.name, defaultValue: "{{name}} sign-in is unavailable" })}</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            {entry.name} sign-in is not currently available on this instance. Try again shortly or contact your instance administrator.
+            {t("connSetup.signInUnavailableDetail", { name: entry.name, defaultValue: "{{name}} sign-in is not currently available on this instance. Try again shortly or contact your instance administrator." })}
           </p>
           <FallbackConnectionMethods
             appName={entry.name}
@@ -3063,7 +3064,7 @@ function StandardConnectionSetupFlow({
           />
           {connectionDefaults}
           <div className="mt-6 flex items-center justify-between gap-3">
-            <Button type="button" variant="ghost" onClick={backToGallery}>Back</Button>
+            <Button type="button" variant="ghost" onClick={backToGallery}>{t("connSetup.back", { defaultValue: "Back" })}</Button>
             <Button
               type="button"
               disabled={galleryQuery.isFetching}
@@ -3072,7 +3073,7 @@ function StandardConnectionSetupFlow({
               }}
             >
               {galleryQuery.isFetching ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
-              Try again
+              {t("connSetup.tryAgain", { defaultValue: "Try again" })}
             </Button>
           </div>
         </div>
@@ -3131,11 +3132,11 @@ function StandardConnectionSetupFlow({
             if (isGoogleSheetsRobotMethod(entry, connectionMethodKey)) {
               const parsed = parseGoogleSheetIds(googleSheetsLinks);
               if (parsed.invalidCount > 0) {
-                setGoogleSheetsError("That doesn't look like a Google Sheets link.");
+                setGoogleSheetsError(t("connSetup.invalidGoogleSheetsLink", { defaultValue: "That doesn't look like a Google Sheets link." }));
                 return;
               }
               if (parsed.ids.length === 0) {
-                setGoogleSheetsError("Paste at least one Google Sheets link.");
+                setGoogleSheetsError(t("connSetup.pasteAtLeastOneSheetLink", { defaultValue: "Paste at least one Google Sheets link." }));
                 return;
               }
             }
@@ -3176,7 +3177,7 @@ function StandardConnectionSetupFlow({
           The Access step used to carry that wait; without it the connect screen
           has to show the wait itself rather than render nothing. */}
       {step === "key" && !entry && !linkUrl && !zapierSource && requestedAppKey && (
-        <div className="mx-auto max-w-xl" aria-busy="true" aria-label={`Loading ${requestedAppKey} setup`}>
+        <div className="mx-auto max-w-xl" aria-busy="true" aria-label={t("connSetup.loadingAppSetup", { appKey: requestedAppKey, defaultValue: "Loading {{appKey}} setup" })}>
           <Skeleton className="h-6 w-2/3 rounded-md" />
           <Skeleton className="mt-3 h-4 w-full rounded-md" />
           <Skeleton className="mt-8 h-11 w-40 rounded-md" />
@@ -3228,7 +3229,7 @@ function StandardConnectionSetupFlow({
             && reconnectConnection.status !== "archived"
             && reconnectConnection.firstSignInPending !== true
               ? <p className="text-sm text-muted-foreground">
-                  Your existing agent access and action permissions will stay unchanged.
+                  {t("connSetup.existingAccessUnchanged", { defaultValue: "Your existing agent access and action permissions will stay unchanged." })}
                 </p>
               : connectionDefaults
           }
@@ -3343,39 +3344,39 @@ export function OAuthConnectStateScreen({
   onBack: () => void;
   onCancel: () => void;
 }) {
-  const serverName = entry?.name ?? identity?.name ?? "this server";
+  const serverName = entry?.name ?? identity?.name ?? t("connSetup.thisServer", { defaultValue: "this server" });
   const unverifiedHost = entry ? null : identity?.unverifiedHost ?? null;
-  const approvalAction = entry ? "choose a workspace and approve access" : "sign in and approve access";
+  const approvalAction = entry ? t("connSetup.chooseWorkspaceAndApprove", { defaultValue: "choose a workspace and approve access" }) : t("connSetup.signInAndApprove", { defaultValue: "sign in and approve access" });
   const status = phase === "entry"
     ? {
         title: resuming
-          ? `Finish connecting ${serverName}`
-          : `Connect ${serverName} to Paperclip`,
+          ? t("connSetup.finishConnecting", { serverName, defaultValue: "Finish connecting {{serverName}}" })
+          : t("connSetup.connectToPaperclip", { serverName, defaultValue: "Connect {{serverName}} to Paperclip" }),
         body: resuming
-          ? `Your connection is saved. Continue in ${serverName} to approve access; its identity and agent access will stay the same.`
-          : `Paperclip will open ${serverName} so you can ${approvalAction}.`,
+          ? t("connSetup.connectionSavedContinue", { serverName, defaultValue: "Your connection is saved. Continue in {{serverName}} to approve access; its identity and agent access will stay the same." })
+          : t("connSetup.paperclipWillOpen", { serverName, approvalAction, defaultValue: "Paperclip will open {{serverName}} so you can {{approvalAction}}." }),
       }
     : phase === "starting"
       ? {
-          title: "Preparing secure sign-in",
-          body: `Paperclip is creating a secure ${serverName} connection.`,
+          title: t("connSetup.preparingSecureSignIn", { defaultValue: "Preparing secure sign-in" }),
+          body: t("connSetup.creatingSecureConnection", { serverName, defaultValue: "Paperclip is creating a secure {{serverName}} connection." }),
         }
       : phase === "redirecting"
         ? {
-            title: `Waiting for ${serverName}`,
+            title: t("connSetup.waitingForServer", { serverName, defaultValue: "Waiting for {{serverName}}" }),
             body: authorizationHost
-              ? `Continue at ${authorizationHost} to ${approvalAction}. Only approve access if you recognize that address.`
-              : `Continue in ${serverName} to ${approvalAction}.`,
+              ? t("connSetup.continueAtHost", { authorizationHost, approvalAction, defaultValue: "Continue at {{authorizationHost}} to {{approvalAction}}. Only approve access if you recognize that address." })
+              : t("connSetup.continueInServer", { serverName, approvalAction, defaultValue: "Continue in {{serverName}} to {{approvalAction}}." }),
           }
         : {
-            title: `${serverName} couldn’t connect`,
-            body: error ?? "Paperclip couldn’t start secure sign-in. Try again.",
+            title: t("connSetup.serverCouldntConnect", { serverName, defaultValue: "{{serverName}} couldn’t connect" }),
+            body: error ?? t("connSetup.couldntStartSecureSignIn", { defaultValue: "Paperclip couldn’t start secure sign-in. Try again." }),
           };
 
   return (
     <div className="max-w-5xl">
       <StepHeader
-        subtitle={entry ? "Secure sign-in" : "Secure MCP sign-in"}
+        subtitle={entry ? t("connSetup.secureSignIn", { defaultValue: "Secure sign-in" }) : t("connSetup.secureMcpSignIn", { defaultValue: "Secure MCP sign-in" })}
         step="key"
         activeIndex={steps.activeIndex}
         labels={steps.labels}
@@ -3408,7 +3409,7 @@ export function OAuthConnectStateScreen({
             {recoveryActions.installationUrl ? (
               <Button type="button" variant="outline" asChild>
                 <a href={recoveryActions.installationUrl} target="_blank" rel="noreferrer">
-                  Install Paperclip on GitHub
+                  {t("connSetup.installOnGitHub", { defaultValue: "Install Paperclip on GitHub" })}
                   <ArrowUpRight className="ml-1.5 h-3.5 w-3.5" />
                 </a>
               </Button>
@@ -3416,7 +3417,7 @@ export function OAuthConnectStateScreen({
             {recoveryActions.managementUrl ? (
               <Button type="button" variant="ghost" asChild>
                 <a href={recoveryActions.managementUrl} target="_blank" rel="noreferrer">
-                  Manage repositories on GitHub
+                  {t("connSetup.manageRepositoriesOnGitHub", { defaultValue: "Manage repositories on GitHub" })}
                 </a>
               </Button>
             ) : null}
@@ -3427,30 +3428,30 @@ export function OAuthConnectStateScreen({
           {phase === "error" || phase === "entry" ? (
             <Button type="button" onClick={onRetry} disabled={!settingsValid || cancelling}>
               {phase === "entry"
-                ? resuming ? `Finish with ${serverName}` : `Continue to ${serverName}`
-                : "Try again"}
+                ? resuming ? t("connSetup.finishWithServer", { serverName, defaultValue: "Finish with {{serverName}}" }) : t("connSetup.continueToServer", { serverName, defaultValue: "Continue to {{serverName}}" })
+                : t("connSetup.tryAgain", { defaultValue: "Try again" })}
               {phase === "entry" ? <ArrowUpRight className="h-4 w-4" aria-hidden="true" /> : null}
             </Button>
           ) : phase === "redirecting" && authorizationUrl ? (
             <Button asChild>
               <a href={authorizationUrl} target="_blank" rel="noopener noreferrer" onClick={onOpenAuthorization}>
-                Open sign-in in a new tab
+                {t("connSetup.openSignInNewTab", { defaultValue: "Open sign-in in a new tab" })}
                 <ArrowUpRight className="ml-1.5 h-4 w-4" aria-hidden="true" />
               </a>
             </Button>
           ) : (
             <Button type="button" disabled>
-              Preparing…
+              {t("connSetup.preparing", { defaultValue: "Preparing…" })}
             </Button>
           )}
           {authorizationUrl && (phase === "error" || phase === "entry") ? (
             <Button variant="outline" asChild>
               <a href={authorizationUrl} target="_blank" rel="noopener noreferrer" onClick={onOpenAuthorization}>
-                Open sign-in in a new tab
+                {t("connSetup.openSignInNewTab", { defaultValue: "Open sign-in in a new tab" })}
               </a>
             </Button>
           ) : null}
-          <Button type="button" variant="ghost" onClick={onBack} disabled={cancelling}>Back</Button>
+          <Button type="button" variant="ghost" onClick={onBack} disabled={cancelling}>{t("connSetup.back", { defaultValue: "Back" })}</Button>
         </div>
         {manualCodeCompletion && (phase === "redirecting" || (phase === "error" && Boolean(authorizationUrl))) ? (
           <ManualOAuthCodePanel {...manualCodeCompletion} />
@@ -3498,7 +3499,7 @@ function ZapierConnectStep({
           autoFocus
         />
         {link.trim() && !isZapierLink && (
-          <p className="mt-2 text-xs text-destructive">Paste a valid Zapier URL to continue.</p>
+          <p className="mt-2 text-xs text-destructive">{t("connSetup.pasteValidZapierUrl", { defaultValue: "Paste a valid Zapier URL to continue." })}</p>
         )}
       </div>
 
@@ -3506,11 +3507,11 @@ function ZapierConnectStep({
 
       <div className="mt-6 flex items-center justify-between">
         <Button variant="ghost" onClick={onBack} disabled={submitting}>
-          Back
+          {t("connSetup.back", { defaultValue: "Back" })}
         </Button>
         <Button onClick={onConnect} disabled={submitting || !isZapierLink}>
           {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-          {submitting ? "Checking…" : "Check link"}
+          {submitting ? t("connSetup.checking", { defaultValue: "Checking…" }) : t("connSetup.checkLink", { defaultValue: "Check link" })}
         </Button>
       </div>
     </div>
@@ -3578,7 +3579,7 @@ function GalleryStep({
   const continueWithLink = () => {
     const next = normalizeAppLink(linkInput);
     if (!next) {
-      setLinkError("Paste a full http or https link.");
+      setLinkError(t("connSetup.pasteFullLink", { defaultValue: "Paste a full http or https link." }));
       return;
     }
     setLinkError(null);
@@ -3601,15 +3602,15 @@ function GalleryStep({
         <div className="rounded-xl border border-border bg-card p-5">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h2 className="text-lg font-bold tracking-tight">Connect through Vercel</h2>
+              <h2 className="text-lg font-bold tracking-tight">{t("connSetup.connectThroughVercel", { defaultValue: "Connect through Vercel" })}</h2>
               <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-                Create and manage the provider connector in Vercel. Paperclip stores its reference and applies agent access, policy, approval, and audit controls here.
+                {t("connSetup.vercelConnectDescription", { defaultValue: "Create and manage the provider connector in Vercel. Paperclip stores its reference and applies agent access, policy, approval, and audit controls here." })}
               </p>
             </div>
             {vercelConnectAvailability ? (
               <Button asChild variant="outline" size="sm" className="shrink-0">
                 <a href={vercelConnectAvailability.manageUrl} target="_blank" rel="noreferrer">
-                  Open Vercel Connect
+                  {t("connSetup.openVercelConnect", { defaultValue: "Open Vercel Connect" })}
                   <ArrowUpRight className="ml-2 h-3.5 w-3.5" />
                 </a>
               </Button>
@@ -3617,7 +3618,7 @@ function GalleryStep({
           </div>
           {vercelConnectAvailability?.available === false ? (
             <InlineBanner tone="danger" compact className="mt-4">
-              {vercelConnectAvailability.reason ?? "Vercel Connect is unavailable on this instance."}
+              {vercelConnectAvailability.reason ?? t("connSetup.vercelConnectUnavailable", { defaultValue: "Vercel Connect is unavailable on this instance." })}
             </InlineBanner>
           ) : null}
         </div>
@@ -3630,7 +3631,7 @@ function GalleryStep({
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search apps…"
+              placeholder={t("connSetup.searchApps", { defaultValue: "Search apps…" })}
               className="h-11 pl-9"
             />
           </div>
@@ -3668,12 +3669,12 @@ function GalleryStep({
                   <div className="mt-3 text-xs font-semibold text-foreground">
                     {unavailable ? (
                       <span className="text-muted-foreground">
-                        {app.availability?.reason ?? vercelConnectAvailability?.reason ?? "Unavailable on this instance."}
+                        {app.availability?.reason ?? vercelConnectAvailability?.reason ?? t("connSetup.unavailableOnInstance", { defaultValue: "Unavailable on this instance." })}
                       </span>
                     ) : oauthBlocked ? (
-                      <span className="text-muted-foreground">Unavailable</span>
+                      <span className="text-muted-foreground">{t("connSetup.unavailable", { defaultValue: "Unavailable" })}</span>
                     ) : (
-                      <span>Connect →</span>
+                      <span>{t("connSetup.connectArrow", { defaultValue: "Connect →" })}</span>
                     )}
                   </div>
                 </button>
@@ -3682,7 +3683,7 @@ function GalleryStep({
           </div>
 
           {filtered.length === 0 && (
-            <div className="py-10 text-center text-sm text-muted-foreground">No apps match “{search}”.</div>
+            <div className="py-10 text-center text-sm text-muted-foreground">{t("connSetup.noAppsMatch", { search, defaultValue: "No apps match “{{search}}”." })}</div>
           )}
         </>
       )}
@@ -3697,18 +3698,18 @@ function GalleryStep({
         <div>
           <div className="flex items-center gap-2 text-sm font-semibold text-foreground">
             <Link2 className="h-4 w-4 text-muted-foreground" />
-            {zapierSource ? "Connect Zapier" : byo ? "Connect your own MCP server" : "Connect with a link"}
+            {zapierSource ? t("connSetup.connectZapier", { defaultValue: "Connect Zapier" }) : byo ? t("connSetup.connectYourOwnMcpServer", { defaultValue: "Connect your own MCP server" }) : t("connSetup.connectWithLink", { defaultValue: "Connect with a link" })}
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
             {zapierSource
-              ? "Paste the complete MCP URL Zapier gives you, including its token."
+              ? t("connSetup.pasteZapierUrl", { defaultValue: "Paste the complete MCP URL Zapier gives you, including its token." })
               : byo
-              ? "Paste your MCP server’s URL. Paperclip detects how it signs in and discovers its tools."
-              : "Paste a setup link from an app that is not listed here."}
+              ? t("connSetup.pasteMcpServerUrl", { defaultValue: "Paste your MCP server’s URL. Paperclip detects how it signs in and discovers its tools." })
+              : t("connSetup.pasteSetupLink", { defaultValue: "Paste a setup link from an app that is not listed here." })}
           </p>
           {!zapierSource && (
             <p className="mt-1 text-xs text-muted-foreground">
-              Any remote tool URL works here — including a local MCP server like{" "}
+              {t("connSetup.anyRemoteToolUrl", { defaultValue: "Any remote tool URL works here — including a local MCP server like" })}{" "}
               <code className="rounded bg-muted px-1 py-0.5 text-xs">http://127.0.0.1:8848/mcp</code>.
             </p>
           )}
@@ -3716,7 +3717,7 @@ function GalleryStep({
             <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-3 py-2">
               <div className="flex min-w-0 items-center gap-2 text-sm">
                 <AppLogo name={matchedEntry.name} logoUrl={matchedEntry.branding.logoUrl} darkLogoUrl={matchedEntry.branding.darkLogoUrl} size={24} />
-                <span className="truncate">This looks like {matchedEntry.name}.</span>
+                <span className="truncate">{t("connSetup.looksLike", { name: matchedEntry.name, defaultValue: "This looks like {{name}}." })}</span>
               </div>
               <Button
                 type="button"
@@ -3733,10 +3734,10 @@ function GalleryStep({
                 }}
               >
                 {matchedEntry.availability?.available === false
-                  ? "Not available"
+                  ? t("connSetup.notAvailable", { defaultValue: "Not available" })
                   : matchedEntry.slug === "zapier"
-                    ? "Continue"
-                    : `Use ${matchedEntry.name}`}
+                    ? t("connSetup.continue", { defaultValue: "Continue" })
+                    : t("connSetup.useNamed", { name: matchedEntry.name, defaultValue: "Use {{name}}" })}
               </Button>
             </div>
           )}
@@ -3748,7 +3749,7 @@ function GalleryStep({
               type={zapierSource || matchedEntry?.slug === "zapier" ? "password" : "url"}
               autoComplete="off"
               spellCheck={false}
-              aria-label="MCP server URL"
+              aria-label={t("connSetup.mcpServerUrl", { defaultValue: "MCP server URL" })}
               value={linkInput}
               onChange={(e) => {
                 linkInputEdited.current = true;
@@ -3762,7 +3763,7 @@ function GalleryStep({
               className="h-10"
             />
             <Button type="button" variant="outline" onClick={continueWithLink}>
-              Continue
+              {t("connSetup.continue", { defaultValue: "Continue" })}
             </Button>
           </div>
           {linkError && <div className="text-xs text-destructive">{linkError}</div>}
@@ -3965,9 +3966,9 @@ function KeyStep({
   const hasAlternateMethods = capabilityGroups.length > 1 || capabilityMethods.length > 1;
   const capabilitySelection = capabilityGroups.length > 1 ? (
     <div>
-      <label className="text-sm font-medium text-foreground">What should Paperclip be able to do?</label>
+      <label className="text-sm font-medium text-foreground">{t("connSetup.whatShouldPaperclipDo", { defaultValue: "What should Paperclip be able to do?" })}</label>
       <RadioCardGroup
-        ariaLabel={`Access level for ${entry.name}`}
+        ariaLabel={t("connSetup.accessLevelFor", { name: entry.name, defaultValue: "Access level for {{name}}" })}
         className="mt-2"
         value={capabilityKey}
         onValueChange={(nextKey) => {
@@ -3982,7 +3983,7 @@ function KeyStep({
           description: group.description,
         }))}
       />
-      {!capabilityKey && <p className="mt-2 text-xs text-muted-foreground">Choose an access level to continue.</p>}
+      {!capabilityKey && <p className="mt-2 text-xs text-muted-foreground">{t("connSetup.chooseAccessLevel", { defaultValue: "Choose an access level to continue." })}</p>}
     </div>
   ) : null;
   const managedOAuthMethod = capabilityMethods.find((candidate) =>
@@ -4004,16 +4005,16 @@ function KeyStep({
       disabled={submitting}
       onClick={() => onMethodChange(usingCustomOAuth ? managedOAuthMethod : customerOAuthMethod)}
     >
-      {usingCustomOAuth ? "Use Paperclip instead" : `Use your own ${isGoogleWorkspaceConnectorProfileId(managedOAuthMethod.connectorProfile ?? "") ? "Google" : entry.name} OAuth app`}
+      {usingCustomOAuth ? t("connSetup.usePaperclipInstead", { defaultValue: "Use Paperclip instead" }) : t("connSetup.useYourOwnOAuthApp", { provider: isGoogleWorkspaceConnectorProfileId(managedOAuthMethod.connectorProfile ?? "") ? "Google" : entry.name, defaultValue: "Use your own {{provider}} OAuth app" })}
     </Button>
   ) : capabilityMethods.length > 1 ? (
     // PAP-659 C1: the ranked default is already selected. This stays as the
     // way to pick something else, one disclosure away, rather than a question
     // the screen opens with.
     <div>
-      <label className="text-sm font-medium text-foreground">How do you want to connect?</label>
+      <label className="text-sm font-medium text-foreground">{t("connSetup.howDoYouWantToConnect", { defaultValue: "How do you want to connect?" })}</label>
       <RadioCardGroup
-        ariaLabel={`How to connect ${entry.name}`}
+        ariaLabel={t("connSetup.howToConnect", { name: entry.name, defaultValue: "How to connect {{name}}" })}
         className="mt-2"
         value={methodKey}
         onValueChange={(nextKey) => {
@@ -4022,10 +4023,10 @@ function KeyStep({
         }}
         options={capabilityMethods.map((candidate) => ({
           value: candidate.key,
-          title: candidate.label ?? (candidate.auth === "oauth" ? `Sign in with ${entry.name}` : "Use an API key"),
+          title: candidate.label ?? (candidate.auth === "oauth" ? t("connSetup.signInWith", { name: entry.name, defaultValue: "Sign in with {{name}}" }) : t("connSetup.useApiKey", { defaultValue: "Use an API key" })),
         }))}
       />
-      {!method && <p className="mt-2 text-xs text-muted-foreground">Choose a connection method to continue.</p>}
+      {!method && <p className="mt-2 text-xs text-muted-foreground">{t("connSetup.chooseConnectionMethod", { defaultValue: "Choose a connection method to continue." })}</p>}
     </div>
   ) : null;
   const hasAdvancedSettings = advancedConfigFields.length > 0
@@ -4072,7 +4073,7 @@ function KeyStep({
 
           {robotEmail ? (
             <div>
-              <label className="text-sm font-medium text-foreground">Share each sheet with this email</label>
+              <label className="text-sm font-medium text-foreground">{t("connSetup.shareEachSheet", { defaultValue: "Share each sheet with this email" })}</label>
               <div className="mt-2 flex min-w-0 flex-col gap-2 sm:flex-row">
                 <div
                   title={robotEmail}
@@ -4080,20 +4081,20 @@ function KeyStep({
                 >
                   {robotEmail}
                 </div>
-                <CopyValueButton value={robotEmail} ariaLabel="Copy sharing email" />
+                <CopyValueButton value={robotEmail} ariaLabel={t("connSetup.copySharingEmail", { defaultValue: "Copy sharing email" })} />
               </div>
               <p className="mt-2 text-xs text-muted-foreground">
-                In Google Sheets, click Share and add this email as an Editor. Then paste the sheet links below.
+                {t("connSetup.shareInstructions", { defaultValue: "In Google Sheets, click Share and add this email as an Editor. Then paste the sheet links below." })}
               </p>
             </div>
           ) : (
             <div className="rounded-lg bg-muted/50 p-4 text-sm text-muted-foreground">
-              Google Sheets is not available on this instance yet.
+              {t("connSetup.googleSheetsNotAvailable", { defaultValue: "Google Sheets is not available on this instance yet." })}
             </div>
           )}
 
           <div>
-            <label className="text-sm font-medium text-foreground">Paste links to the sheets you shared</label>
+            <label className="text-sm font-medium text-foreground">{t("connSetup.pasteSheetLinks", { defaultValue: "Paste links to the sheets you shared" })}</label>
             <Textarea
               value={googleSheetsLinks}
               onChange={(e) => onGoogleSheetsLinksChange(e.target.value)}
@@ -4102,8 +4103,8 @@ function KeyStep({
             />
             <div className="mt-2 text-xs text-muted-foreground">
               {parsed.ids.length > 0
-                ? `${parsed.ids.length} ${parsed.ids.length === 1 ? "sheet" : "sheets"} ready to connect.`
-                : "Paste one link per line. Both .../edit and .../edit#gid=... links work."}
+                ? t("connSetup.sheetsReadyToConnect", { count: parsed.ids.length, noun: parsed.ids.length === 1 ? t("connSetup.sheet", { defaultValue: "sheet" }) : t("connSetup.sheets", { defaultValue: "sheets" }), defaultValue: "{{count}} {{noun}} ready to connect." })
+                : t("connSetup.pasteOneLinkPerLine", { defaultValue: "Paste one link per line. Both .../edit and .../edit#gid=... links work." })}
             </div>
             {googleSheetsError && <div className="mt-2 text-xs text-destructive">{googleSheetsError}</div>}
           </div>
@@ -4113,11 +4114,11 @@ function KeyStep({
 
         <div className="mt-8 flex items-center justify-between">
           <Button variant="ghost" onClick={onBack} disabled={submitting}>
-            Back
+            {t("connSetup.back", { defaultValue: "Back" })}
           </Button>
           <Button onClick={onConnect} disabled={submitting || !canConnect}>
             {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {submitting ? "Checking…" : "Connect"}
+            {submitting ? t("connSetup.checking", { defaultValue: "Checking…" }) : t("connSetup.connect", { defaultValue: "Connect" })}
           </Button>
         </div>
       </div>
@@ -4165,7 +4166,7 @@ function KeyStep({
             rel="noreferrer"
             className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground underline underline-offset-2 hover:text-foreground"
           >
-            Review requirements
+            {t("connSetup.reviewRequirements", { defaultValue: "Review requirements" })}
             <ArrowUpRight className="h-3 w-3" />
           </a>
         </div>
@@ -4173,7 +4174,7 @@ function KeyStep({
 
       <div className="space-y-6">
         {managedAsana ? (
-          <p className="text-sm text-muted-foreground">Sign in with Asana to choose your workspace and connect it to Paperclip.</p>
+          <p className="text-sm text-muted-foreground">{t("connSetup.asanaSignIn", { defaultValue: "Sign in with Asana to choose your workspace and connect it to Paperclip." })}</p>
         ) : null}
         {selfHostedGoogleClient && !closedBetaGoogleWorkspace ? (
           <InlineBanner tone="info">
@@ -4187,7 +4188,7 @@ function KeyStep({
                   rel="noreferrer"
                   className="inline-flex items-center gap-1 font-medium text-foreground underline underline-offset-2"
                 >
-                  How to set up a Google OAuth client
+                  {t("connSetup.howToSetUpGoogleOAuth", { defaultValue: "How to set up a Google OAuth client" })}
                   <ArrowUpRight className="h-3 w-3" />
                 </a>
               </>
@@ -4202,9 +4203,9 @@ function KeyStep({
         {usingVercel && vercelReview && vercelConnectAvailability ? (
           <div className="space-y-4 rounded-lg border border-border p-4">
             <div>
-              <div className="text-sm font-medium text-foreground">Create or attach the connector in Vercel</div>
+              <div className="text-sm font-medium text-foreground">{t("connSetup.createOrAttachConnector", { defaultValue: "Create or attach the connector in Vercel" })}</div>
               <p className="mt-1 text-xs text-muted-foreground">
-                Paperclip does not copy Vercel’s setup forms. Finish connector setup there, then paste its UID below.
+                {t("connSetup.vercelConnectorSetupHint", { defaultValue: "Paperclip does not copy Vercel’s setup forms. Finish connector setup there, then paste its UID below." })}
               </p>
               <a
                 href={vercelConnectAvailability.manageUrl}
@@ -4212,13 +4213,13 @@ function KeyStep({
                 rel="noreferrer"
                 className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-foreground underline underline-offset-2"
               >
-                Open Vercel Connect
+                {t("connSetup.openVercelConnect", { defaultValue: "Open Vercel Connect" })}
                 <ArrowUpRight className="h-3 w-3" />
               </a>
             </div>
             <div>
               <label className="text-sm font-medium text-foreground" htmlFor="vercel-connect-connector">
-                Connector UID or ID
+                {t("connSetup.connectorUidOrId", { defaultValue: "Connector UID or ID" })}
               </label>
               <Input
                 id="vercel-connect-connector"
@@ -4229,7 +4230,7 @@ function KeyStep({
                 className="mt-2 h-11 font-mono"
               />
               <p className="mt-2 text-xs text-muted-foreground">
-                Paperclip validates the connector and stores only its reference and redacted verification metadata.
+                {t("connSetup.vercelConnectorValidation", { defaultValue: "Paperclip validates the connector and stores only its reference and redacted verification metadata." })}
               </p>
             </div>
           </div>
@@ -4242,7 +4243,7 @@ function KeyStep({
               <div>
                 <Button type="button" variant="outline" size="sm" asChild>
                   <a href={authorizationUrl} target="_blank" rel="noopener noreferrer" onClick={onOpenAuthorization}>
-                    Open sign-in in a new tab
+                    {t("connSetup.openSignInNewTab", { defaultValue: "Open sign-in in a new tab" })}
                   </a>
                 </Button>
               </div>
@@ -4271,7 +4272,7 @@ function KeyStep({
 
 
         {!usingVercel && method?.auth === "oauth" && customerOAuthClientRequired ? (
-          <div id={customOAuthFieldsId} role="region" aria-label="Your OAuth app">
+          <div id={customOAuthFieldsId} role="region" aria-label={t("connSetup.yourOAuthApp", { defaultValue: "Your OAuth app" })}>
             {googleAgentSetupClient ? (
               <GoogleOAuthAgentSetup
                 entry={entry}
@@ -4348,7 +4349,7 @@ function KeyStep({
                   rel="noreferrer"
                   className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-foreground underline underline-offset-2"
                 >
-                  Where do I find this?
+                  {t("connSetup.whereDoIFindThis", { defaultValue: "Where do I find this?" })}
                   <ArrowUpRight className="h-3 w-3" />
                 </a>
               )}
@@ -4362,17 +4363,17 @@ function KeyStep({
 
       <div className="mt-8 flex items-center justify-between">
         <Button variant="ghost" onClick={onBack} disabled={submitting}>
-          Back
+          {t("connSetup.back", { defaultValue: "Back" })}
         </Button>
         <Button onClick={onConnect} disabled={submitting || !settingsValid || !hasMethodSelection || !allFilled || !oauthClientFilled || !vercelConnectorFilled || !configFilled || !configRequirementMet || !workspaceServicesReady}>
           {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
           {submitting
-            ? "Checking…"
+            ? t("connSetup.checking", { defaultValue: "Checking…" })
             : usingVercel
-              ? method?.auth === "oauth" ? "Validate and continue" : "Validate and connect"
+              ? method?.auth === "oauth" ? t("connSetup.validateAndContinue", { defaultValue: "Validate and continue" }) : t("connSetup.validateAndConnect", { defaultValue: "Validate and connect" })
               : method?.auth === "oauth"
-                ? entry.slug === "github" ? "Continue to GitHub" : "Continue to sign in"
-                : "Connect"}
+                ? entry.slug === "github" ? t("connSetup.continueToGitHub", { defaultValue: "Continue to GitHub" }) : t("connSetup.continueToSignIn", { defaultValue: "Continue to sign in" })
+                : t("connSetup.connect", { defaultValue: "Connect" })}
         </Button>
       </div>
     </div>
@@ -4395,7 +4396,7 @@ function CopyValueButton({ value, ariaLabel }: { value: string; ariaLabel: strin
       onClick={() => void copy(value)}
     >
       {copied ? <Check className="mr-2 h-4 w-4" /> : <Copy className="mr-2 h-4 w-4" />}
-      {copied ? "Copied" : failed ? "Copy failed" : "Copy"}
+      {copied ? t("connSetup.copied", { defaultValue: "Copied" }) : failed ? t("connSetup.copyFailed", { defaultValue: "Copy failed" }) : t("connSetup.copy", { defaultValue: "Copy" })}
     </Button>
   );
 }
@@ -4423,7 +4424,7 @@ function OAuthClientFields({
     <div className="space-y-4 rounded-lg border border-border p-4">
       <div>
         <div className="text-sm font-medium text-foreground">
-          {required ? method.oauthClientSecretRequired ? "Your OAuth app" : `${entry.name} needs its own OAuth app` : "Use your own OAuth app"}
+          {required ? method.oauthClientSecretRequired ? t("connSetup.yourOAuthApp", { defaultValue: "Your OAuth app" }) : t("connSetup.nameNeedsOwnOAuthApp", { name: entry.name, defaultValue: "{{name}} needs its own OAuth app" }) : t("connSetup.useYourOwnOAuthAppShort", { defaultValue: "Use your own OAuth app" })}
         </div>
         {/*
           When these fields are required it is a provider limitation, not a step
@@ -4432,8 +4433,8 @@ function OAuthClientFields({
         */}
         <p className="mt-1 text-xs text-muted-foreground">
           {method.oauthClientSecretRequired ? method.guidanceMd : required
-            ? `${entry.name} does not let Paperclip register itself automatically, so this connector needs an OAuth app you create. Add the callback URL below in ${entry.name}, then paste the client details back here.`
-            : `Register Paperclip's callback URI in ${entry.name}, then enter the customer-owned client details.`}
+            ? t("connSetup.nameRequiresManualOAuthApp", { name: entry.name, defaultValue: "{{name}} does not let Paperclip register itself automatically, so this connector needs an OAuth app you create. Add the callback URL below in {{name}}, then paste the client details back here." })
+            : t("connSetup.registerCallbackUri", { name: entry.name, defaultValue: "Register Paperclip's callback URI in {{name}}, then enter the customer-owned client details." })}
         </p>
         {required && !method.oauthClientSecretRequired && method.guidanceMd ? (
           <p className="mt-2 text-xs text-muted-foreground">{method.guidanceMd}</p>
@@ -4445,14 +4446,14 @@ function OAuthClientFields({
             rel="noreferrer"
             className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-foreground underline underline-offset-2"
           >
-            Open {entry.name} app settings
+            {t("connSetup.openAppSettings", { name: entry.name, defaultValue: "Open {{name}} app settings" })}
             <ArrowUpRight className="h-3 w-3" />
           </a>
         ) : null}
       </div>
       {callbackUrl ? (
         <div>
-          <label className="text-sm font-medium text-foreground">Paperclip callback URL</label>
+          <label className="text-sm font-medium text-foreground">{t("connSetup.paperclipCallbackUrl", { defaultValue: "Paperclip callback URL" })}</label>
           <div className="mt-2 flex min-w-0 flex-col gap-2 sm:flex-row">
             <div
               title={callbackUrl}
@@ -4460,29 +4461,29 @@ function OAuthClientFields({
             >
               {callbackUrl}
             </div>
-            <CopyValueButton value={callbackUrl} ariaLabel="Copy callback URL" />
+            <CopyValueButton value={callbackUrl} ariaLabel={t("connSetup.copyCallbackUrl", { defaultValue: "Copy callback URL" })} />
           </div>
           <p className="mt-2 text-xs text-muted-foreground">
-            Add this exact URL to {entry.name} before continuing. It must match the authorization request.
+            {t("connSetup.addExactUrl", { name: entry.name, defaultValue: "Add this exact URL to {{name}} before continuing. It must match the authorization request." })}
           </p>
         </div>
       ) : null}
       <div>
         <label className="text-sm font-medium text-foreground" htmlFor="curated-oauth-client-id">
-          Client ID
+          {t("connSetup.clientId", { defaultValue: "Client ID" })}
         </label>
         <Input
           id="curated-oauth-client-id"
           value={clientId}
           onChange={(event) => onClientIdChange(event.target.value)}
           autoComplete="off"
-          placeholder={required ? "Required" : "Optional"}
+          placeholder={required ? t("connSetup.required", { defaultValue: "Required" }) : t("connSetup.optional", { defaultValue: "Optional" })}
           className="mt-2 h-11 font-mono"
         />
       </div>
       <div>
         <label className="text-sm font-medium text-foreground" htmlFor="curated-oauth-client-secret">
-          Client secret
+          {t("connSetup.clientSecret", { defaultValue: "Client secret" })}
         </label>
         <Input
           id="curated-oauth-client-secret"
@@ -4490,7 +4491,7 @@ function OAuthClientFields({
           value={clientSecret}
           onChange={(event) => onClientSecretChange(event.target.value)}
           autoComplete="off"
-          placeholder={method.oauthClientSecretRequired ? "Required" : "Optional for public clients"}
+          placeholder={method.oauthClientSecretRequired ? t("connSetup.required", { defaultValue: "Required" }) : t("connSetup.optionalForPublicClients", { defaultValue: "Optional for public clients" })}
           className="mt-2 h-11 font-mono"
         />
       </div>
@@ -4535,7 +4536,7 @@ function MethodConfigField({
           onChange={(event) => onChange(event.target.value)}
           className="mt-2 h-11 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/30"
         >
-          <option value="" disabled>Select an option</option>
+          <option value="" disabled>{t("connSetup.selectAnOption", { defaultValue: "Select an option" })}</option>
           {(field.options ?? []).map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
       ) : (
@@ -4548,7 +4549,7 @@ function MethodConfigField({
           className="mt-2 h-11"
         />
       )}
-      {field.required && (typeof value !== "string" || !value.trim()) && <p className="mt-2 text-xs text-muted-foreground">{field.label} is required.</p>}
+      {field.required && (typeof value !== "string" || !value.trim()) && <p className="mt-2 text-xs text-muted-foreground">{t("connSetup.fieldIsRequired", { label: field.label, defaultValue: "{{label}} is required." })}</p>}
       {field.helperMd && <p className="mt-2 text-xs text-muted-foreground">{field.helperMd}</p>}
     </div>
   );
@@ -4659,21 +4660,21 @@ export function AccessStepContent({
     ? canSetCompanyInstall
     : installAgentIds.size > 0);
   const lockedAgentName = lockedAgentId
-    ? allAgents.find((agent) => agent.id === lockedAgentId)?.name ?? "the requesting agent"
+    ? allAgents.find((agent) => agent.id === lockedAgentId)?.name ?? t("connSetup.theRequestingAgent", { defaultValue: "the requesting agent" })
     : null;
   const identityHeading = githubIdentity
-    ? "Connect GitHub as"
+    ? t("connSetup.connectGitHubAs", { defaultValue: "Connect GitHub as" })
     : allowedGrantKinds.length === 1 && allowedGrantKinds[0] === "agent"
-      ? "Who this connection acts as"
-      : "Which humans can use this credential?";
+      ? t("connSetup.whoConnectionActsAs", { defaultValue: "Who this connection acts as" })
+      : t("connSetup.whichHumansCanUse", { defaultValue: "Which humans can use this credential?" });
   const agentAccessHeading = grantKind === "agent"
-    ? githubIdentity ? "Which agent owns this GitHub account?" : "Which agent uses this connection?"
+    ? githubIdentity ? t("connSetup.whichAgentOwnsGitHub", { defaultValue: "Which agent owns this GitHub account?" }) : t("connSetup.whichAgentUsesConnection", { defaultValue: "Which agent uses this connection?" })
     : githubIdentity && grantKind === "user"
-      ? "Which agents may use your GitHub when you’re responsible?"
+      ? t("connSetup.whichAgentsMayUseYourGitHub", { defaultValue: "Which agents may use your GitHub when you’re responsible?" })
       : githubIdentity
-        ? "Which agents may use the shared GitHub account?"
-        : "Which agents can use this connection?";
-  const agentAccessLabel = githubIdentity ? agentAccessHeading : "Which agents can use this connection?";
+        ? t("connSetup.whichAgentsMayUseSharedGitHub", { defaultValue: "Which agents may use the shared GitHub account?" })
+        : t("connSetup.whichAgentsCanUseConnection", { defaultValue: "Which agents can use this connection?" });
+  const agentAccessLabel = githubIdentity ? agentAccessHeading : t("connSetup.whichAgentsCanUseConnection", { defaultValue: "Which agents can use this connection?" });
 
   return (
     <div className={bare ? "" : "mx-auto max-w-2xl"}>
@@ -4682,10 +4683,10 @@ export function AccessStepContent({
           <section className={flat ? "py-4" : "p-6"}>
             <h2 className="text-sm font-semibold text-foreground">{identityHeading}</h2>
             {githubIdentity && grantKind === "agent" ? (
-              <p className="mt-2 text-sm text-muted-foreground">This agent uses this GitHub account for everyone’s work, instead of the person giving instructions.</p>
+              <p className="mt-2 text-sm text-muted-foreground">{t("connSetup.agentUsesGitHubForEveryone", { defaultValue: "This agent uses this GitHub account for everyone’s work, instead of the person giving instructions." })}</p>
             ) : null}
             {identityLoading ? (
-              <div className="mt-4 grid gap-2 sm:grid-cols-2" aria-label="Loading connection identity">
+              <div className="mt-4 grid gap-2 sm:grid-cols-2" aria-label={t("connSetup.loadingConnectionIdentity", { defaultValue: "Loading connection identity" })}>
                 <Skeleton className="h-20 w-full rounded-md" />
                 <Skeleton className="h-20 w-full rounded-md" />
               </div>
@@ -4701,25 +4702,25 @@ export function AccessStepContent({
                 <div>
                   <div className="text-sm font-medium text-foreground">
                     {allowedGrantKinds[0] === "user"
-                      ? githubIdentity ? "My GitHub account" : "Just me"
+                      ? githubIdentity ? t("connSetup.myGitHubAccount", { defaultValue: "My GitHub account" }) : t("connSetup.justMe", { defaultValue: "Just me" })
                       : allowedGrantKinds[0] === "agent"
-                        ? "A dedicated account for an agent"
-                        : githubIdentity ? "Shared organization GitHub account (advanced)" : "Any human in the organization"}
+                        ? t("connSetup.dedicatedAccountForAgent", { defaultValue: "A dedicated account for an agent" })
+                        : githubIdentity ? t("connSetup.sharedOrgGitHubAccount", { defaultValue: "Shared organization GitHub account (advanced)" }) : t("connSetup.anyHumanInOrganization", { defaultValue: "Any human in the organization" })}
                   </div>
                   {githubIdentity ? (
                     <p className="mt-1 text-xs text-muted-foreground">
                       {allowedGrantKinds[0] === "user"
-                        ? "Agents use it only for runs where you are the responsible person."
+                        ? t("connSetup.agentsUseOnlyWhenResponsible", { defaultValue: "Agents use it only for runs where you are the responsible person." })
                         : allowedGrantKinds[0] === "agent"
-                          ? "That agent always uses this account, regardless of who starts the run."
-                          : "Eligible agents use one shared credential, regardless of who starts the run."}
+                          ? t("connSetup.agentAlwaysUsesThisAccount", { defaultValue: "That agent always uses this account, regardless of who starts the run." })
+                          : t("connSetup.eligibleAgentsUseSharedCredential", { defaultValue: "Eligible agents use one shared credential, regardless of who starts the run." })}
                     </p>
                   ) : null}
                 </div>
               </div>
             ) : needsIdentityChoice ? (
               <RadioCardGroup
-                ariaLabel={githubIdentity ? identityHeading : "Which humans can use this credential?"}
+                ariaLabel={githubIdentity ? identityHeading : t("connSetup.whichHumansCanUse", { defaultValue: "Which humans can use this credential?" })}
                 className="mt-4 sm:grid-cols-2"
                 value={grantKind}
                 onValueChange={(next) => {
@@ -4733,35 +4734,34 @@ export function AccessStepContent({
                 options={[
                   {
                     value: "user",
-                    title: githubIdentity ? "My GitHub account" : "Just me",
+                    title: githubIdentity ? t("connSetup.myGitHubAccount", { defaultValue: "My GitHub account" }) : t("connSetup.justMe", { defaultValue: "Just me" }),
                     description: githubIdentity
-                      ? "Agents use it only for runs where you are the responsible person."
+                      ? t("connSetup.agentsUseOnlyWhenResponsible", { defaultValue: "Agents use it only for runs where you are the responsible person." })
                       : undefined,
                     icon: <UserRound className="h-4 w-4" aria-hidden="true" />,
                   },
                   {
                     value: "agent",
-                    title: "A dedicated account for an agent",
+                    title: t("connSetup.dedicatedAccountForAgent", { defaultValue: "A dedicated account for an agent" }),
                     description: githubIdentity
-                      ? "That agent always uses this account, regardless of who starts the run."
+                      ? t("connSetup.agentAlwaysUsesThisAccount", { defaultValue: "That agent always uses this account, regardless of who starts the run." })
                       : undefined,
                     icon: <Bot className="h-4 w-4" aria-hidden="true" />,
                   },
                   {
                     value: "organization",
-                    title: githubIdentity ? "Shared organization GitHub account (advanced)" : "Any human in the organization",
+                    title: githubIdentity ? t("connSetup.sharedOrgGitHubAccount", { defaultValue: "Shared organization GitHub account (advanced)" }) : t("connSetup.anyHumanInOrganization", { defaultValue: "Any human in the organization" }),
                     description: githubIdentity
-                      ? "Eligible agents use one shared credential, regardless of who starts the run."
+                      ? t("connSetup.eligibleAgentsUseSharedCredential", { defaultValue: "Eligible agents use one shared credential, regardless of who starts the run." })
                       : undefined,
                     icon: <UsersRound className="h-4 w-4" aria-hidden="true" />,
                     accessibleLabel: canCreateOrganizationGrant
-                      ? githubIdentity ? "Shared organization GitHub account (advanced)" : "Any human in the organization"
-                      : `${githubIdentity ? "Shared organization GitHub account (advanced)" : "Any human in the organization"}. Unavailable: ${capabilities?.organizationGrantReason ??
-                        "Only a connection manager can share this credential with the organization."}`,
+                      ? githubIdentity ? t("connSetup.sharedOrgGitHubAccount", { defaultValue: "Shared organization GitHub account (advanced)" }) : t("connSetup.anyHumanInOrganization", { defaultValue: "Any human in the organization" })
+                      : t("connSetup.labelUnavailable", { label: githubIdentity ? t("connSetup.sharedOrgGitHubAccount", { defaultValue: "Shared organization GitHub account (advanced)" }) : t("connSetup.anyHumanInOrganization", { defaultValue: "Any human in the organization" }), reason: capabilities?.organizationGrantReason ?? t("connSetup.onlyConnectionManagerCanShare", { defaultValue: "Only a connection manager can share this credential with the organization." }), defaultValue: "{{label}}. Unavailable: {{reason}}" }),
                     tooltip: canCreateOrganizationGrant
                       ? undefined
                       : capabilities?.organizationGrantReason ??
-                        "Only a connection manager can share this credential with the organization.",
+                        t("connSetup.onlyConnectionManagerCanShare", { defaultValue: "Only a connection manager can share this credential with the organization." }),
                     disabled: !canCreateOrganizationGrant,
                   },
                 ].filter((option) => allowedGrantKinds.includes(option.value as ConnectionGrantKind))}
@@ -4769,7 +4769,7 @@ export function AccessStepContent({
             ) : (
               // A connection with no credential has no identity to choose, so
               // asking would be a meaningless decision.
-              <p className="mt-4 text-sm text-muted-foreground">No identity required</p>
+              <p className="mt-4 text-sm text-muted-foreground">{t("connSetup.noIdentityRequired", { defaultValue: "No identity required" })}</p>
             )}
           </section>
 
@@ -4779,20 +4779,21 @@ export function AccessStepContent({
               <div className="mt-4 flex items-start gap-3 rounded-md border border-border bg-muted/40 p-4">
                 <UsersRound className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
                 <div>
-                  <div className="text-sm font-medium text-foreground">Existing agent access stays the same</div>
+                  <div className="text-sm font-medium text-foreground">{t("connSetup.existingAgentAccessStays", { defaultValue: "Existing agent access stays the same" })}</div>
                   <p className="mt-1 text-xs text-muted-foreground">
-                    Reconnecting replaces the credential without changing which agents can use it.
+                    {t("connSetup.reconnectingReplacesCredential", { defaultValue: "Reconnecting replaces the credential without changing which agents can use it." })}
                   </p>
                 </div>
               </div>
             ) : lockedAgentId ? (
               <p className="mt-2 text-sm text-muted-foreground">
-                This task grants access only to <span className="font-medium text-foreground">{lockedAgentName}</span>.
-                Existing connection access is left unchanged.
+                {t("connSetup.taskGrantsAccessOnlyTo", { defaultValue: "This task grants access only to" })}{" "}
+                <span className="font-medium text-foreground">{lockedAgentName}</span>.
+                {t("connSetup.existingConnectionAccessUnchanged", { defaultValue: "Existing connection access is left unchanged." })}
               </p>
             ) : (
               grantKind === "agent" ? (
-                <p className="mt-2 text-sm text-muted-foreground">Choose exactly one agent. This identity cannot be shared with other agents.</p>
+                <p className="mt-2 text-sm text-muted-foreground">{t("connSetup.chooseExactlyOneAgent", { defaultValue: "Choose exactly one agent. This identity cannot be shared with other agents." })}</p>
               ) : <RadioCardGroup
                 ariaLabel={agentAccessLabel}
                 className="mt-4 sm:grid-cols-2"
@@ -4801,31 +4802,30 @@ export function AccessStepContent({
                 options={[
                   {
                     value: "specific",
-                    title: githubIdentity ? "Only agents I choose" : "Just agents I pick",
+                    title: githubIdentity ? t("connSetup.onlyAgentsIChoose", { defaultValue: "Only agents I choose" }) : t("connSetup.justAgentsIPick", { defaultValue: "Just agents I pick" }),
                     description: githubIdentity
                       ? grantKind === "user"
-                        ? "Only selected agents may use your GitHub when you’re responsible."
-                        : "Only selected agents may use the shared account."
+                        ? t("connSetup.onlySelectedAgentsYourGitHub", { defaultValue: "Only selected agents may use your GitHub when you’re responsible." })
+                        : t("connSetup.onlySelectedAgentsShared", { defaultValue: "Only selected agents may use the shared account." })
                       : undefined,
                     icon: <Bot className="h-4 w-4" aria-hidden="true" />,
                   },
                   {
                     value: "all",
-                    title: "Any agent",
+                    title: t("connSetup.anyAgent", { defaultValue: "Any agent" }),
                     description: githubIdentity
                       ? grantKind === "user"
-                        ? "Every agent may use your GitHub when you’re responsible."
-                        : "Every agent may use the shared account."
+                        ? t("connSetup.everyAgentYourGitHub", { defaultValue: "Every agent may use your GitHub when you’re responsible." })
+                        : t("connSetup.everyAgentShared", { defaultValue: "Every agent may use the shared account." })
                       : undefined,
                     icon: <BotGroupIcon />,
                     accessibleLabel: canSetCompanyInstall
-                      ? "Any agent"
-                      : `Any agent. Unavailable: ${capabilities?.companyInstallReason ??
-                        "Only someone who can configure this connection can choose this."}`,
+                      ? t("connSetup.anyAgent", { defaultValue: "Any agent" })
+                      : t("connSetup.labelUnavailable", { label: t("connSetup.anyAgent", { defaultValue: "Any agent" }), reason: capabilities?.companyInstallReason ?? t("connSetup.onlyConfigurerCanChooseThis", { defaultValue: "Only someone who can configure this connection can choose this." }), defaultValue: "{{label}}. Unavailable: {{reason}}" }),
                     tooltip: canSetCompanyInstall
                       ? undefined
                       : capabilities?.companyInstallReason ??
-                        "Only someone who can configure this connection can choose this.",
+                        t("connSetup.onlyConfigurerCanChooseThis", { defaultValue: "Only someone who can configure this connection can choose this." }),
                     disabled: !canSetCompanyInstall,
                   },
                 ]}
@@ -4840,7 +4840,7 @@ export function AccessStepContent({
                     grantKind === "agent" && next.size > 1 ? new Set([[...next].at(-1)!]) : next,
                   )}
                   loading={agentsLoading}
-                  emptyMessage="You cannot edit any agents yet."
+                  emptyMessage={t("connSetup.cannotEditAgentsYet", { defaultValue: "You cannot edit any agents yet." })}
                   showSelectionPreview={false}
                 />
               </div>
@@ -4853,7 +4853,7 @@ export function AccessStepContent({
           reading order; desktop keeps Back on the left. */}
       {hideFooter ? null : <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:items-center sm:justify-between">
         <Button variant="ghost" className="w-full sm:w-auto" onClick={onBack} disabled={pending}>
-          Back
+          {t("connSetup.back", { defaultValue: "Back" })}
         </Button>
         <Button
           className="w-full sm:w-auto"
@@ -4886,24 +4886,24 @@ export function connectionDefaultSummarySentence(input: {
   preserveAgentAccess?: boolean;
 }): string {
   const identity = input.authKind === "none"
-    ? "No sign-in needed"
+    ? t("connSetup.noSignInNeeded", { defaultValue: "No sign-in needed" })
     : input.grantKind === "user"
-      ? "Connects as you"
+      ? t("connSetup.connectsAsYou", { defaultValue: "Connects as you" })
       : input.grantKind === "agent"
-        ? "Connects as a dedicated agent account"
-        : "Connects for everyone in your organization";
+        ? t("connSetup.connectsAsDedicatedAgent", { defaultValue: "Connects as a dedicated agent account" })
+        : t("connSetup.connectsForEveryone", { defaultValue: "Connects for everyone in your organization" });
   const reach = input.preserveAgentAccess
-    ? "agent access stays as it is"
+    ? t("connSetup.agentAccessStays", { defaultValue: "agent access stays as it is" })
     : input.lockedAgentId
-      ? "available to the agent that asked for it"
+      ? t("connSetup.availableToRequestingAgent", { defaultValue: "available to the agent that asked for it" })
       : input.grantKind === "agent"
-        ? input.installCount === 1 ? "available only to the chosen agent" : "choose the one agent that uses it"
+        ? input.installCount === 1 ? t("connSetup.availableOnlyToChosenAgent", { defaultValue: "available only to the chosen agent" }) : t("connSetup.chooseOneAgent", { defaultValue: "choose the one agent that uses it" })
       : input.installChoice === "all"
-        ? "available to all agents"
+        ? t("connSetup.availableToAllAgents", { defaultValue: "available to all agents" })
         : input.installCount === 0
-          ? "no agents selected yet"
-          : `available to ${input.installCount} selected ${input.installCount === 1 ? "agent" : "agents"}`;
-  return `${identity}, ${reach}.`;
+          ? t("connSetup.noAgentsSelectedYet", { defaultValue: "no agents selected yet" })
+          : t("connSetup.availableToSelected", { count: input.installCount, noun: input.installCount === 1 ? t("connSetup.agent", { defaultValue: "agent" }) : t("connSetup.agents", { defaultValue: "agents" }), defaultValue: "available to {{count}} selected {{noun}}" });
+  return t("connSetup.identityReach", { identity, reach, defaultValue: "{{identity}}, {{reach}}." });
 }
 
 /**
@@ -4951,7 +4951,7 @@ export function ConnectionAccessDefaults({
     [flat, agents, installAgentIds, installChoice],
   );
   const editable = !disabled && !accessProps.lockedAgentId && !accessProps.preserveAgentAccess && accessProps.grantKind !== "agent";
-  const ownerLabel = accessProps.grantKind === "organization" ? "Organization" : "You";
+  const ownerLabel = accessProps.grantKind === "organization" ? t("connSetup.organizationLabel", { defaultValue: "Organization" }) : t("connSetup.you", { defaultValue: "You" });
 
   return (
     <Collapsible open={expanded} onOpenChange={setOpen} className={flat ? "w-full" : "mt-6 rounded-lg border border-border bg-muted/30 px-4 py-3"}>
@@ -4963,18 +4963,18 @@ export function ConnectionAccessDefaults({
           className="ml-auto h-auto shrink-0 p-0 text-xs font-semibold underline underline-offset-2"
           disabled={disabled}
         >
-          {expanded && !forceOpen ? "Done" : "Change"}
+          {expanded && !forceOpen ? t("connSetup.done", { defaultValue: "Done" }) : t("connSetup.change", { defaultValue: "Change" })}
         </Button></CollapsibleTrigger>
       </div>
-      {flat && <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label="Credential access">
+      {flat && <div className="mt-2 flex flex-wrap items-center gap-1.5" role="group" aria-label={t("connSetup.credentialAccess", { defaultValue: "Credential access" })}>
         <span className={cn(agentIdentityChipClass, "h-7")}>
           {accessProps.grantKind === "organization" ? <UsersRound className="size-4" /> : <UserRound className="size-4" />}
           {ownerLabel}
         </span>
-        {installChoice === "all" && <span className={cn(agentIdentityChipClass, "h-7")}><Bot className="size-4" />Any agent</span>}
+        {installChoice === "all" && <span className={cn(agentIdentityChipClass, "h-7")}><Bot className="size-4" />{t("connSetup.anyAgent", { defaultValue: "Any agent" })}</span>}
         {selected.map(agent => <span key={agent.id} className={cn(agentIdentityChipClass, "h-7")}>
           <AgentIdentityChipContent agent={agent} />
-          {editable && <button type="button" aria-label={`Remove ${agent.name}`} className="shrink-0 rounded-sm p-0.5 text-muted-foreground hover:text-foreground" onClick={() => {
+          {editable && <button type="button" aria-label={t("connSetup.removeName", { name: agent.name, defaultValue: "Remove {{name}}" })} className="shrink-0 rounded-sm p-0.5 text-muted-foreground hover:text-foreground" onClick={() => {
             const next = new Set(installAgentIds);
             next.delete(agent.id);
             accessProps.setInstallAgentIds(next);
@@ -5020,21 +5020,21 @@ export function accessSummaryLines(input: {
   enabledCount: number;
 }): Array<{ label: string; value: string }> {
   const identity = input.authKind === "none" && input.grantKind !== "agent"
-    ? "No identity required"
+    ? t("connSetup.noIdentityRequired", { defaultValue: "No identity required" })
     : input.grantKind === "user"
-      ? "Your identity"
+      ? t("connSetup.yourIdentity", { defaultValue: "Your identity" })
       : input.grantKind === "agent"
-        ? "Dedicated agent identity"
-      : "Organization identity";
+        ? t("connSetup.dedicatedAgentIdentity", { defaultValue: "Dedicated agent identity" })
+      : t("connSetup.organizationIdentity", { defaultValue: "Organization identity" });
   const availableTo = input.installChoice === "all"
-    ? "Any agent"
-    : `${input.installCount} selected ${input.installCount === 1 ? "agent" : "agents"}`;
+    ? t("connSetup.anyAgent", { defaultValue: "Any agent" })
+    : t("connSetup.countSelected", { count: input.installCount, noun: input.installCount === 1 ? t("connSetup.agent", { defaultValue: "agent" }) : t("connSetup.agents", { defaultValue: "agents" }), defaultValue: "{{count}} selected {{noun}}" });
   return [
-    { label: "Identity", value: identity },
-    { label: "Available to", value: availableTo },
+    { label: t("connSetup.identityLabel", { defaultValue: "Identity" }), value: identity },
+    { label: t("connSetup.availableToLabel", { defaultValue: "Available to" }), value: availableTo },
     {
-      label: "Actions",
-      value: `${input.enabledCount} ${input.enabledCount === 1 ? "action" : "actions"} on`,
+      label: t("connSetup.actionsLabel", { defaultValue: "Actions" }),
+      value: t("connSetup.countNounOn", { count: input.enabledCount, noun: input.enabledCount === 1 ? t("connSetup.action", { defaultValue: "action" }) : t("connSetup.actions", { defaultValue: "actions" }), defaultValue: "{{count}} {{noun}} on" }),
     },
   ];
 }
@@ -5082,7 +5082,7 @@ export function ConnectionSetupCompletionScreen({
       </div>
       <div className="mt-6 flex items-center justify-center gap-2">
         <AppLogo name={appName} logoUrl={logoUrl} darkLogoUrl={darkLogoUrl} size={28} />
-        <h2 className="text-2xl font-bold tracking-tight">{appName} is ready.</h2>
+        <h2 className="text-2xl font-bold tracking-tight">{t("connSetup.appIsReady", { appName, defaultValue: "{{appName}} is ready." })}</h2>
       </div>
       {statedDefault ? (
         <p className="mt-3 text-sm text-muted-foreground">
@@ -5091,7 +5091,7 @@ export function ConnectionSetupCompletionScreen({
             <>
               {" "}
               <button type="button" className="font-medium text-foreground underline underline-offset-2" onClick={onChangeDefault}>
-                Change
+                {t("connSetup.change", { defaultValue: "Change" })}
               </button>
             </>
           ) : null}
@@ -5107,7 +5107,7 @@ export function ConnectionSetupCompletionScreen({
       </dl>
       <div className="mt-8">
         <Button size="lg" className="px-10" onClick={onDone}>
-          View connection
+          {t("connSetup.viewConnection", { defaultValue: "View connection" })}
         </Button>
       </div>
     </div>
@@ -5138,7 +5138,7 @@ function FallbackConnectionMethods({
           className="-ml-2 h-auto px-2 py-1 text-xs text-muted-foreground hover:text-foreground"
         >
           <ChevronRight className={`mr-1 h-3.5 w-3.5 transition-transform ${open ? "rotate-90" : ""}`} />
-          Advanced
+          {t("connSetup.advanced", { defaultValue: "Advanced" })}
         </Button>
       </CollapsibleTrigger>
       <CollapsibleContent className="mt-2.5 grid gap-2">
@@ -5152,8 +5152,8 @@ function FallbackConnectionMethods({
           >
             <span className="text-sm font-medium text-foreground">
               {connectionMethodAcceptsCustomerOAuthClient(candidate)
-                ? `Use your own ${appName} OAuth app`
-                : candidate.label ?? `Use a ${appName} API key`}
+                ? t("connSetup.useYourOwnOAuthApp", { provider: appName, defaultValue: "Use your own {{provider}} OAuth app" })
+                : candidate.label ?? t("connSetup.useAppApiKey", { appName, defaultValue: "Use a {{appName}} API key" })}
             </span>
             {candidate.whenToUse ? (
               <span className="text-xs font-normal text-muted-foreground">{candidate.whenToUse}</span>
