@@ -94,6 +94,7 @@ import {
   SuggestedTaskDetailDialog,
   findSuggestedTaskTreeNode,
 } from "@/components/SuggestedTaskDetailDialog";
+import { t } from "@/i18n";
 
 const TAKEOVER_TEXTAREA_CLASS =
   "min-h-16 resize-y border-0 bg-muted/35 text-sm shadow-none focus-visible:ring-0 focus-visible:ring-offset-0";
@@ -114,69 +115,77 @@ export interface TaskChatCompactInteractionCardProps extends SharedInteractionPr
 
 const KIND_COPY = {
   suggest_tasks: {
-    fallbackTitle: "Suggested tasks",
-    label: "Tasks",
+    fallbackTitle: t("taskChatCard.kindSuggestTasksTitle", { defaultValue: "Suggested tasks" }),
+    label: t("taskChatCard.kindSuggestTasksLabel", { defaultValue: "Tasks" }),
     icon: GitBranch,
   },
   ask_user_questions: {
-    fallbackTitle: "Questions",
-    label: "Questions",
+    fallbackTitle: t("taskChatCard.kindQuestionsTitle", { defaultValue: "Questions" }),
+    label: t("taskChatCard.kindQuestionsLabel", { defaultValue: "Questions" }),
     icon: CircleHelp,
   },
   request_confirmation: {
-    fallbackTitle: "Confirmation",
-    label: "Confirmation",
+    fallbackTitle: t("taskChatCard.kindConfirmationTitle", { defaultValue: "Confirmation" }),
+    label: t("taskChatCard.kindConfirmationLabel", { defaultValue: "Confirmation" }),
     icon: CheckCircle2,
   },
   request_checkbox_confirmation: {
-    fallbackTitle: "Choose options",
-    label: "Selection",
+    fallbackTitle: t("taskChatCard.kindCheckboxTitle", { defaultValue: "Choose options" }),
+    label: t("taskChatCard.kindCheckboxLabel", { defaultValue: "Selection" }),
     icon: ListChecks,
   },
   request_item_verdicts: {
-    fallbackTitle: "Review items",
-    label: "Review",
+    fallbackTitle: t("taskChatCard.kindVerdictsTitle", { defaultValue: "Review items" }),
+    label: t("taskChatCard.kindVerdictsLabel", { defaultValue: "Review" }),
     icon: MessageSquareQuote,
   },
   request_decision_view: {
-    fallbackTitle: "Interactive review",
-    label: "Interactive review",
+    fallbackTitle: t("taskChatCard.kindDecisionTitle", { defaultValue: "Interactive review" }),
+    label: t("taskChatCard.kindDecisionLabel", { defaultValue: "Interactive review" }),
     icon: Layers,
   },
   connection_intent: {
-    fallbackTitle: "Connect service",
-    label: "Connection",
+    fallbackTitle: t("taskChatCard.kindConnectionTitle", { defaultValue: "Connect service" }),
+    label: t("taskChatCard.kindConnectionLabel", { defaultValue: "Connection" }),
     icon: Plug,
   },
   suggest_routine: {
-    fallbackTitle: "Routine offer",
-    label: "Routine",
+    fallbackTitle: t("taskChatCard.kindRoutineOfferTitle", { defaultValue: "Routine offer" }),
+    label: t("taskChatCard.kindRoutineLabel", { defaultValue: "Routine" }),
     icon: Repeat,
   },
   recommend_routine_template: {
-    fallbackTitle: "Routine recommendation",
-    label: "Routine",
+    fallbackTitle: t("taskChatCard.kindRoutineRecTitle", { defaultValue: "Routine recommendation" }),
+    label: t("taskChatCard.kindRoutineLabel", { defaultValue: "Routine" }),
     icon: Repeat,
   },
   propose_responsibility_bar: {
-    fallbackTitle: "Proposed bar",
-    label: "Bar",
+    fallbackTitle: t("taskChatCard.kindBarTitle", { defaultValue: "Proposed bar" }),
+    label: t("taskChatCard.kindBarLabel", { defaultValue: "Bar" }),
     icon: Target,
   },
   propose_automation: {
-    fallbackTitle: "Proposed automation",
-    label: "Automation",
+    fallbackTitle: t("taskChatCard.kindAutomationTitle", { defaultValue: "Proposed automation" }),
+    label: t("taskChatCard.kindAutomationLabel", { defaultValue: "Automation" }),
     icon: Zap,
   },
   propose_dashboard_changes: {
-    fallbackTitle: "Proposed dashboard changes",
-    label: "Dashboard",
+    fallbackTitle: t("taskChatCard.kindDashboardTitle", { defaultValue: "Proposed dashboard changes" }),
+    label: t("taskChatCard.kindDashboardLabel", { defaultValue: "Dashboard" }),
     icon: LayoutList,
   },
 } as const;
 
+const STATUS_LABELS: Record<string, string> = {
+  pending: t("taskChatCard.statusPending", { defaultValue: "pending" }),
+  accepted: t("taskChatCard.statusAccepted", { defaultValue: "accepted" }),
+  answered: t("taskChatCard.statusAnswered", { defaultValue: "answered" }),
+  rejected: t("taskChatCard.statusRejected", { defaultValue: "rejected" }),
+  failed: t("taskChatCard.statusFailed", { defaultValue: "failed" }),
+};
+
 function statusLabel(status: IssueThreadInteraction["status"]): string {
-  return status.replaceAll("_", " ");
+  return STATUS_LABELS[status] ?? status.replaceAll("_", " ");
 }
 
 function statusTone(status: IssueThreadInteraction["status"]): string {
@@ -300,7 +309,7 @@ function Details({ children }: { children?: ReactNode }) {
   return (
     <details className="mt-2">
       <summary className="flex cursor-pointer list-none items-center gap-1 text-xs font-medium text-muted-foreground">
-        <ChevronDown aria-hidden className="h-3.5 w-3.5" /> Details
+        <ChevronDown aria-hidden className="h-3.5 w-3.5" /> {t("taskChatCard.details", { defaultValue: "Details" })}
       </summary>
       <div className="mt-2 rounded-sm bg-muted/40 px-2.5 py-2 text-sm text-muted-foreground">
         {children}
@@ -336,11 +345,8 @@ function targetLabel(
 ) {
   const target = interaction.payload.target;
   if (!target) return null;
-  // A custom target key is a machine identifier for idempotency and stale
-  // detection (e.g. `github:org/repo:pull:16`), not display copy. Only show a
-  // custom target when the agent supplied a human label.
   if (target.type === "custom" && !target.label) return null;
-  const label = target.label ?? (target.type === "issue_attachment" ? "Attachment" : target.key);
+  const label = target.label ?? (target.type === "issue_attachment" ? t("taskChatCard.attachment", { defaultValue: "Attachment" }) : target.key);
   const revision =
     target.type === "issue_attachment" || target.revisionNumber == null ? null : `v${target.revisionNumber}`;
   return [label, revision].filter(Boolean).join(" · ");
@@ -376,9 +382,6 @@ function CompactTarget({
   const href = target.type === "issue_attachment"
     ? `/api/attachments/${encodeURIComponent(target.attachmentId)}/content`
     : target.href ? normalizeRequestConfirmationTargetHref(target.href)
-      // A document on this chat opens in its document panel, like a reply's
-      // `#document-<key>` link, so the person can read what they are asked to review.
-      // Plan reviews keep their header chip; their plan preview opens the plan.
       : target.type === "issue_document" && target.key !== "plan" && (target.issueId ?? interaction.issueId) === interaction.issueId
         ? `#document-${encodeURIComponent(target.key)}`
         : null;
@@ -432,7 +435,7 @@ function PlanReviewPreview({
       }}
       href={coordinator ? decisionReceiptHref({ issueHref: `/issues/${interaction.issueId}`, interactionId: interaction.id, target }) : "#document-plan"}
       testId="plan-review-preview"
-      ariaLabel={`Open ${target.label ?? (targetRevision == null ? "plan" : `plan revision ${targetRevision}`)}`}
+      ariaLabel={t("taskChatCard.openPlanAria", { label: target.label ?? (targetRevision == null ? t("taskChatCard.plan", { defaultValue: "plan" }) : t("taskChatCard.planRevision", { n: targetRevision, defaultValue: "plan revision {{n}}" })), defaultValue: "Open {{label}}" })}
     />
   );
 }
@@ -442,9 +445,9 @@ function planReviewReceiptSummary(interaction: IssueThreadInteraction, reason: s
   if (interaction.kind !== "request_confirmation") return null;
   const target = interaction.payload.target;
   if (target?.type !== "issue_document" || target.key !== "plan") return null;
-  const plan = target.revisionNumber == null ? "the plan" : `Plan v${target.revisionNumber}`;
-  if (interaction.status === "accepted") return `Approved ${plan}`;
-  if (interaction.status === "rejected") return reason ? `Requested changes to ${plan}: ${reason}` : `Requested changes to ${plan}`;
+  const plan = target.revisionNumber == null ? t("taskChatCard.thePlan", { defaultValue: "the plan" }) : t("taskChatCard.planV", { n: target.revisionNumber, defaultValue: "Plan v{{n}}" });
+  if (interaction.status === "accepted") return t("taskChatCard.approvedPlan", { plan, defaultValue: "Approved {{plan}}" });
+  if (interaction.status === "rejected") return reason ? t("taskChatCard.requestedChangesWithReason", { plan, reason, defaultValue: "Requested changes to {{plan}}: {{reason}}" }) : t("taskChatCard.requestedChanges", { plan, defaultValue: "Requested changes to {{plan}}" });
   return null;
 }
 
@@ -511,7 +514,7 @@ function ReceiptDisclosure({
                 </p>
               ) : null}
               <div className="mt-1 text-sm text-foreground">
-                <span className="font-medium">Answer: </span>
+                <span className="font-medium">{t("taskChatCard.answer", { defaultValue: "Answer: " })}</span>
                 <QuestionAnswerValue choices={selected} written={answer?.text ?? answer?.customText} plain={hasTextConstraints(question)} />
               </div>
             </div>
@@ -531,10 +534,10 @@ function ReceiptDisclosure({
         </MarkdownBody>
         {interaction.status === "accepted" ? (
           <p className="mt-1 text-sm font-medium text-foreground">
-            Answer:{" "}
+            {t("taskChatCard.answer", { defaultValue: "Answer: " })}
             {selectedLabels.length > 0
               ? selectedLabels.join(", ")
-              : "No options selected"}
+              : t("taskChatCard.noOptionsSelected", { defaultValue: "No options selected" })}
           </p>
         ) : null}
         {interaction.payload.detailsMarkdown ? (
@@ -582,7 +585,7 @@ function ReceiptDisclosure({
           </ul>
         ) : (
           <p className="mt-1 text-sm font-medium text-foreground">
-            No verdicts submitted
+            {t("taskChatCard.noVerdictsSubmitted", { defaultValue: "No verdicts submitted" })}
           </p>
         )}
         {interaction.payload.detailsMarkdown ? (
@@ -613,7 +616,7 @@ function ReceiptDisclosure({
           </ul>
         ) : interaction.status === "accepted" ? (
           <p className="text-sm font-medium text-foreground">
-            No tasks created
+            {t("taskChatCard.noTasksCreated", { defaultValue: "No tasks created" })}
           </p>
         ) : null}
       </div>
@@ -621,14 +624,13 @@ function ReceiptDisclosure({
   } else if (interaction.kind === "connection_intent") {
     request = (
       <p className="text-sm text-foreground">
-        {interaction.payload.requestingAgentName} requested access to{" "}
-        {interaction.payload.serviceName}.
+        {t("taskChatCard.requestedAccess", { agent: interaction.payload.requestingAgentName, service: interaction.payload.serviceName, defaultValue: "{{agent}} requested access to {{service}}." })}
       </p>
     );
   } else if (interaction.kind === "suggest_routine") {
     request = (
       <p className="text-sm text-foreground">
-        Repeat {interaction.payload.title}: {interaction.payload.cadenceLabel}.
+        {t("taskChatCard.repeatRoutine", { title: interaction.payload.title, cadence: interaction.payload.cadenceLabel, defaultValue: "Repeat {{title}}: {{cadence}}." })}
       </p>
     );
   } else if (interaction.kind === "recommend_routine_template") {
@@ -652,7 +654,7 @@ function ReceiptDisclosure({
   } else if (interaction.kind === "propose_dashboard_changes") {
     request = (
       <p className="text-sm text-foreground">
-        {interaction.payload.message ?? (interaction.payload.changes.length === 1 ? "1 change to the dashboard." : `${interaction.payload.changes.length} changes to the dashboard.`)}
+        {interaction.payload.message ?? (interaction.payload.changes.length === 1 ? t("taskChatCard.oneDashboardChange", { defaultValue: "1 change to the dashboard." }) : t("taskChatCard.dashboardChanges", { n: interaction.payload.changes.length, defaultValue: "{{n}} changes to the dashboard." }))}
       </p>
     );
   } else {
@@ -672,10 +674,10 @@ function ReceiptDisclosure({
           <div className="rounded-sm bg-muted/45 px-3 py-2.5 text-sm">
             <p>
               <strong>{interaction.payload.toolAction.toolDisplayName}</strong>{" "}
-              · {interaction.payload.toolAction.risk} risk
+              · {interaction.payload.toolAction.risk} {t("taskChatCard.risk", { defaultValue: "risk" })}
             </p>
             {interaction.payload.toolAction.expiresAt ? <p className="mt-1">
-              Expires{" "}
+              {t("taskChatCard.expires", { defaultValue: "Expires" })}{" "}
               {new Date(
                 interaction.payload.toolAction.expiresAt,
               ).toLocaleString()}
@@ -694,22 +696,22 @@ function ReceiptDisclosure({
         {interaction.payload.secretProposal ? (
           <dl className="grid gap-1 rounded-sm bg-muted/45 px-3 py-2.5 text-sm">
             <div>
-              <dt className="text-xs text-muted-foreground">Secret</dt>
+              <dt className="text-xs text-muted-foreground">{t("taskChatCard.secret", { defaultValue: "Secret" })}</dt>
               <dd>{interaction.payload.secretProposal.sourceSecretLabel}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted-foreground">Binding</dt>
+              <dt className="text-xs text-muted-foreground">{t("taskChatCard.binding", { defaultValue: "Binding" })}</dt>
               <dd className="font-mono text-xs">
                 {interaction.payload.secretProposal.configPath} →{" "}
                 {interaction.payload.secretProposal.targetAgentName}
               </dd>
             </div>
             <div>
-              <dt className="text-xs text-muted-foreground">Why</dt>
+              <dt className="text-xs text-muted-foreground">{t("taskChatCard.why", { defaultValue: "Why" })}</dt>
               <dd>{interaction.payload.secretProposal.justification}</dd>
             </div>
             <div>
-              <dt className="text-xs text-muted-foreground">Expires</dt>
+              <dt className="text-xs text-muted-foreground">{t("taskChatCard.expires", { defaultValue: "Expires" })}</dt>
               <dd>
                 {new Date(
                   interaction.payload.secretProposal.expiresAt,
@@ -733,7 +735,7 @@ function ReceiptDisclosure({
       {request}
       {answerReason ? (
         <p className="text-sm text-muted-foreground">
-          <span className="font-medium">Reason:</span> {answerReason}
+          <span className="font-medium">{t("taskChatCard.reasonColon", { defaultValue: "Reason:" })}</span> {answerReason}
         </p>
       ) : null}
     </div>
@@ -744,7 +746,7 @@ function ReceiptDisclosure({
     const summary =
       interaction.kind === "ask_user_questions" &&
       interaction.status === "answered"
-        ? "Questions answered"
+        ? t("taskChatCard.questionsAnswered", { defaultValue: "Questions answered" })
         : planReviewReceiptSummary(interaction, answerReason)
           ?? buildIssueThreadInteractionSummary(interaction);
     return (
@@ -783,7 +785,7 @@ function ReceiptDisclosure({
   return (
     <details className="mt-2">
       <summary className="cursor-pointer text-xs font-medium text-muted-foreground">
-        View original request and resolution
+        {t("taskChatCard.viewOriginalRequest", { defaultValue: "View original request and resolution" })}
       </summary>
       {detail}
     </details>
@@ -875,7 +877,7 @@ function ConfirmationCard({
         <div className="space-y-2">
           <MarkdownBody className="text-sm leading-5 text-foreground" externalReferences={externalReferences} mediaMode="reference">
             {isPlanConfirmation
-              ? "Do you accept this plan?"
+              ? t("taskChatCard.acceptPlan", { defaultValue: "Do you accept this plan?" })
               : interaction.payload.prompt}
           </MarkdownBody>
           {!isPlanConfirmation ? (
@@ -902,10 +904,10 @@ function ConfirmationCard({
                   : "text-muted-foreground",
               )}
             >
-              {interaction.payload.toolAction.risk} risk
+              {interaction.payload.toolAction.risk} {t("taskChatCard.risk", { defaultValue: "risk" })}
             </span>
             {interaction.payload.toolAction.expiresAt ? <span className="ml-auto text-xs text-muted-foreground">
-              Expires{" "}
+              {t("taskChatCard.expires", { defaultValue: "Expires" })}{" "}
               {new Date(
                 interaction.payload.toolAction.expiresAt,
               ).toLocaleString()}
@@ -916,7 +918,7 @@ function ConfirmationCard({
           </MarkdownBody>
           <details>
             <summary className="cursor-pointer text-xs font-medium text-muted-foreground">
-              Arguments
+              {t("taskChatCard.arguments", { defaultValue: "Arguments" })}
             </summary>
             <pre className={cn("mt-2 max-h-72 overflow-auto overscroll-y-contain whitespace-pre-wrap break-words font-mono text-xs text-foreground", ANALYTICS_MASK_CLASS)}>
               {formatBoundedJsonText(interaction.payload.toolAction.argumentsSummaryJson)}
@@ -928,22 +930,22 @@ function ConfirmationCard({
       {interaction.payload.secretProposal ? (
         <dl className="mt-3 grid gap-2 rounded-sm bg-muted/45 px-3 py-2.5 text-sm">
           <div>
-            <dt className="text-xs text-muted-foreground">Secret</dt>
+            <dt className="text-xs text-muted-foreground">{t("taskChatCard.secret", { defaultValue: "Secret" })}</dt>
             <dd>{interaction.payload.secretProposal.sourceSecretLabel}</dd>
           </div>
           <div>
-            <dt className="text-xs text-muted-foreground">Binding</dt>
+            <dt className="text-xs text-muted-foreground">{t("taskChatCard.binding", { defaultValue: "Binding" })}</dt>
             <dd className="font-mono text-xs">
               {interaction.payload.secretProposal.configPath} →{" "}
               {interaction.payload.secretProposal.targetAgentName}
             </dd>
           </div>
           <div>
-            <dt className="text-xs text-muted-foreground">Why</dt>
+            <dt className="text-xs text-muted-foreground">{t("taskChatCard.why", { defaultValue: "Why" })}</dt>
             <dd>{interaction.payload.secretProposal.justification}</dd>
           </div>
           <div>
-            <dt className="text-xs text-muted-foreground">Expires</dt>
+            <dt className="text-xs text-muted-foreground">{t("taskChatCard.expires", { defaultValue: "Expires" })}</dt>
             <dd>
               {new Date(
                 interaction.payload.secretProposal.expiresAt,
@@ -958,8 +960,8 @@ function ConfirmationCard({
             id={`${interaction.id}-reject-reason-label`}
             className="text-xs font-medium leading-4 text-foreground"
           >
-            {interaction.payload.rejectReasonLabel ?? "What should change?"}
-            {interaction.payload.rejectRequiresReason ? "" : " (optional)"}
+            {interaction.payload.rejectReasonLabel ?? t("taskChatCard.whatShouldChange", { defaultValue: "What should change?" })}
+            {interaction.payload.rejectRequiresReason ? "" : t("taskChatCard.optional", { defaultValue: " (optional)" })}
           </p>
           {isPlanConfirmation ? (
             <TaskChatRichInput
@@ -967,7 +969,7 @@ function ConfirmationCard({
               onChange={setReason}
               placeholder={
                 interaction.payload.declineReasonPlaceholder ??
-                "Describe what should change"
+                t("taskChatCard.describeChange", { defaultValue: "Describe what should change" })
               }
               imageUploadHandler={onUploadImage}
               mentions={mentions}
@@ -988,7 +990,7 @@ function ConfirmationCard({
               onChange={(event) => setReason(event.target.value)}
               placeholder={
                 interaction.payload.declineReasonPlaceholder ??
-                "Add a short note"
+                t("taskChatCard.addShortNote", { defaultValue: "Add a short note" })
               }
               className={TAKEOVER_TEXTAREA_CLASS}
               autoFocus
@@ -1010,7 +1012,7 @@ function ConfirmationCard({
                 setRejecting(false);
               }}
             >
-              Back
+              {t("taskChatCard.back", { defaultValue: "Back" })}
             </Button>
             <Button
               type="button"
@@ -1028,7 +1030,7 @@ function ConfirmationCard({
               {working === "reject" ? (
                 <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
               ) : null}
-              {interaction.payload.rejectLabel ?? "Reject"}
+              {interaction.payload.rejectLabel ?? t("taskChatCard.reject", { defaultValue: "Reject" })}
             </Button>
           </>
         ) : (
@@ -1044,7 +1046,7 @@ function ConfirmationCard({
                   : void resolve("reject")
               }
             >
-              {interaction.payload.rejectLabel ?? "Reject"}
+              {interaction.payload.rejectLabel ?? t("taskChatCard.reject", { defaultValue: "Reject" })}
             </Button>
             <Button
               type="button"
@@ -1055,7 +1057,7 @@ function ConfirmationCard({
               {working === "accept" ? (
                 <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
               ) : null}
-              {interaction.payload.acceptLabel ?? "Approve"}
+              {interaction.payload.acceptLabel ?? t("taskChatCard.approve", { defaultValue: "Approve" })}
             </Button>
           </>
         )}
@@ -1153,10 +1155,10 @@ function CheckboxConfirmationCard({
 
   const countHint =
     maximum < Number.POSITIVE_INFINITY
-      ? `${selected.size} selected · choose ${minimum}–${maximum}`
+      ? t("taskChatCard.selectedChooseRange", { n: selected.size, min: minimum, max: maximum, defaultValue: "{{n}} selected · choose {{min}}–{{max}}" })
       : minimum > 0
-        ? `${selected.size} selected · at least ${minimum}`
-        : `${selected.size} selected`;
+        ? t("taskChatCard.selectedAtLeast", { n: selected.size, min: minimum, defaultValue: "{{n}} selected · at least {{min}}" })
+        : t("taskChatCard.selectedCount", { n: selected.size, defaultValue: "{{n}} selected" });
 
   return (
     <div>
@@ -1182,8 +1184,8 @@ function CheckboxConfirmationCard({
             <Input
               value={filter}
               onChange={(event) => setFilter(event.target.value)}
-              placeholder="Filter options"
-              aria-label="Filter options"
+              placeholder={t("taskChatCard.filterOptions", { defaultValue: "Filter options" })}
+              aria-label={t("taskChatCard.filterOptions", { defaultValue: "Filter options" })}
               className="pl-8"
             />
           </label>
@@ -1224,15 +1226,15 @@ function CheckboxConfirmationCard({
             htmlFor={`${interaction.id}-reject-reason`}
             className="text-xs font-medium text-foreground"
           >
-            {interaction.payload.rejectReasonLabel ?? "What should change?"}
-            {interaction.payload.rejectRequiresReason ? "" : " (optional)"}
+            {interaction.payload.rejectReasonLabel ?? t("taskChatCard.whatShouldChange", { defaultValue: "What should change?" })}
+            {interaction.payload.rejectRequiresReason ? "" : t("taskChatCard.optional", { defaultValue: " (optional)" })}
           </label>
           <Textarea
             id={`${interaction.id}-reject-reason`}
             value={reason}
             onChange={(event) => setReason(event.target.value)}
             placeholder={
-              interaction.payload.declineReasonPlaceholder ?? "Add a short note"
+              interaction.payload.declineReasonPlaceholder ?? t("taskChatCard.addShortNote", { defaultValue: "Add a short note" })
             }
             className={TAKEOVER_TEXTAREA_CLASS}
             autoFocus
@@ -1251,7 +1253,7 @@ function CheckboxConfirmationCard({
               disabled={working !== null}
               onClick={() => setRejecting(false)}
             >
-              Back
+              {t("taskChatCard.back", { defaultValue: "Back" })}
             </Button>
             <Button
               type="button"
@@ -1268,7 +1270,7 @@ function CheckboxConfirmationCard({
               {working === "reject" ? (
                 <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
               ) : null}
-              {interaction.payload.rejectLabel ?? "Decline"}
+              {interaction.payload.rejectLabel ?? t("taskChatCard.decline", { defaultValue: "Decline" })}
             </Button>
           </>
         ) : (
@@ -1284,7 +1286,7 @@ function CheckboxConfirmationCard({
                   : void resolve("reject")
               }
             >
-              {interaction.payload.rejectLabel ?? "Decline"}
+              {interaction.payload.rejectLabel ?? t("taskChatCard.decline", { defaultValue: "Decline" })}
             </Button>
             <Button
               type="button"
@@ -1295,7 +1297,7 @@ function CheckboxConfirmationCard({
               {working === "accept" ? (
                 <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
               ) : null}
-              {interaction.payload.acceptLabel ?? "Confirm selection"}
+              {interaction.payload.acceptLabel ?? t("taskChatCard.confirmSelection", { defaultValue: "Confirm selection" })}
             </Button>
           </>
         )}
@@ -1329,7 +1331,7 @@ function SuggestedTaskRow({
         <Checkbox
           checked={selected.has(node.task.clientKey)}
           onCheckedChange={() => onToggle(node)}
-          aria-label={`Include ${node.task.title}`}
+          aria-label={t("taskChatCard.includeAria", { title: node.task.title, defaultValue: "Include {{title}}" })}
           className="mt-0.5"
         />
         <button
@@ -1342,7 +1344,7 @@ function SuggestedTaskRow({
           </span>
           {hiddenCount > 0 ? (
             <span className="block text-xs text-muted-foreground">
-              + {hiddenCount} hidden follow-up
+              {t("taskChatCard.hiddenFollowUp", { n: hiddenCount, defaultValue: "+ {{n}} hidden follow-up" })}
             </span>
           ) : null}
         </button>
@@ -1480,7 +1482,7 @@ function SuggestedTasksCard({
 
   return (
     <div>
-      {(!coordinator || interaction.payload.tasks.length > 1) ? <p className="text-sm leading-5 text-foreground">Select the tasks to create.</p> : null}
+      {(!coordinator || interaction.payload.tasks.length > 1) ? <p className="text-sm leading-5 text-foreground">{t("taskChatCard.selectTasksToCreate", { defaultValue: "Select the tasks to create." })}</p> : null}
       {interaction.payload.tasks.length > 10 ? (
         <label className="relative mt-3 block">
           <Search
@@ -1490,15 +1492,15 @@ function SuggestedTasksCard({
           <Input
             value={filter}
             onChange={(event) => setFilter(event.target.value)}
-            placeholder="Filter suggested tasks"
-            aria-label="Filter suggested tasks"
+            placeholder={t("taskChatCard.filterSuggestedTasks", { defaultValue: "Filter suggested tasks" })}
+            aria-label={t("taskChatCard.filterSuggestedTasks", { defaultValue: "Filter suggested tasks" })}
             className="pl-8"
           />
         </label>
       ) : null}
       <ul
         className="mt-2 max-h-(--sz-28dvh) overflow-y-auto scrollbar-auto-hide"
-        aria-label="Suggested tasks"
+        aria-label={t("taskChatCard.suggestedTasks", { defaultValue: "Suggested tasks" })}
       >
         {visibleRoots.map((node) => (
           <SuggestedTaskRow
@@ -1533,13 +1535,13 @@ function SuggestedTasksCard({
             htmlFor={`${interaction.id}-reject-reason`}
             className="text-xs font-medium text-foreground"
           >
-            {coordinator ? "What should change?" : "Why should these tasks change? (optional)"}
+            {coordinator ? t("taskChatCard.whatShouldChange", { defaultValue: "What should change?" }) : t("taskChatCard.whyTasksChange", { defaultValue: "Why should these tasks change? (optional)" })}
           </label>
           <Textarea
             id={`${interaction.id}-reject-reason`}
             value={reason}
             onChange={(event) => setReason(event.target.value)}
-            placeholder="Add a short note"
+            placeholder={t("taskChatCard.addShortNote", { defaultValue: "Add a short note" })}
             className={TAKEOVER_TEXTAREA_CLASS}
             autoFocus
           />
@@ -1547,10 +1549,10 @@ function SuggestedTasksCard({
       ) : null}
       <InteractionActionError message={actionError} />
       {coordinator && interaction.payload.tasks.length > 1 ? (
-        <p className="mt-3 text-xs text-muted-foreground">{selected.size} of {interaction.payload.tasks.length} selected</p>
+        <p className="mt-3 text-xs text-muted-foreground">{t("taskChatCard.nOfNSelected", { n: selected.size, total: interaction.payload.tasks.length, defaultValue: "{{n}} of {{total}} selected" })}</p>
       ) : null}
       <ActionRow
-        hint={coordinator ? null : `${selected.size} of ${interaction.payload.tasks.length} selected`}
+        hint={coordinator ? null : t("taskChatCard.nOfNSelected", { n: selected.size, total: interaction.payload.tasks.length, defaultValue: "{{n}} of {{total}} selected" })}
       >
         {rejecting ? (
           <>
@@ -1561,7 +1563,7 @@ function SuggestedTasksCard({
               disabled={working !== null}
               onClick={() => setRejecting(false)}
             >
-              {coordinator ? "Cancel" : "Back"}
+              {coordinator ? t("taskChatCard.cancel", { defaultValue: "Cancel" }) : t("taskChatCard.back", { defaultValue: "Back" })}
             </Button>
             <Button
               type="button"
@@ -1573,13 +1575,13 @@ function SuggestedTasksCard({
               {working === "reject" ? (
                 <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
               ) : null}
-              {coordinator ? "Request revision" : "Send back"}
+              {coordinator ? t("taskChatCard.requestRevision", { defaultValue: "Request revision" }) : t("taskChatCard.sendBack", { defaultValue: "Send back" })}
             </Button>
           </>
         ) : (
           <>
             {coordinator ? <Button type="button" size="sm" variant="ghost" disabled={working !== null || !onRejectInteraction}
-              onClick={() => { setReason(""); void resolve("reject", ""); }}>Reject</Button> : null}
+              onClick={() => { setReason(""); void resolve("reject", ""); }}>{t("taskChatCard.reject", { defaultValue: "Reject" })}</Button> : null}
             <Button
               type="button"
               size="sm"
@@ -1587,7 +1589,7 @@ function SuggestedTasksCard({
               disabled={working !== null || !onRejectInteraction}
               onClick={() => setRejecting(true)}
             >
-              {coordinator ? "Revise…" : "Revise"}
+              {coordinator ? t("taskChatCard.reviseEllipsis", { defaultValue: "Revise…" }) : t("taskChatCard.revise", { defaultValue: "Revise" })}
             </Button>
             <Button
               type="button"
@@ -1600,7 +1602,7 @@ function SuggestedTasksCard({
               {working === "accept" ? (
                 <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
               ) : null}
-              {coordinator ? "Create" : "Create selected"}
+              {coordinator ? t("taskChatCard.create", { defaultValue: "Create" }) : t("taskChatCard.createSelected", { defaultValue: "Create selected" })}
             </Button>
           </>
         )}
@@ -1682,7 +1684,7 @@ function ItemVerdictsCard({
   if (!item)
     return (
       <p className="text-sm text-muted-foreground">
-        No review items were provided.
+        {t("taskChatCard.noReviewItems", { defaultValue: "No review items were provided." })}
       </p>
     );
   const resolved = resolvedById.get(item.id);
@@ -1771,30 +1773,30 @@ function ItemVerdictsCard({
   return (
     <div>
       <div className="mb-2 flex items-center text-xs text-muted-foreground">
-        <span>{drafts.size + resolvedById.size} decided</span>
+        <span>{t("taskChatCard.decidedCount", { n: drafts.size + resolvedById.size, defaultValue: "{{n}} decided" })}</span>
         <TaskChatComposerTakeoverControls>
           <nav
             className="flex shrink-0 items-center gap-1"
-            aria-label="Item pagination"
+            aria-label={t("taskChatCard.itemPagination", { defaultValue: "Item pagination" })}
           >
             <Button
               type="button"
               size="icon-xs"
               variant="ghost"
-              aria-label="Previous item"
+              aria-label={t("taskChatCard.previousItem", { defaultValue: "Previous item" })}
               disabled={working || page === 0}
               onClick={() => setPage((current) => current - 1)}
             >
               <ChevronLeft aria-hidden />
             </Button>
             <span className="min-w-10 text-center tabular-nums">
-              {page + 1} of {items.length}
+              {page + 1} {t("taskChatCard.of", { defaultValue: "of" })} {items.length}
             </span>
             <Button
               type="button"
               size="icon-xs"
               variant="ghost"
-              aria-label="Next item"
+              aria-label={t("taskChatCard.nextItem", { defaultValue: "Next item" })}
               disabled={
                 working ||
                 page === items.length - 1 ||
@@ -1819,7 +1821,7 @@ function ItemVerdictsCard({
           ) : null}
         </div>
         {itemHref && !itemHref.startsWith("/api/") && (itemHref.startsWith("/") || itemHref.startsWith("#")) ? (
-          <Link to={itemHref} disableIssueQuicklook className="text-xs font-medium text-primary hover:underline">Open</Link>
+          <Link to={itemHref} disableIssueQuicklook className="text-xs font-medium text-primary hover:underline">{t("taskChatCard.open", { defaultValue: "Open" })}</Link>
         ) : itemHref ? (
           <a
             href={itemHref}
@@ -1827,7 +1829,7 @@ function ItemVerdictsCard({
             rel="noreferrer"
             className="text-xs font-medium text-primary hover:underline"
           >
-            Open
+            {t("taskChatCard.open", { defaultValue: "Open" })}
           </a>
         ) : null}
       </div>
@@ -1847,7 +1849,7 @@ function ItemVerdictsCard({
         <div
           className="mt-3 flex flex-wrap gap-1.5"
           role="group"
-          aria-label={`Verdict for ${item.label}`}
+          aria-label={t("taskChatCard.verdictFor", { label: item.label, defaultValue: "Verdict for {{label}}" })}
         >
           {enabledVerdicts.map((verdict) => (
             <Button
@@ -1886,13 +1888,13 @@ function ItemVerdictsCard({
             htmlFor={`${interaction.id}-${item.id}-reason`}
             className="text-xs font-medium text-foreground"
           >
-            {interaction.payload.reasonLabel ?? "Reason"}
+            {interaction.payload.reasonLabel ?? t("taskChatCard.reason", { defaultValue: "Reason" })}
           </label>
           <Textarea
             id={`${interaction.id}-${item.id}-reason`}
             value={draft.reason}
             onChange={(event) => setReason(event.target.value)}
-            placeholder="Add a short reason"
+            placeholder={t("taskChatCard.addShortReason", { defaultValue: "Add a short reason" })}
             className={TAKEOVER_TEXTAREA_CLASS}
             autoFocus
           />
@@ -1904,7 +1906,7 @@ function ItemVerdictsCard({
               disabled={!draft.reason.trim() || working}
               onClick={confirmRejectionReason}
             >
-              Submit rejection reason
+              {t("taskChatCard.submitRejectionReason", { defaultValue: "Submit rejection reason" })}
             </Button>
           </div>
         </div>
@@ -1928,7 +1930,7 @@ function ItemVerdictsCard({
           {working ? (
             <Loader2 aria-hidden className="h-4 w-4 animate-spin" />
           ) : null}
-          {drafts.size > 0 ? `Apply ${drafts.size}` : "Apply decisions"}
+          {drafts.size > 0 ? t("taskChatCard.applyN", { n: drafts.size, defaultValue: "Apply {{n}}" }) : t("taskChatCard.applyDecisions", { defaultValue: "Apply decisions" })}
         </Button>
       </ActionRow>
     </div>
@@ -1966,14 +1968,14 @@ export function TaskChatCompactInteractionCard({
     ? agentMap?.get(interaction.createdByAgentId)?.name
     : interaction.createdByUserId
       ? interaction.createdByUserId === currentUserId
-        ? "You"
+        ? t("taskChatCard.you", { defaultValue: "You" })
         : userLabelMap?.get(interaction.createdByUserId)
       : null;
   const addresseeLabel = interaction.addresseeAgentId
     ? agentMap?.get(interaction.addresseeAgentId)?.name
     : interaction.addresseeUserId
       ? interaction.addresseeUserId === currentUserId
-        ? "You"
+        ? t("taskChatCard.you", { defaultValue: "You" })
         : (userLabelMap?.get(interaction.addresseeUserId) ??
           interaction.addresseeUserId)
       : null;
@@ -1998,7 +2000,7 @@ export function TaskChatCompactInteractionCard({
   if (coordinatorEnabled && interaction.kind === "suggest_tasks") {
     return <CoordinatorTaskCommitment interaction={interaction}>
       {interaction.status === "pending" ? <div className="p-4 space-y-3">
-        <h3 className="text-sm font-medium text-foreground">Suggested Task</h3>
+        <h3 className="text-sm font-medium text-foreground">{t("taskChatCard.suggestedTask", { defaultValue: "Suggested Task" })}</h3>
         {audienceLabel ? <p className="text-xs text-muted-foreground">{audienceLabel}</p> : null}
         <SuggestedTasksCard interaction={interaction} agentMap={agentMap} currentUserId={currentUserId}
           userLabelMap={userLabelMap} externalReferences={externalReferences}
@@ -2057,7 +2059,7 @@ export function TaskChatCompactInteractionCard({
         <ConnectionIntentInteractionBody
           interaction={interaction}
           currentUserId={currentUserId}
-          addresseeLabel={addresseeLabel ?? "the addressed user"}
+          addresseeLabel={addresseeLabel ?? t("taskChatCard.addressedUser", { defaultValue: "the addressed user" })}
           addresseeName={interaction.addresseeUserId ? userLabelMap?.get(interaction.addresseeUserId) : undefined}
         />
     );
