@@ -59,6 +59,7 @@ import {
 import { cn } from "@/lib/utils";
 import { ANALYTICS_MASK_CLASS, ANALYTICS_NO_CAPTURE_CLASS } from "@/lib/analytics/privacy";
 import { useCopyAction } from "@/lib/use-copy-action";
+import { t } from "@/i18n";
 
 type TraceEntry = Record<string, unknown>;
 type InspectorView = "overview" | "pipeline" | "trace";
@@ -91,9 +92,9 @@ const VIEW_OPTIONS: Array<{
   label: string;
   icon: typeof Layers3;
 }> = [
-  { value: "overview", label: "Overview", icon: Layers3 },
-  { value: "pipeline", label: "Pipeline", icon: ArrowRight },
-  { value: "trace", label: "Exact trace", icon: FileJson2 },
+  { value: "overview", label: t("runnerInspector.overview", { defaultValue: "Overview" }), icon: Layers3 },
+  { value: "pipeline", label: t("runnerInspector.pipeline", { defaultValue: "Pipeline" }), icon: ArrowRight },
+  { value: "trace", label: t("runnerInspector.exactTrace", { defaultValue: "Exact trace" }), icon: FileJson2 },
 ];
 
 const RAW_TRACE_ACCESS_REVALIDATION_MS = 1_000;
@@ -154,15 +155,15 @@ function statusVariant(status: string | undefined) {
 }
 
 function traceBadgeLabel(status: string, expiresAt: string | Date) {
-  if (status === "capturing") return "Raw trace enabled";
-  if (status === "incomplete") return "Incomplete";
-  if (status === "truncated") return "Truncated";
-  if (status === "deleted") return "Deleted";
-  if (status === "expired") return "Expired";
+  if (status === "capturing") return t("runnerInspector.rawTraceEnabled", { defaultValue: "Raw trace enabled" });
+  if (status === "incomplete") return t("runnerInspector.incomplete", { defaultValue: "Incomplete" });
+  if (status === "truncated") return t("runnerInspector.truncated", { defaultValue: "Truncated" });
+  if (status === "deleted") return t("runnerInspector.deleted", { defaultValue: "Deleted" });
+  if (status === "expired") return t("runnerInspector.expired", { defaultValue: "Expired" });
   const remainingMs = new Date(expiresAt).getTime() - Date.now();
-  if (!Number.isFinite(remainingMs) || remainingMs <= 0) return "Expired";
+  if (!Number.isFinite(remainingMs) || remainingMs <= 0) return t("runnerInspector.expired", { defaultValue: "Expired" });
   const hours = Math.max(1, Math.ceil(remainingMs / (60 * 60 * 1_000)));
-  return `Expires in ${hours}h`;
+  return t("runnerInspector.expiresIn", { h: hours, defaultValue: "Expires in {{h}}h" });
 }
 
 function frameParsed(entry: TraceEntry) {
@@ -217,11 +218,11 @@ function visibilityDecision(event: HeartbeatRunEvent) {
     return {
       visible: false,
       surface: "run_debug",
-      container: "Runner Inspector",
+      container: t("runnerInspector.runnerInspector", { defaultValue: "Runner Inspector" }),
       state: "hidden",
       action: "none",
       reasonCode: "presentation_surface_unregistered",
-      reason: "No production surface registration exists for this event type.",
+      reason: t("runnerInspector.noSurfaceRegistration", { defaultValue: "No production surface registration exists for this event type." }),
     };
   }
   return {
@@ -229,15 +230,15 @@ function visibilityDecision(event: HeartbeatRunEvent) {
     surface: registration.surface,
     container:
       registration.disposition === "inline"
-        ? "primary run turn"
-        : "collapsed activity",
+        ? t("runnerInspector.primaryRunTurn", { defaultValue: "primary run turn" })
+        : t("runnerInspector.collapsedActivity", { defaultValue: "collapsed activity" }),
     state: registration.disposition,
     action:
       registration.disposition === "inline"
-        ? "render"
+        ? t("runnerInspector.render", { defaultValue: "render" })
         : registration.disposition === "folded"
-          ? "fold"
-          : "operator only",
+          ? t("runnerInspector.fold", { defaultValue: "fold" })
+          : t("runnerInspector.operatorOnly", { defaultValue: "operator only" }),
     reasonCode: `presentation_${registration.disposition}`,
     reason: registration.rationale,
   };
@@ -318,19 +319,19 @@ function buildOperations(
     groupEvents.forEach((event) => claimedEvents.add(event.id));
     const methods = unique(groupFrames.map(frameMethod));
     const itemTypes = unique(groupFrames.map(frameItemType));
-    const title = itemTypes.at(-1) || methods.at(-1) || text(groupFrames[0]?.direction) || "Provider frame";
+    const title = itemTypes.at(-1) || methods.at(-1) || text(groupFrames[0]?.direction) || t("runnerInspector.providerFrame", { defaultValue: "Provider frame" });
     const firstFrame = groupFrames[0];
     const lastFrame = groupFrames.at(-1);
     const range = firstFrame === lastFrame
-      ? `frame ${firstFrame?.frameId}`
-      : `frames ${firstFrame?.frameId}–${lastFrame?.frameId}`;
+      ? t("runnerInspector.frame", { id: firstFrame?.frameId, defaultValue: "frame {{id}}" })
+      : t("runnerInspector.framesRange", { first: firstFrame?.frameId, last: lastFrame?.frameId, defaultValue: "frames {{first}}–{{last}}" });
     operations.push({
       key: `frames:${firstFrame?.frameId}`,
       frames: groupFrames,
       interpretations: stages,
       events: groupEvents,
       title,
-      subtitle: `${range} · ${groupEvents.length} PRP event${groupEvents.length === 1 ? "" : "s"}`,
+      subtitle: t("runnerInspector.subtitleWithEvents", { range, n: groupEvents.length, events: groupEvents.length === 1 ? t("runnerInspector.eventSingular", { defaultValue: "event" }) : t("runnerInspector.eventPlural", { defaultValue: "events" }), defaultValue: "{{range}} · {{n}} PRP {{events}}" }),
       itemType: itemTypes.at(-1) ?? "",
       nativeMethods: methods,
       directions: unique(groupFrames.map((frame) => text(frame.direction))),
@@ -349,7 +350,7 @@ function buildOperations(
       interpretations: [],
       events: [event],
       title: event.eventType,
-      subtitle: `PRP ${eventSourceId(event) || `event ${event.seq}`} · no raw correlation`,
+      subtitle: t("runnerInspector.prpNoCorrelation", { id: eventSourceId(event) || t("runnerInspector.eventSeq", { seq: event.seq, defaultValue: "event {{seq}}" }), defaultValue: "PRP {{id}} · no raw correlation" }),
       itemType: "",
       nativeMethods: [],
       directions: [],
@@ -432,7 +433,7 @@ function JsonNode({
             type="button"
             className="mt-1 rounded p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
             onClick={() => setExpanded(!isOpen)}
-            aria-label={isOpen ? "Collapse JSON value" : "Expand JSON value"}
+            aria-label={isOpen ? t("runnerInspector.collapseJson", { defaultValue: "Collapse JSON value" }) : t("runnerInspector.expandJson", { defaultValue: "Expand JSON value" })}
           >
             {isOpen ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
           </button>
@@ -450,7 +451,7 @@ function JsonNode({
         <span className="ml-auto hidden items-center gap-0.5 group-hover:flex">
           <button
             type="button"
-            title={pathCopy.copied ? "JSON path copied" : pathCopy.failed ? "Copy failed" : "Copy JSON path"}
+            title={pathCopy.copied ? t("runnerInspector.jsonPathCopied", { defaultValue: "JSON path copied" }) : pathCopy.failed ? t("runnerInspector.copyFailed", { defaultValue: "Copy failed" }) : t("runnerInspector.copyJsonPath", { defaultValue: "Copy JSON path" })}
             className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             onClick={() => void pathCopy.copy(path)}
           >
@@ -458,7 +459,7 @@ function JsonNode({
           </button>
           <button
             type="button"
-            title={valueCopy.copied ? "Value copied" : valueCopy.failed ? "Copy failed" : "Copy value"}
+            title={valueCopy.copied ? t("runnerInspector.valueCopied", { defaultValue: "Value copied" }) : valueCopy.failed ? t("runnerInspector.copyFailed", { defaultValue: "Copy failed" }) : t("runnerInspector.copyValue", { defaultValue: "Copy value" })}
             className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
             onClick={copyValue}
           >
@@ -479,7 +480,7 @@ function JsonNode({
             />
           ))}
           {query && visibleEntries.length === 0 ? (
-            <p className="pl-5 text-xs text-muted-foreground">No fields match.</p>
+            <p className="pl-5 text-xs text-muted-foreground">{t("runnerInspector.noFieldsMatch", { defaultValue: "No fields match." })}</p>
           ) : null}
         </div>
       ) : null}
@@ -487,7 +488,7 @@ function JsonNode({
   );
 }
 
-function JsonExplorer({ value, label = "Search this JSON" }: { value: unknown; label?: string }) {
+function JsonExplorer({ value, label = t("runnerInspector.searchThisJson", { defaultValue: "Search this JSON" }) }: { value: unknown; label?: string }) {
   const [query, setQuery] = useState("");
   return (
     <div className={cn("overflow-hidden rounded-md border border-border bg-muted/20", ANALYTICS_MASK_CLASS)}>
@@ -527,7 +528,7 @@ function fieldMappings(entry: TraceEntry): ProviderTraceFieldMapping[] {
         .map((path) => ({
           inputPath: path,
           action: "dropped" as const,
-          reason: text(entry.reason) || "Field was not carried into the next stage",
+          reason: text(entry.reason) || t("runnerInspector.fieldNotCarried", { defaultValue: "Field was not carried into the next stage" }),
         }))
     : [];
   return [...explicit, ...legacy];
@@ -562,10 +563,10 @@ function InterpretationStage({ entry, last }: { entry: TraceEntry; last: boolean
             <table className="w-full min-w-(--sz-36rem) text-left text-xs">
               <thead className="bg-muted/30 text-muted-foreground">
                 <tr>
-                  <th className="px-3 py-1.5 font-medium">Action</th>
-                  <th className="px-3 py-1.5 font-medium">Provider path</th>
-                  <th className="px-3 py-1.5 font-medium">Output path</th>
-                  <th className="px-3 py-1.5 font-medium">Reason</th>
+                  <th className="px-3 py-1.5 font-medium">{t("runnerInspector.action", { defaultValue: "Action" })}</th>
+                  <th className="px-3 py-1.5 font-medium">{t("runnerInspector.providerPath", { defaultValue: "Provider path" })}</th>
+                  <th className="px-3 py-1.5 font-medium">{t("runnerInspector.outputPath", { defaultValue: "Output path" })}</th>
+                  <th className="px-3 py-1.5 font-medium">{t("runnerInspector.reason", { defaultValue: "Reason" })}</th>
                 </tr>
               </thead>
               <tbody>
@@ -583,7 +584,7 @@ function InterpretationStage({ entry, last }: { entry: TraceEntry; last: boolean
             </table>
           </div>
         ) : (
-          <p className="border-t border-border/70 px-3 py-2 text-(length:--text-nano) text-muted-foreground">No field-level mapping was recorded at this stage.</p>
+          <p className="border-t border-border/70 px-3 py-2 text-(length:--text-nano) text-muted-foreground">{t("runnerInspector.noFieldMapping", { defaultValue: "No field-level mapping was recorded at this stage." })}</p>
         )}
       </div>
     </div>
@@ -595,12 +596,12 @@ function typedPrpFields(event: HeartbeatRunEvent) {
   const payload = record(prp.payload);
   const item = record(payload.item);
   return [
-    ["Event type", event.eventType],
-    ["Source event", text(prp.sourceEventId)],
-    ["Sequence", scalar(prp.sourceSequence) || String(event.seq)],
-    ["Item type", text(item.type) || text(payload.kind)],
-    ["Status", text(payload.status) || text(item.status)],
-    ["Query", text(payload.query) || text(item.query)],
+    [t("runnerInspector.eventType", { defaultValue: "Event type" }), event.eventType],
+    [t("runnerInspector.sourceEvent", { defaultValue: "Source event" }), text(prp.sourceEventId)],
+    [t("runnerInspector.sequence", { defaultValue: "Sequence" }), scalar(prp.sourceSequence) || String(event.seq)],
+    [t("runnerInspector.itemType", { defaultValue: "Item type" }), text(item.type) || text(payload.kind)],
+    [t("runnerInspector.status", { defaultValue: "Status" }), text(payload.status) || text(item.status)],
+    [t("runnerInspector.query", { defaultValue: "Query" }), text(payload.query) || text(item.query)],
   ].filter(([, value]) => Boolean(value));
 }
 
@@ -626,7 +627,7 @@ function ProductionSurfacePreview({ event, runId }: { event: HeartbeatRunEvent; 
         <div className="min-w-0">
           <p className="text-sm font-medium">{event.eventType}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            Production surface: {decision.surface} · {decision.action} in {decision.container}
+            {t("runnerInspector.productionSurface", { surface: decision.surface, action: decision.action, container: decision.container, defaultValue: "Production surface: {{surface}} · {{action}} in {{container}}" })}
           </p>
         </div>
       </div>
@@ -721,12 +722,6 @@ export function RunnerInspector({
     if (requestedOperation) setSelectedKey(requestedOperation);
   }, [open]);
 
-  // The initial load: the board's current access, every canonical event, and
-  // (only for an administrator) the redacted provider trace. The permission
-  // epoch fences it: a denial or deletion while it is in flight makes its
-  // result stale, and a stale result never reveals or restores raw access.
-  // Transient failures keep what is shown and retry; a real failure is
-  // rendered as readable copy with a Retry button.
   const load = useResilientFetch({
     key: ["runner-inspection", runId, open],
     enabled: open,
@@ -736,7 +731,6 @@ export function RunnerInspector({
         accessApi.getCurrentBoardAccess(),
         loadAllRunEvents(runId),
       ]);
-      // Superseded by a newer denial or deletion: do not read the raw trace.
       if (rawTraceAccessEpochRef.current !== loadEpoch || rawTraceAccessRef.current?.phase === "deleting") return null;
       const canRaw = boardAccess.source === "local_implicit" || boardAccess.isInstanceAdmin;
       const trace = canRaw
@@ -759,9 +753,6 @@ export function RunnerInspector({
       setEvents(result.events);
     },
   });
-  // Once access for this run is decided (a newer denial while the load is
-  // still in flight counts) the inspector is no longer loading: the pending
-  // result is stale and will be discarded.
   const loading =
     rawTraceAccess?.runId !== runId &&
     (load.view.kind === "loading" || load.view.kind === "reconnecting");
@@ -894,7 +885,7 @@ export function RunnerInspector({
     if (requestedAccess?.runId !== runId || requestedAccess.allowed !== true) {
       return;
     }
-    if (!window.confirm("This exact provider frame may contain prompts, tool arguments, secrets, or reasoning. Reveal it now?")) return;
+    if (!window.confirm(t("runnerInspector.revealConfirm", { defaultValue: "This exact provider frame may contain prompts, tool arguments, secrets, or reasoning. Reveal it now?" }))) return;
     const requestedRunId = runId;
     const frame = await heartbeatsApi.revealProviderTraceFrame(
       requestedRunId,
@@ -920,7 +911,7 @@ export function RunnerInspector({
     if (requestedAccess?.runId !== runId || requestedAccess.allowed !== true) {
       return;
     }
-    if (!window.confirm("Download the exact raw trace? It may contain sensitive prompts, tool arguments, and provider-only fields.")) return;
+    if (!window.confirm(t("runnerInspector.downloadConfirm", { defaultValue: "Download the exact raw trace? It may contain sensitive prompts, tool arguments, and provider-only fields." }))) return;
     const blob = await heartbeatsApi.downloadProviderTrace(runId);
     const currentAccess = rawTraceAccessRef.current;
     if (
@@ -939,7 +930,7 @@ export function RunnerInspector({
     if (currentAccess?.runId !== runId || currentAccess.allowed !== true) {
       return;
     }
-    if (!window.confirm("Delete this raw trace immediately? This cannot be undone.")) return;
+    if (!window.confirm(t("runnerInspector.deleteConfirm", { defaultValue: "Delete this raw trace immediately? This cannot be undone." }))) return;
     rawTraceAccessEpochRef.current += 1;
     const deletionAccess: RawTraceAccess = {
       ...currentAccess,
@@ -1021,7 +1012,7 @@ export function RunnerInspector({
       >
         <SheetHeader className="border-b border-border pr-12">
           <div className="flex flex-wrap items-center gap-2">
-            <SheetTitle>Runner Inspector</SheetTitle>
+            <SheetTitle>{t("runnerInspector.title", { defaultValue: "Runner Inspector" })}</SheetTitle>
             {inspection?.trace ? (
               <>
                 <Badge variant={statusVariant(inspection.trace.status)}>
@@ -1034,9 +1025,9 @@ export function RunnerInspector({
             ) : null}
           </div>
           <SheetDescription id="runner-inspector-description">
-            Correlate exact provider traffic with every interpretation stage, canonical PRP event, and production surface.
+            {t("runnerInspector.description", { defaultValue: "Correlate exact provider traffic with every interpretation stage, canonical PRP event, and production surface." })}
           </SheetDescription>
-          <div className="flex gap-1 pt-1" role="tablist" aria-label="Runner inspector views">
+          <div className="flex gap-1 pt-1" role="tablist" aria-label={t("runnerInspector.viewsAria", { defaultValue: "Runner inspector views" })}>
             {VIEW_OPTIONS.map((option) => {
               const Icon = option.icon;
               return (
@@ -1063,28 +1054,28 @@ export function RunnerInspector({
             <QueryErrorState
               className="m-4"
               error={loadError}
-              action="load the runner inspection"
+              action={t("runnerInspector.actionLoadInspection", { defaultValue: "load the runner inspection" })}
               onRetry={load.view.retry}
               retrying={load.view.isFetching}
             />
           ) : null}
           {actionError !== null && actionError !== undefined ? (
-            <QueryErrorState className="m-4" error={actionError} action="delete the raw trace" />
+            <QueryErrorState className="m-4" error={actionError} action={t("runnerInspector.actionDeleteTrace", { defaultValue: "delete the raw trace" })} />
           ) : null}
           {!loading && !loadError && canInspectRaw === false ? (
             <div className="m-4 rounded-md border border-border bg-muted/20 p-4">
-              <p className="font-medium">Raw provider traces require an instance administrator.</p>
-              <p className="mt-1 text-sm text-muted-foreground">Canonical PRP events and presentation decisions remain inspectable below.</p>
+              <p className="font-medium">{t("runnerInspector.requiresAdmin", { defaultValue: "Raw provider traces require an instance administrator." })}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{t("runnerInspector.requiresAdminDetail", { defaultValue: "Canonical PRP events and presentation decisions remain inspectable below." })}</p>
             </div>
           ) : null}
           {!loading && !loadError && canInspectRaw === true && !inspection?.trace ? (
             <div className="m-4 flex items-start justify-between gap-4 rounded-md border border-border bg-muted/20 p-4">
               <div>
-                <p className="font-medium">Raw provider capture was off for this run.</p>
-                <p className="mt-1 text-sm text-muted-foreground">Canonical PRP events and persisted presentation decisions remain available below.</p>
+                <p className="font-medium">{t("runnerInspector.captureOff", { defaultValue: "Raw provider capture was off for this run." })}</p>
+                <p className="mt-1 text-sm text-muted-foreground">{t("runnerInspector.captureOffDetail", { defaultValue: "Canonical PRP events and persisted presentation decisions remain available below." })}</p>
               </div>
               {onRerunWithTrace && canInspectRaw === true ? (
-                <Button size="sm" onClick={onRerunWithTrace}><RefreshCw className="mr-1.5 h-4 w-4" />Re-run with provider trace</Button>
+                <Button size="sm" onClick={onRerunWithTrace}><RefreshCw className="mr-1.5 h-4 w-4" />{t("runnerInspector.rerunWithTrace", { defaultValue: "Re-run with provider trace" })}</Button>
               ) : null}
             </div>
           ) : null}
@@ -1092,18 +1083,18 @@ export function RunnerInspector({
           {view === "overview" ? (
             <ScrollArea className="min-h-0 flex-1">
               <div className="space-y-6 p-5">
-                {loading ? <p className="text-sm text-muted-foreground">Loading run pipeline…</p> : null}
+                {loading ? <p className="text-sm text-muted-foreground">{t("runnerInspector.loadingPipeline", { defaultValue: "Loading run pipeline…" })}</p> : null}
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-                  <StatCard label="Provider" value={capturedProviders.join(", ") || inspection?.trace?.provider || "PRP only"} detail={inspection?.trace ? `captured through ${inspection.trace.provider}` : "capture was off"} />
-                  <StatCard label="Raw frames" value={frames.length} detail={inspection?.trace ? formatBytes(inspection.trace.byteCount) : "no exact bytes"} />
-                  <StatCard label="Operations" value={operations.length} detail="correlated groups" />
-                  <StatCard label="PRP events" value={events.length} detail={`${visibleEventCount} visible`} />
-                  <StatCard label="Mappings" value={interpretations.length} detail={`${ignoredCount} ignored`} />
-                  <StatCard label="Run status" value={run?.status ?? "unknown"} detail={inspection?.trace ? traceBadgeLabel(inspection.trace.status, inspection.trace.expiresAt) : "Raw capture off"} />
+                  <StatCard label={t("runnerInspector.provider", { defaultValue: "Provider" })} value={capturedProviders.join(", ") || inspection?.trace?.provider || t("runnerInspector.prpOnly", { defaultValue: "PRP only" })} detail={inspection?.trace ? t("runnerInspector.capturedThrough", { provider: inspection.trace.provider, defaultValue: "captured through {{provider}}" }) : t("runnerInspector.captureWasOff", { defaultValue: "capture was off" })} />
+                  <StatCard label={t("runnerInspector.rawFrames", { defaultValue: "Raw frames" })} value={frames.length} detail={inspection?.trace ? formatBytes(inspection.trace.byteCount) : t("runnerInspector.noExactBytes", { defaultValue: "no exact bytes" })} />
+                  <StatCard label={t("runnerInspector.operations", { defaultValue: "Operations" })} value={operations.length} detail={t("runnerInspector.correlatedGroups", { defaultValue: "correlated groups" })} />
+                  <StatCard label={t("runnerInspector.prpEvents", { defaultValue: "PRP events" })} value={events.length} detail={t("runnerInspector.visibleCount", { n: visibleEventCount, defaultValue: "{{n}} visible" })} />
+                  <StatCard label={t("runnerInspector.mappings", { defaultValue: "Mappings" })} value={interpretations.length} detail={t("runnerInspector.ignoredCount", { n: ignoredCount, defaultValue: "{{n}} ignored" })} />
+                  <StatCard label={t("runnerInspector.runStatus", { defaultValue: "Run status" })} value={run?.status ?? t("runnerInspector.unknown", { defaultValue: "unknown" })} detail={inspection?.trace ? traceBadgeLabel(inspection.trace.status, inspection.trace.expiresAt) : t("runnerInspector.rawCaptureOff", { defaultValue: "Raw capture off" })} />
                 </div>
                 <div className="grid gap-4 lg:grid-cols-2">
                   <section className="rounded-lg border border-border bg-card p-4">
-                    <h3 className="text-sm font-semibold">Interpretation outcomes</h3>
+                    <h3 className="text-sm font-semibold">{t("runnerInspector.interpretationOutcomes", { defaultValue: "Interpretation outcomes" })}</h3>
                     <div className="mt-3 space-y-2">
                       {Object.entries(dispositionCounts).length ? Object.entries(dispositionCounts).map(([label, count]) => (
                         <div key={label} className="flex items-center gap-3 text-sm">
@@ -1111,11 +1102,11 @@ export function RunnerInspector({
                           <div className="h-2 flex-1 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary" style={{ width: `${Math.max(4, (count / Math.max(1, interpretations.length)) * 100)}%` }} /></div>
                           <span className="w-8 text-right font-mono text-xs">{count}</span>
                         </div>
-                      )) : <p className="text-sm text-muted-foreground">No interpretation records were persisted.</p>}
+                      )) : <p className="text-sm text-muted-foreground">{t("runnerInspector.noInterpretationRecords", { defaultValue: "No interpretation records were persisted." })}</p>}
                     </div>
                   </section>
                   <section className="rounded-lg border border-border bg-card p-4">
-                    <h3 className="text-sm font-semibold">Recent correlated operations</h3>
+                    <h3 className="text-sm font-semibold">{t("runnerInspector.recentOperations", { defaultValue: "Recent correlated operations" })}</h3>
                     <div className="mt-2 divide-y divide-border/70">
                       {operations.slice(-6).reverse().map((operation) => (
                         <button key={operation.key} type="button" onClick={() => selectOperation(operation)} className="flex w-full items-center gap-3 py-2 text-left hover:text-primary">
@@ -1128,7 +1119,7 @@ export function RunnerInspector({
                   </section>
                 </div>
                 <section className="rounded-lg border border-border bg-accent/30 p-4">
-                  <div className="flex gap-3"><ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-accent-foreground" /><div><h3 className="text-sm font-semibold">Sensitive debug data</h3><p className="mt-1 text-sm text-muted-foreground">Parsed frames are redacted on the server. Exact reveals and downloads are administrator-only, warned, audited, and automatically expire.</p></div></div>
+                  <div className="flex gap-3"><ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-accent-foreground" /><div><h3 className="text-sm font-semibold">{t("runnerInspector.sensitiveData", { defaultValue: "Sensitive debug data" })}</h3><p className="mt-1 text-sm text-muted-foreground">{t("runnerInspector.sensitiveDataDesc", { defaultValue: "Parsed frames are redacted on the server. Exact reveals and downloads are administrator-only, warned, audited, and automatically expire." })}</p></div></div>
                 </section>
               </div>
             </ScrollArea>
@@ -1137,21 +1128,21 @@ export function RunnerInspector({
           {view === "pipeline" ? (
             <>
               <div className="grid gap-2 border-b border-border p-3 sm:grid-cols-2 xl:grid-cols-(--gtc-runner-inspector-filters)">
-                <div className="relative"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input className="pl-8" value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search operations, fields, and events" /></div>
-                <Select value={direction} onValueChange={setDirection}><SelectTrigger><SelectValue placeholder="Direction" /></SelectTrigger><SelectContent><SelectItem value="all">All directions</SelectItem><SelectItem value="client_to_provider">Client → provider</SelectItem><SelectItem value="provider_to_client">Provider → client</SelectItem><SelectItem value="provider_stderr">Provider stderr</SelectItem></SelectContent></Select>
-                <Select value={nativeMethod} onValueChange={setNativeMethod}><SelectTrigger><SelectValue placeholder="Native method" /></SelectTrigger><SelectContent><SelectItem value="all">All native methods</SelectItem>{unique(frames.map(frameMethod)).sort().map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent></Select>
-                <Select value={disposition} onValueChange={setDisposition}><SelectTrigger><SelectValue placeholder="Mapping" /></SelectTrigger><SelectContent><SelectItem value="all">All mappings</SelectItem>{["mapped", "generic", "ignored", "rejected", "operator_only"].map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent></Select>
-                <Select value={prpType} onValueChange={setPrpType}><SelectTrigger><SelectValue placeholder="PRP type" /></SelectTrigger><SelectContent><SelectItem value="all">All PRP types</SelectItem>{unique(events.map((event) => event.eventType)).sort().map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent></Select>
-                <Select value={visibility} onValueChange={setVisibility}><SelectTrigger><SelectValue placeholder="Visibility" /></SelectTrigger><SelectContent><SelectItem value="all">Visible + hidden</SelectItem><SelectItem value="visible">Visible</SelectItem><SelectItem value="hidden">Hidden</SelectItem></SelectContent></Select>
+                <div className="relative"><Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" /><Input className="pl-8" value={query} onChange={(event) => setQuery(event.target.value)} placeholder={t("runnerInspector.searchPlaceholder", { defaultValue: "Search operations, fields, and events" })} /></div>
+                <Select value={direction} onValueChange={setDirection}><SelectTrigger><SelectValue placeholder={t("runnerInspector.direction", { defaultValue: "Direction" })} /></SelectTrigger><SelectContent><SelectItem value="all">{t("runnerInspector.allDirections", { defaultValue: "All directions" })}</SelectItem><SelectItem value="client_to_provider">{t("runnerInspector.clientToProvider", { defaultValue: "Client → provider" })}</SelectItem><SelectItem value="provider_to_client">{t("runnerInspector.providerToClient", { defaultValue: "Provider → client" })}</SelectItem><SelectItem value="provider_stderr">{t("runnerInspector.providerStderr", { defaultValue: "Provider stderr" })}</SelectItem></SelectContent></Select>
+                <Select value={nativeMethod} onValueChange={setNativeMethod}><SelectTrigger><SelectValue placeholder={t("runnerInspector.nativeMethod", { defaultValue: "Native method" })} /></SelectTrigger><SelectContent><SelectItem value="all">{t("runnerInspector.allNativeMethods", { defaultValue: "All native methods" })}</SelectItem>{unique(frames.map(frameMethod)).sort().map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent></Select>
+                <Select value={disposition} onValueChange={setDisposition}><SelectTrigger><SelectValue placeholder={t("runnerInspector.mapping", { defaultValue: "Mapping" })} /></SelectTrigger><SelectContent><SelectItem value="all">{t("runnerInspector.allMappings", { defaultValue: "All mappings" })}</SelectItem>{["mapped", "generic", "ignored", "rejected", "operator_only"].map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent></Select>
+                <Select value={prpType} onValueChange={setPrpType}><SelectTrigger><SelectValue placeholder={t("runnerInspector.prpType", { defaultValue: "PRP type" })} /></SelectTrigger><SelectContent><SelectItem value="all">{t("runnerInspector.allPrpTypes", { defaultValue: "All PRP types" })}</SelectItem>{unique(events.map((event) => event.eventType)).sort().map((value) => <SelectItem key={value} value={value}>{value}</SelectItem>)}</SelectContent></Select>
+                <Select value={visibility} onValueChange={setVisibility}><SelectTrigger><SelectValue placeholder={t("runnerInspector.visibility", { defaultValue: "Visibility" })} /></SelectTrigger><SelectContent><SelectItem value="all">{t("runnerInspector.visibleHidden", { defaultValue: "Visible + hidden" })}</SelectItem><SelectItem value="visible">{t("runnerInspector.visible", { defaultValue: "Visible" })}</SelectItem><SelectItem value="hidden">{t("runnerInspector.hidden", { defaultValue: "Hidden" })}</SelectItem></SelectContent></Select>
               </div>
               <div className="grid min-h-0 flex-1 lg:grid-cols-(--gtc-runner-inspector-pipeline)">
                 <ScrollArea className="border-r border-border">
                   <div className="p-2">
-                    {loading ? <p className="p-3 text-sm text-muted-foreground">Loading run pipeline…</p> : null}
-                    {!loading && filteredOperations.length === 0 ? <p className="p-3 text-sm text-muted-foreground">No operations match these filters.</p> : null}
+                    {loading ? <p className="p-3 text-sm text-muted-foreground">{t("runnerInspector.loadingPipeline", { defaultValue: "Loading run pipeline…" })}</p> : null}
+                    {!loading && filteredOperations.length === 0 ? <p className="p-3 text-sm text-muted-foreground">{t("runnerInspector.noOperationsMatch", { defaultValue: "No operations match these filters." })}</p> : null}
                     {filteredOperations.map((operation) => (
                       <button key={operation.key} type="button" onClick={() => setSelectedKey(operation.key)} className="mb-1 w-full rounded-lg border border-transparent px-3 py-2.5 text-left hover:bg-muted/50 data-[selected=true]:border-border data-[selected=true]:bg-muted" data-selected={selectedOperation?.key === operation.key}>
-                        <span className="flex items-center gap-2"><span className={cn("h-2 w-2 shrink-0 rounded-full", operation.events.length ? operation.visible ? "bg-primary" : "bg-secondary-foreground" : "bg-muted-foreground")} role="img" aria-label={operation.events.length ? operation.visible ? "Visible production event" : "Hidden production event" : "No production event"} /><span className="min-w-0 flex-1 truncate text-sm font-medium">{operation.title}</span>{operation.frames.length > 1 ? <Badge variant="outline" className="px-1.5 text-(length:--text-nano)">{operation.frames.length} frames</Badge> : null}</span>
+                        <span className="flex items-center gap-2"><span className={cn("h-2 w-2 shrink-0 rounded-full", operation.events.length ? operation.visible ? "bg-primary" : "bg-secondary-foreground" : "bg-muted-foreground")} role="img" aria-label={operation.events.length ? operation.visible ? t("runnerInspector.visibleProductionEvent", { defaultValue: "Visible production event" }) : t("runnerInspector.hiddenProductionEvent", { defaultValue: "Hidden production event" }) : t("runnerInspector.noProductionEvent", { defaultValue: "No production event" })} /><span className="min-w-0 flex-1 truncate text-sm font-medium">{operation.title}</span>{operation.frames.length > 1 ? <Badge variant="outline" className="px-1.5 text-(length:--text-nano)">{t("runnerInspector.framesCount", { n: operation.frames.length, defaultValue: "{{n}} frames" })}</Badge> : null}</span>
                         <span className="mt-1 block truncate pl-4 text-(length:--text-nano) text-muted-foreground">{operation.subtitle}</span>
                         <span className="mt-1.5 flex flex-wrap gap-1 pl-4">{operation.prpTypes.slice(0, 3).map((type) => <span key={type} className="rounded bg-background px-1.5 py-0.5 font-mono text-(length:--text-nano) text-muted-foreground">{type}</span>)}</span>
                       </button>
@@ -1162,63 +1153,63 @@ export function RunnerInspector({
                   {selectedOperation ? (
                     <div className="space-y-6 p-5">
                       <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-muted/20 px-4 py-3">
-                        <strong className="text-sm">{selectedOperation.title}</strong><ArrowRight className="h-3.5 w-3.5 text-muted-foreground" /><span className="text-xs text-muted-foreground">{selectedOperation.frames.length} raw frame{selectedOperation.frames.length === 1 ? "" : "s"}</span><ArrowRight className="h-3.5 w-3.5 text-muted-foreground" /><span className="text-xs text-muted-foreground">{selectedOperation.interpretations.length} mapping stage{selectedOperation.interpretations.length === 1 ? "" : "s"}</span><ArrowRight className="h-3.5 w-3.5 text-muted-foreground" /><span className="text-xs text-muted-foreground">{selectedEvents.length} PRP event{selectedEvents.length === 1 ? "" : "s"}</span>
+                        <strong className="text-sm">{selectedOperation.title}</strong><ArrowRight className="h-3.5 w-3.5 text-muted-foreground" /><span className="text-xs text-muted-foreground">{t("runnerInspector.rawFramesCount", { n: selectedOperation.frames.length, frames: selectedOperation.frames.length === 1 ? t("runnerInspector.frameSingular", { defaultValue: "frame" }) : t("runnerInspector.framePlural", { defaultValue: "frames" }), defaultValue: "{{n}} raw {{frames}}" })}</span><ArrowRight className="h-3.5 w-3.5 text-muted-foreground" /><span className="text-xs text-muted-foreground">{t("runnerInspector.mappingStagesCount", { n: selectedOperation.interpretations.length, stages: selectedOperation.interpretations.length === 1 ? t("runnerInspector.stageSingular", { defaultValue: "stage" }) : t("runnerInspector.stagePlural", { defaultValue: "stages" }), defaultValue: "{{n}} mapping {{stages}}" })}</span><ArrowRight className="h-3.5 w-3.5 text-muted-foreground" /><span className="text-xs text-muted-foreground">{t("runnerInspector.prpEventsCount", { n: selectedEvents.length, events: selectedEvents.length === 1 ? t("runnerInspector.eventSingular", { defaultValue: "event" }) : t("runnerInspector.eventPlural", { defaultValue: "events" }), defaultValue: "{{n}} PRP {{events}}" })}</span>
                       </div>
                       <section>
-                        <div className="mb-2 flex flex-wrap items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">1</span><h3 className="text-sm font-semibold">Provider frames</h3><span className="text-xs text-muted-foreground">server-redacted by default</span></div>
+                        <div className="mb-2 flex flex-wrap items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">1</span><h3 className="text-sm font-semibold">{t("runnerInspector.providerFrames", { defaultValue: "Provider frames" })}</h3><span className="text-xs text-muted-foreground">{t("runnerInspector.serverRedacted", { defaultValue: "server-redacted by default" })}</span></div>
                         {selectedOperation.frames.length > 1 ? <div className="mb-2 flex flex-wrap gap-1">{selectedOperation.frames.map((frame) => <button key={Number(frame.frameId)} type="button" onClick={() => setSelectedFrameId(Number(frame.frameId))} className={cn("rounded-md border px-2 py-1 font-mono text-xs", Number(frame.frameId) === Number(selectedFrame?.frameId) ? "border-primary/50 bg-primary/10 text-foreground" : "border-border text-muted-foreground hover:bg-muted")}>#{String(frame.frameId)} {frameMethod(frame) || text(frame.direction)}</button>)}</div> : null}
                         {selectedFrame ? (
                           <div className="space-y-2">
-                            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><Badge variant="outline">frame {String(selectedFrame.frameId)}</Badge><span>{text(selectedFrame.direction).replaceAll("_", " ")}</span><span>{formatBytes(Number(selectedFrame.byteLength) || 0)}</span><code className="truncate">{text(selectedFrame.digest)}</code></div>
+                            <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><Badge variant="outline">{t("runnerInspector.frame", { id: String(selectedFrame.frameId), defaultValue: "frame {{id}}" })}</Badge><span>{text(selectedFrame.direction).replaceAll("_", " ")}</span><span>{formatBytes(Number(selectedFrame.byteLength) || 0)}</span><code className="truncate">{text(selectedFrame.digest)}</code></div>
                             <JsonExplorer value={selectedFrame.parsed} />
-                            {Array.isArray(selectedFrame.withheldPaths) && selectedFrame.withheldPaths.length > 0 ? <div className="flex items-start gap-2 rounded-md border border-border bg-accent/30 px-3 py-2 text-xs text-muted-foreground"><ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-foreground" /><span>Withheld paths: {selectedFrame.withheldPaths.join(", ")}</span></div> : null}
-                            {canInspectRaw === true ? <Button size="sm" variant="outline" onClick={() => void reveal(Number(selectedFrame.frameId))}><Eye className="mr-1.5 h-4 w-4" />Reveal exact frame</Button> : null}
-                            {revealedFrame ? <div className={cn("rounded-md border border-destructive/30 p-2", ANALYTICS_NO_CAPTURE_CLASS)}><p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-destructive"><ShieldAlert className="h-3.5 w-3.5" />Exact unredacted frame</p><JsonExplorer value={decodeExactFrame(revealedFrame.rawBase64)} label="Search exact frame" /></div> : null}
+                            {Array.isArray(selectedFrame.withheldPaths) && selectedFrame.withheldPaths.length > 0 ? <div className="flex items-start gap-2 rounded-md border border-border bg-accent/30 px-3 py-2 text-xs text-muted-foreground"><ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-foreground" /><span>{t("runnerInspector.withheldPaths", { paths: selectedFrame.withheldPaths.join(", "), defaultValue: "Withheld paths: {{paths}}" })}</span></div> : null}
+                            {canInspectRaw === true ? <Button size="sm" variant="outline" onClick={() => void reveal(Number(selectedFrame.frameId))}><Eye className="mr-1.5 h-4 w-4" />{t("runnerInspector.revealExactFrame", { defaultValue: "Reveal exact frame" })}</Button> : null}
+                            {revealedFrame ? <div className={cn("rounded-md border border-destructive/30 p-2", ANALYTICS_NO_CAPTURE_CLASS)}><p className="mb-2 flex items-center gap-1.5 text-xs font-medium text-destructive"><ShieldAlert className="h-3.5 w-3.5" />{t("runnerInspector.exactUnredacted", { defaultValue: "Exact unredacted frame" })}</p><JsonExplorer value={decodeExactFrame(revealedFrame.rawBase64)} label={t("runnerInspector.searchExactFrame", { defaultValue: "Search exact frame" })} /></div> : null}
                           </div>
-                        ) : <p className="text-sm text-muted-foreground">This PRP event has no recoverable raw frame.</p>}
+                        ) : <p className="text-sm text-muted-foreground">{t("runnerInspector.noRecoverableFrame", { defaultValue: "This PRP event has no recoverable raw frame." })}</p>}
                       </section>
                       <section>
-                        <div className="mb-3 flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">2</span><h3 className="text-sm font-semibold">Interpretation stages</h3></div>
-                        {selectedInterpretations.length ? selectedInterpretations.map((entry, index) => <InterpretationStage key={`${entry.debugChannel}:${entry.debugSequence}:${index}`} entry={entry} last={index === selectedInterpretations.length - 1} />) : <p className="text-sm text-muted-foreground">No interpretation stage was recorded for this frame.</p>}
+                        <div className="mb-3 flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 text-xs font-semibold text-primary">2</span><h3 className="text-sm font-semibold">{t("runnerInspector.interpretationStages", { defaultValue: "Interpretation stages" })}</h3></div>
+                        {selectedInterpretations.length ? selectedInterpretations.map((entry, index) => <InterpretationStage key={`${entry.debugChannel}:${entry.debugSequence}:${index}`} entry={entry} last={index === selectedInterpretations.length - 1} />) : <p className="text-sm text-muted-foreground">{t("runnerInspector.noInterpretationStage", { defaultValue: "No interpretation stage was recorded for this frame." })}</p>}
                       </section>
                       <section>
-                        <div className="mb-3 flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground">3</span><h3 className="text-sm font-semibold">Canonical PRP events</h3></div>
+                        <div className="mb-3 flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-secondary text-xs font-semibold text-secondary-foreground">3</span><h3 className="text-sm font-semibold">{t("runnerInspector.canonicalPrpEvents", { defaultValue: "Canonical PRP events" })}</h3></div>
                         {selectedEvents.length ? selectedEvents.map((event) => (
                           <div key={event.id} className="mb-3 overflow-hidden rounded-lg border border-border bg-card">
-                            <div className="flex flex-wrap items-center gap-2 border-b border-border/70 px-3 py-2"><code className="text-xs font-semibold">{event.eventType}</code><Badge variant="outline">seq {event.seq}</Badge><button type="button" className="ml-auto text-xs text-primary underline-offset-4 hover:underline" onClick={() => { setVisibility(visibilityDecision(event).visible ? "visible" : "hidden"); setSelectedKey(selectedOperation.key); }}>Why isn’t this visible?</button></div>
+                            <div className="flex flex-wrap items-center gap-2 border-b border-border/70 px-3 py-2"><code className="text-xs font-semibold">{event.eventType}</code><Badge variant="outline">{t("runnerInspector.seq", { seq: event.seq, defaultValue: "seq {{seq}}" })}</Badge><button type="button" className="ml-auto text-xs text-primary underline-offset-4 hover:underline" onClick={() => { setVisibility(visibilityDecision(event).visible ? "visible" : "hidden"); setSelectedKey(selectedOperation.key); }}>{t("runnerInspector.whyNotVisible", { defaultValue: "Why isn't this visible?" })}</button></div>
                             <dl className="grid gap-x-4 gap-y-1 px-3 py-2 text-xs sm:grid-cols-(--gtc-runner-inspector-fields)">{typedPrpFields(event).map(([label, value]) => <div key={label} className="contents"><dt className="text-muted-foreground">{label}</dt><dd className="min-w-0 break-words font-mono">{value}</dd></div>)}</dl>
-                            <details className="border-t border-border/70"><summary className="flex cursor-pointer list-none items-center gap-1 px-3 py-2 text-xs font-medium text-muted-foreground"><ChevronDown className="h-3.5 w-3.5" />Canonical event JSON</summary><div className="p-3 pt-0"><JsonExplorer value={eventPrp(event)} /></div></details>
+                            <details className="border-t border-border/70"><summary className="flex cursor-pointer list-none items-center gap-1 px-3 py-2 text-xs font-medium text-muted-foreground"><ChevronDown className="h-3.5 w-3.5" />{t("runnerInspector.canonicalEventJson", { defaultValue: "Canonical event JSON" })}</summary><div className="p-3 pt-0"><JsonExplorer value={eventPrp(event)} /></div></details>
                           </div>
-                        )) : <p className="text-sm text-muted-foreground">This provider operation emitted no canonical PRP events.</p>}
+                        )) : <p className="text-sm text-muted-foreground">{t("runnerInspector.noCanonicalEvents", { defaultValue: "This provider operation emitted no canonical PRP events." })}</p>}
                       </section>
                       <section>
-                        <div className="mb-3 flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-xs font-semibold text-foreground">4</span><h3 className="text-sm font-semibold">Production presentation</h3></div>
+                        <div className="mb-3 flex items-center gap-2"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-xs font-semibold text-foreground">4</span><h3 className="text-sm font-semibold">{t("runnerInspector.productionPresentation", { defaultValue: "Production presentation" })}</h3></div>
                         {selectedEvents.length ? selectedEvents.map((event) => {
                           const decision = visibilityDecision(event);
-                          return <div key={event.id} className="mb-4 grid gap-3 xl:grid-cols-(--gtc-runner-inspector-presentation)"><dl className="grid grid-cols-(--gtc-runner-inspector-fields) gap-x-3 gap-y-1 rounded-lg border border-border p-3 text-sm"><dt className="text-muted-foreground">Visible</dt><dd className="flex items-center gap-1.5">{decision.visible ? <Check className="h-3.5 w-3.5 text-primary" /> : <CircleOff className="h-3.5 w-3.5 text-muted-foreground" />}{decision.visible ? "yes" : "no"}</dd><dt className="text-muted-foreground">Surface</dt><dd>{decision.surface}</dd><dt className="text-muted-foreground">Container</dt><dd>{decision.container}</dd><dt className="text-muted-foreground">State</dt><dd>{decision.state}</dd><dt className="text-muted-foreground">Action</dt><dd>{decision.action}</dd><dt className="text-muted-foreground">Reason</dt><dd>{decision.reason}</dd><dt className="text-muted-foreground">Reason code</dt><dd><code className="text-xs">{decision.reasonCode}</code></dd></dl><div><p className="mb-2 text-(length:--text-nano) font-medium uppercase tracking-wide text-muted-foreground">Production surface preview</p><ProductionSurfacePreview event={event} runId={runId} /></div></div>;
-                        }) : <p className="text-sm text-muted-foreground">No presentation surface was emitted for this operation.</p>}
-                        {Object.keys(presentationDecision).length > 0 ? <details className="rounded-lg border border-border"><summary className="cursor-pointer px-3 py-2 text-xs font-medium text-muted-foreground">Resolved final response decision</summary><div className="p-3 pt-0"><JsonExplorer value={presentationDecision} /></div></details> : null}
+                          return <div key={event.id} className="mb-4 grid gap-3 xl:grid-cols-(--gtc-runner-inspector-presentation)"><dl className="grid grid-cols-(--gtc-runner-inspector-fields) gap-x-3 gap-y-1 rounded-lg border border-border p-3 text-sm"><dt className="text-muted-foreground">{t("runnerInspector.visible", { defaultValue: "Visible" })}</dt><dd className="flex items-center gap-1.5">{decision.visible ? <Check className="h-3.5 w-3.5 text-primary" /> : <CircleOff className="h-3.5 w-3.5 text-muted-foreground" />}{decision.visible ? t("runnerInspector.yes", { defaultValue: "yes" }) : t("runnerInspector.no", { defaultValue: "no" })}</dd><dt className="text-muted-foreground">{t("runnerInspector.surface", { defaultValue: "Surface" })}</dt><dd>{decision.surface}</dd><dt className="text-muted-foreground">{t("runnerInspector.container", { defaultValue: "Container" })}</dt><dd>{decision.container}</dd><dt className="text-muted-foreground">{t("runnerInspector.state", { defaultValue: "State" })}</dt><dd>{decision.state}</dd><dt className="text-muted-foreground">{t("runnerInspector.action", { defaultValue: "Action" })}</dt><dd>{decision.action}</dd><dt className="text-muted-foreground">{t("runnerInspector.reason", { defaultValue: "Reason" })}</dt><dd>{decision.reason}</dd><dt className="text-muted-foreground">{t("runnerInspector.reasonCode", { defaultValue: "Reason code" })}</dt><dd><code className="text-xs">{decision.reasonCode}</code></dd></dl><div><p className="mb-2 text-(length:--text-nano) font-medium uppercase tracking-wide text-muted-foreground">{t("runnerInspector.productionSurfacePreview", { defaultValue: "Production surface preview" })}</p><ProductionSurfacePreview event={event} runId={runId} /></div></div>;
+                        }) : <p className="text-sm text-muted-foreground">{t("runnerInspector.noPresentationSurface", { defaultValue: "No presentation surface was emitted for this operation." })}</p>}
+                        {Object.keys(presentationDecision).length > 0 ? <details className="rounded-lg border border-border"><summary className="cursor-pointer px-3 py-2 text-xs font-medium text-muted-foreground">{t("runnerInspector.resolvedFinalDecision", { defaultValue: "Resolved final response decision" })}</summary><div className="p-3 pt-0"><JsonExplorer value={presentationDecision} /></div></details> : null}
                         {verificationCaveats.length > 0 || ignoredAttentionRequests.length > 0 ? (
                           <div className="mt-3 rounded-lg border border-border bg-accent/30 p-3">
-                            <p className="text-xs font-semibold text-accent-foreground">Semantic finalization lineage</p>
+                            <p className="text-xs font-semibold text-accent-foreground">{t("runnerInspector.semanticLineage", { defaultValue: "Semantic finalization lineage" })}</p>
                             <p className="mt-1 text-xs text-muted-foreground">
-                              Provider-native transport and model-authored tool arguments are separate layers. PRP normalized the model payload, then server policy chose the issue disposition.
+                              {t("runnerInspector.semanticLineageDesc", { defaultValue: "Provider-native transport and model-authored tool arguments are separate layers. PRP normalized the model payload, then server policy chose the issue disposition." })}
                             </p>
                             {ignoredAttentionRequests.some((candidate) => record(candidate).sourceKind === "environment_constraint") ? (
                               <p className="mt-2 text-xs">
-                                <code>environment_constraint</code> was model-authored tool payload data, not a Codex app-server event. It was normalized into a non-blocking verification caveat.
+                                {t("runnerInspector.envConstraintNote", { defaultValue: "environment_constraint was model-authored tool payload data, not a Codex app-server event. It was normalized into a non-blocking verification caveat." })}
                               </p>
                             ) : null}
                             <dl className="mt-2 grid grid-cols-(--gtc-runner-inspector-fields) gap-x-3 gap-y-1 text-xs">
-                              <dt className="text-muted-foreground">Policy</dt><dd><code>{text(runResultJson.finalizationPolicyVersion) || "unknown"}</code></dd>
-                              <dt className="text-muted-foreground">Decision reason</dt><dd><code>{text(runResultJson.finalizationReasonCode) || "unknown"}</code></dd>
+                              <dt className="text-muted-foreground">{t("runnerInspector.policy", { defaultValue: "Policy" })}</dt><dd><code>{text(runResultJson.finalizationPolicyVersion) || t("runnerInspector.unknown", { defaultValue: "unknown" })}</code></dd>
+                              <dt className="text-muted-foreground">{t("runnerInspector.decisionReason", { defaultValue: "Decision reason" })}</dt><dd><code>{text(runResultJson.finalizationReasonCode) || t("runnerInspector.unknown", { defaultValue: "unknown" })}</code></dd>
                             </dl>
-                            <details className="mt-2"><summary className="cursor-pointer text-xs font-medium text-muted-foreground">Normalized caveats and ignored requests</summary><div className="mt-2"><JsonExplorer value={{ verificationCaveats, ignoredAttentionRequests }} /></div></details>
+                            <details className="mt-2"><summary className="cursor-pointer text-xs font-medium text-muted-foreground">{t("runnerInspector.normalizedCaveats", { defaultValue: "Normalized caveats and ignored requests" })}</summary><div className="mt-2"><JsonExplorer value={{ verificationCaveats, ignoredAttentionRequests }} /></div></details>
                           </div>
                         ) : null}
                       </section>
                     </div>
-                  ) : <div className="p-5 text-sm text-muted-foreground">Select a correlated operation to inspect its pipeline.</div>}
+                  ) : <div className="p-5 text-sm text-muted-foreground">{t("runnerInspector.selectOperation", { defaultValue: "Select a correlated operation to inspect its pipeline." })}</div>}
                 </ScrollArea>
               </div>
             </>
@@ -1226,15 +1217,15 @@ export function RunnerInspector({
 
           {view === "trace" ? (
             <div className="grid min-h-0 flex-1 md:grid-cols-(--gtc-runner-inspector-trace)">
-              <ScrollArea className="border-r border-border"><div className="p-2">{frames.length ? [...frames].sort((left, right) => Number(left.frameId) - Number(right.frameId)).map((frame) => <button key={Number(frame.frameId)} type="button" onClick={() => { const operation = operations.find((candidate) => candidate.frames.some((candidateFrame) => Number(candidateFrame.frameId) === Number(frame.frameId))); if (operation) setSelectedKey(operation.key); setSelectedFrameId(Number(frame.frameId)); }} className={cn("mb-1 w-full rounded-md border px-3 py-2 text-left", Number(frame.frameId) === Number(selectedFrame?.frameId) ? "border-primary/40 bg-primary/10" : "border-transparent hover:bg-muted/50")}><span className="flex items-center gap-2 text-sm font-medium"><span className="font-mono text-xs text-muted-foreground">#{String(frame.frameId)}</span><span className="truncate">{frameMethod(frame) || text(frame.direction)}</span></span><span className="mt-1 block text-(length:--text-nano) text-muted-foreground">{text(frame.direction).replaceAll("_", " ")} · {formatBytes(Number(frame.byteLength) || 0)}</span></button>) : <p className="p-3 text-sm text-muted-foreground">No raw frames were captured for this run.</p>}</div></ScrollArea>
-              <ScrollArea><div className="space-y-3 p-5">{selectedFrame ? <><div className="flex flex-wrap items-center gap-2"><h3 className="text-sm font-semibold">Exact trace frame #{String(selectedFrame.frameId)}</h3><Badge variant="outline">{frameMethod(selectedFrame) || text(selectedFrame.direction)}</Badge></div><JsonExplorer value={selectedFrame.parsed} />{canInspectRaw === true ? <Button size="sm" variant="outline" onClick={() => void reveal(Number(selectedFrame.frameId))}><Eye className="mr-1.5 h-4 w-4" />Reveal exact frame</Button> : null}{revealedFrame ? <div className={ANALYTICS_NO_CAPTURE_CLASS}><JsonExplorer value={decodeExactFrame(revealedFrame.rawBase64)} label="Search exact frame" /></div> : null}</> : <p className="text-sm text-muted-foreground">Select a frame from the chronological trace.</p>}</div></ScrollArea>
+              <ScrollArea className="border-r border-border"><div className="p-2">{frames.length ? [...frames].sort((left, right) => Number(left.frameId) - Number(right.frameId)).map((frame) => <button key={Number(frame.frameId)} type="button" onClick={() => { const operation = operations.find((candidate) => candidate.frames.some((candidateFrame) => Number(candidateFrame.frameId) === Number(frame.frameId))); if (operation) setSelectedKey(operation.key); setSelectedFrameId(Number(frame.frameId)); }} className={cn("mb-1 w-full rounded-md border px-3 py-2 text-left", Number(frame.frameId) === Number(selectedFrame?.frameId) ? "border-primary/40 bg-primary/10" : "border-transparent hover:bg-muted/50")}><span className="flex items-center gap-2 text-sm font-medium"><span className="font-mono text-xs text-muted-foreground">#{String(frame.frameId)}</span><span className="truncate">{frameMethod(frame) || text(frame.direction)}</span></span><span className="mt-1 block text-(length:--text-nano) text-muted-foreground">{text(frame.direction).replaceAll("_", " ")} · {formatBytes(Number(frame.byteLength) || 0)}</span></button>) : <p className="p-3 text-sm text-muted-foreground">{t("runnerInspector.noRawFrames", { defaultValue: "No raw frames were captured for this run." })}</p>}</div></ScrollArea>
+              <ScrollArea><div className="space-y-3 p-5">{selectedFrame ? <><div className="flex flex-wrap items-center gap-2"><h3 className="text-sm font-semibold">{t("runnerInspector.exactTraceFrame", { id: String(selectedFrame.frameId), defaultValue: "Exact trace frame #{{id}}" })}</h3><Badge variant="outline">{frameMethod(selectedFrame) || text(selectedFrame.direction)}</Badge></div><JsonExplorer value={selectedFrame.parsed} />{canInspectRaw === true ? <Button size="sm" variant="outline" onClick={() => void reveal(Number(selectedFrame.frameId))}><Eye className="mr-1.5 h-4 w-4" />{t("runnerInspector.revealExactFrame", { defaultValue: "Reveal exact frame" })}</Button> : null}{revealedFrame ? <div className={ANALYTICS_NO_CAPTURE_CLASS}><JsonExplorer value={decodeExactFrame(revealedFrame.rawBase64)} label={t("runnerInspector.searchExactFrame", { defaultValue: "Search exact frame" })} /></div> : null}</> : <p className="text-sm text-muted-foreground">{t("runnerInspector.selectFrame", { defaultValue: "Select a frame from the chronological trace." })}</p>}</div></ScrollArea>
             </div>
           ) : null}
 
           {canInspectRaw === true && inspection?.trace?.runId === runId ? (
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border p-3">
-              <p className="text-xs text-muted-foreground">{inspection.trace.frameCount} frames · {formatBytes(inspection.trace.byteCount)} · expires {new Date(inspection.trace.expiresAt).toLocaleString()}</p>
-              <div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => void downloadTrace()}><Download className="mr-1.5 h-4 w-4" />Download exact trace</Button><Button size="sm" variant="destructive" onClick={() => void deleteTrace()}><Trash2 className="mr-1.5 h-4 w-4" />Delete trace</Button></div>
+              <p className="text-xs text-muted-foreground">{t("runnerInspector.framesExpiry", { n: inspection.trace.frameCount, size: formatBytes(inspection.trace.byteCount), time: new Date(inspection.trace.expiresAt).toLocaleString(), defaultValue: "{{n}} frames · {{size}} · expires {{time}}" })}</p>
+              <div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => void downloadTrace()}><Download className="mr-1.5 h-4 w-4" />{t("runnerInspector.downloadExactTrace", { defaultValue: "Download exact trace" })}</Button><Button size="sm" variant="destructive" onClick={() => void deleteTrace()}><Trash2 className="mr-1.5 h-4 w-4" />{t("runnerInspector.deleteTrace", { defaultValue: "Delete trace" })}</Button></div>
             </div>
           ) : null}
         </div>
